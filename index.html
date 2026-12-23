@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.3.0</title>
+<title>中国内战 v1.3.1</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -484,8 +484,11 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
 .cardtipfloat .tipcard .sym{display:none}
 .cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:12px;line-height:1.35}
-.bmain>.hand .card[data-a=card]{touch-action:pan-x}
-body.dragging,body.dragging *{cursor:grabbing!important;user-select:none}
+/* Hand cards are dragged, never text-selected (iPadOS starts a selection on a slow touch drag otherwise). They pan only when the hand overflows and scrolls. */
+.bmain>.hand .card,.bmain>.hand .skillcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bmain>.hand .card[data-a=card],.bmain>.hand .skillcard{touch-action:none}
+.bmain>.hand.scrolls .card[data-a=card]{touch-action:pan-x}
+body.dragging,body.dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 body.dragging .bmain>.hand .card.sel{opacity:.35}
 .dropover{outline:3px solid #ffd24a!important;outline-offset:-2px;box-shadow:0 0 14px #ffd24a!important}
 .field.dropover{outline:3px dashed #ffd24a!important;outline-offset:-4px}
@@ -625,7 +628,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.3.0';
+const VERSION='v1.3.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1367,21 +1370,23 @@ document.addEventListener('pointermove',e=>{const d=DRAG;
  if(!d){if(selFollow(e.clientX,e.clientY))return;if(e.pointerType==='mouse'&&S&&S.screen==='battle'&&!modal){const fk=fieldKeyAt(e.clientX,e.clientY);HOVERK=fk?fk.dataset.k:null;if(fk)showTip2(fk);else hideTip2();const sk=e.target.closest&&e.target.closest('.hand .skillcard');if(sk){HOVER=null;SKH=true;const r=sk.getBoundingClientRect();showTipRaw(skillCardHTML(S.battle,true),r.left+r.width/2,r.top,true);return}if(SKH){SKH=false;syncTip()}const el=e.target.closest&&e.target.closest('.hand .card[data-a=card]');const h=el&&app.contains(el)?{i:+el.dataset.i,cid:S.battle.hand[+el.dataset.i]}:null;if((h&&h.i)!==(HOVER&&HOVER.i)||(h&&h.cid)!==(HOVER&&HOVER.cid)){HOVER=h;syncTip()}}return}
  if(e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.on){if(Math.hypot(dx,dy)<10)return;
-  // On touch, a sideways swipe scrolls the hand; only an upward pull starts a drag.
-  if(e.pointerType!=='mouse'&&Math.abs(dx)>Math.abs(dy)){DRAG=null;return}
+  // On touch, a sideways swipe scrolls the hand only when the hand overflows; otherwise any direction starts a drag.
+  if(e.pointerType!=='mouse'&&Math.abs(dx)>Math.abs(dy)&&handScrolls()){DRAG=null;return}
   if(!dragStart()){DRAG=null;return}try{tipEl().setPointerCapture(e.pointerId)}catch(_){}}
  e.preventDefault();if(d.sk)showTipRaw(skillCardHTML(S.battle,true),e.clientX,e.clientY,false);else showTip(d.cid,d.i,e.clientX,e.clientY,false);if(!d.look)markDrop(dropAt(e.clientX,e.clientY));{const fk=fieldKeyAt(e.clientX,e.clientY);if(fk)showTip2(fk,e.clientX,e.clientY,'left');else hideTip2()}},{passive:false});
 document.addEventListener('pointerup',e=>{if(DRAG&&e.pointerId===DRAG.id){if(DRAG.on)dragEnd(e.clientX,e.clientY,false);else DRAG=null}});
+const handScrolls=()=>{const h=app.querySelector('.bmain>.hand');return !!h&&h.scrollWidth>h.clientWidth+1};
+document.addEventListener('selectstart',e=>{const t=e.target&&e.target.nodeType===3?e.target.parentElement:e.target;if(DRAG||(t&&t.closest&&t.closest('.bmain>.hand')))e.preventDefault()});
 document.addEventListener('pointercancel',e=>{if(DRAG&&e.pointerId===DRAG.id){if(DRAG.on)dragEnd(0,0,true);else DRAG=null}});
 document.addEventListener('pointerleave',()=>{if(HOVER){HOVER=null;syncTip()}HOVERK=null;hideTip2()});
 // The hand fans out: cards overlap just enough to fit the row without a scrollbar; the card under the pointer comes to the front.
-function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const cs=[...h.children].filter(x=>x.classList.contains('card'));if(cs.length<2){h.style.removeProperty('--ov');return}
+function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;requestAnimationFrame(()=>h.classList.toggle('scrolls',h.scrollWidth>h.clientWidth+1));const cs=[...h.children].filter(x=>x.classList.contains('card'));if(cs.length<2){h.style.removeProperty('--ov');return}
  const cw=cs[0].getBoundingClientRect().width;const cst=getComputedStyle(h);const W=h.clientWidth-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-6;const ov=Math.min(4,(W-cs.length*cw)/(cs.length-1));h.style.setProperty('--ov',Math.max(-cw*0.72,ov)+'px');
  const hr=h.getBoundingClientRect(),last=cs[cs.length-1].getBoundingClientRect();if(last.right>hr.right+1){const ov2=Math.max(-cw*0.72,ov-(last.right-hr.right+2)/(cs.length-1));h.style.setProperty('--ov',ov2+'px')}}
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 警卫兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
