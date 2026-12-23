@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.7.0</title>
+<title>中国内战 v1.7.1</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -629,7 +629,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.7.0';
+const VERSION='v1.7.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1105,7 +1105,7 @@ const actD=(A,m)=>!m||m===1?A.d:A.d.replace(/\+1/g,'+'+m).replace(/（抗命不�
 const ENTRYNEED={guwu:'林彪有捷报',zhengzhi:'林彪有捷报',fenhua:'敌方将领有抗命',zhanshou:'本战线前排敌军有压制、敌方将领有抗命'};
 // Why a 捷报/抗命 spell cannot go on slot t right now ('' if it can). t is undefined when only the resource is checked.
 function actWhy(c,t){const B=S.battle;const A=ACTS[c.act];if(!stN(A.use==='J'?B.hst:B.cmd,A.use))return A.use==='J'?'林彪还没有捷报。':'敌方将领还没有抗命。';if(t===undefined)return '';
- if(c.act==='guwu'){if(!B.p[t])return '要选一个我方部队。';if(!stN(B.ln[t],'pos'))return '这一格没有工事。';return ''}
+ if(c.act==='guwu'){if(!B.p[t])return '要选一个我方部队。';if(!c.free&&!stN(B.ln[t],'pos'))return '这一格没有工事。';return ''}
  const T=B.e[t];if(!T||t>=5)return '要选前排的敌军。';if(c.free)return '';const k={zhengzhi:'ku',fenhua:'dy',zhanshou:'ya'}[c.act];return stN(T,k)?'':`目标没有${ST[k].n}。`}
 // Spend 捷报 or 抗命 for one of the four effects on slot t; a command card or a unit's entry runs it.
 function doAct(act,t,keep,name,entry,mul){const B=S.battle,c={act},m=mul||1;if(entry&&act!=='zhanshou'?actWhy(c):actWhy(c,t))return false;
@@ -1118,12 +1118,13 @@ function doAct(act,t,keep,name,entry,mul){const B=S.battle,c={act},m=mul||1;if(e
  B.pend.push(...out.map(e=>[e[0],e[1],e[2],1]));log(`${name}：下回合${msg}。`);return true}
 function playAct(i,t){const B=S.battle,c=CARDS[B.hand[i]];if(actWhy(c,t)){toast(actWhy(c,t),true);return false}
  const name=c.n;const keep=c.keep;spend(i);sfx('spell');doAct(c.act,t,keep,name,false,c.mul);render();return true}
+// One row per effect, so a card with several effects of the same timing lists them one under another.
 function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
- if(c.enter){const ks=Object.keys(c.enter);out.push({fr:'in',zh:'上场时：'+ks.map(k=>`${ZG(effG(k),true)}${EFZ[k]} +${c.enter[k]}`).join('，'),sym:ks.map(k=>SPI('',effG(k)+'<b>'+c.enter[k]+'</b>')).join('')})}
- if(c.onAtk){const ks=Object.keys(c.onAtk);out.push({fr:'atk',zh:'攻击时：'+ks.map(k=>`${ZG(effG(k),true)}${ATKZ[k]} +${c.onAtk[k]}`).join('，'),sym:SPI('',SYMG.T)+ks.map(k=>SPI('',effG(k)+'<b>'+c.onAtk[k]+'</b>')).join('')})}
- if(c.sp){const ks=Object.keys(c.sp);out.push({fr:'',zh:SPZ[c.tgt]+ks.map(k=>`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`).join('，'),sym:SPI('',c.tgt==='lane'?SYMG.L:c.tgt==='enemy'?SYMG.T:SYMG.S)+ks.map(k=>SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')).join('')})}
- if(c.enterAct){const A=ACTS[c.enterAct];const prev=out.find(x=>x.fr==='in');const z=`下回合${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;const sy=SPI('',SYMG[A.use]+'→'+A.sym);if(prev){prev.zh+='。'+z;prev.sym+=sy}else out.push({fr:'in',zh:'上场时：'+z,sym:sy})}
- if(c.act){const A=ACTS[c.act];out.push({fr:'',zh:`${c.free?"选一个前排敌军":A.need}：下回合${actD(A,c.mul)}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+'→'+A.sym+(c.mul>1?'<b>×'+c.mul+'</b>':''))})}
+ if(c.enter)Object.keys(c.enter).forEach(k=>out.push({fr:'in',zh:`上场时：${ZG(effG(k),true)}${EFZ[k]} +${c.enter[k]}`,sym:SPI('',effG(k)+'<b>'+c.enter[k]+'</b>')}));
+ if(c.enterAct){const A=ACTS[c.enterAct];const z=`下回合${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;out.push({fr:'in',zh:'上场时：'+z,sym:SPI('',SYMG[A.use]+'→'+A.sym)})}
+ if(c.onAtk)Object.keys(c.onAtk).forEach(k=>out.push({fr:'atk',zh:`攻击时：${ZG(effG(k),true)}${ATKZ[k]} +${c.onAtk[k]}`,sym:SPI('',SYMG.T)+SPI('',effG(k)+'<b>'+c.onAtk[k]+'</b>')}));
+ if(c.sp)Object.keys(c.sp).forEach(k=>out.push({fr:'',zh:SPZ[c.tgt]+`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`,sym:SPI('',c.tgt==='lane'?SYMG.L:c.tgt==='enemy'?SYMG.T:SYMG.S)+SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')}));
+ if(c.act){const A=ACTS[c.act];out.push({fr:'',zh:`${c.free?(c.act==='guwu'?"选一个我方部队":"选一个前排敌军"):A.need}：下回合${actD(A,c.mul)}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+'→'+A.sym+(c.mul>1?'<b>×'+c.mul+'</b>':''))})}
  return out}
 function symHTML(cid){return clauses(cid).map(x=>`<span class="sr${x.fr?' '+FRAME[x.fr]:''}">${x.sym}</span>`).join('')}
 function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span class="zl${x.fr?' z'+FRAME[x.fr]:''}">${x.zh}</span>`).join(''):'没有特殊能力。'}
@@ -1365,7 +1366,7 @@ function hideTip(){if(TIP)TIP.style.display='none'}
 const RELIC_IC={crown:'👑',ember:'❤️‍🔥',vial:'🧪',horn:'📯',sigil:'🧿',bonecrown:'📿',eye:'🦅',hammer:'🔨',soul:'🔔',hourglass:'⏳',ring:'🏺',mirror:'☯️',banner:'🚩',fang:'🐍',seer:'👁️',jiding:'🏮',phoenix:'🪶'};
 function infoOf(k){const [t,i]=String(k).split(':');
  if(t==='relic'&&RELICS[i])return {ic:RELIC_IC[i]||'💠',n:RELICS[i].n,d:RELICS[i].d,kind:'物资'};
- if((t==='rx'||t==='arx')&&JI[i]){const al=t==='arx'?((storyOf(S.battle&&S.objs.find(o=>o.id===S.battle.obj))||{}).ally||'友军'):'';return {ic:rxIcon(JI[i].n),n:JI[i].n,d:JI[i].d,kind:al?`战术 · ${al}本场带来`:'战术 · 已学会',html:jiTextHTML(i)}}
+ if((t==='rx'||t==='arx')&&JI[i]){const al=t==='arx'?((storyOf(S.battle&&S.objs.find(o=>o.id===S.battle.obj))||{}).ally||'友军'):'';return {ic:rxIcon(JI[i].n),n:JI[i].n,d:JI[i].d,kind:al?`战术 · ${al}本场带来`:'战术 · 已学会',html:jiTextHTML(i).replace(/^<b>.*?<\/b>/,'')}}
  return null}
 function infoChip(k,named){const f=infoOf(k);return f?`<span class="ichip${named?' named':''}" data-a="info" data-i="${esc(k)}" data-info="${esc(k)}" role="button" tabindex="0" aria-label="${esc(f.kind+' '+f.n)}">${f.ic}${named?`<b>${esc(f.n)}</b>`:''}</span>`:''}
 function infoChips(B){const h=S.hero;const out=[];
@@ -1427,7 +1428,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -1967,7 +1968,7 @@ function crHTML(u,e,i){if(!u)return '';const atk=effAtk(u);
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++)h+=slot(row[r*5+l],r*5+l,e);return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function laneRowHTML(B){return `<div class="lanes lanest"><span class="rowlbl">战线</span>${B.ln.map((l,L)=>`<div class="lanecell" data-k="ln${L}" data-a="insp" data-i="ln${L}" role="button" tabindex="0" aria-label="第${L+1}线">${chips(l)||'<span class="mute small">第 '+(L+1)+' 线</span>'}</div>`).join('')}</div>`}
 function jiListHTML(B){const ks=learned(B);if(!ks.length)return '<p class="small mute">还没有学会战术。</p>';const own=S.hero.rx||[];
- return `<div class="jilist">${ks.map(k=>`<button class="mini ji ${own.includes(k)?'':'allyrx'} ${B.fired[k]?'fired':''}" data-a="info" data-i="rx:${k}">${rxIcon(JI[k].n)}${JI[k].n}${B.fired[k]?` ×${B.fired[k]}`:''}</button>`).join('')}</div>`}
+ return `<div class="jilist">${ks.map(k=>`<button class="mini ji ${own.includes(k)?'':'allyrx'} ${B.fired[k]?'fired':''}" data-a="info" data-i="rx:${k}" data-info="${own.includes(k)?'rx':'arx'}:${k}">${rxIcon(JI[k].n)}${JI[k].n}${B.fired[k]?` ×${B.fired[k]}`:''}</button>`).join('')}</div>`}
 function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
  const slot=(u,i,e)=>{const t=e?tg.eSlots&&tg.eSlots[i]:tg.pSlots&&tg.pSlots[i];const ik=(e?'e':'p')+i;
