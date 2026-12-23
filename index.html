@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.4.4</title>
+<title>中国内战 v1.5.0</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -628,7 +628,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.4.4';
+const VERSION='v1.5.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -744,19 +744,22 @@ function playStep(T,s,t,dt){
  if(fight){if(p===0||p===4)mnote(130,t,.18,{type:'sine',vol:.12,slide:-90});if(p===2||p===6)mnoise(t,.12,1800,.06);mnoise(t,.04,7000,.025)}
  else if(dark&&p===0&&b%2===0)mnote(65,t,dt*6,{type:'sine',vol:.05,slide:-20});
 }
-// Recorded battle music, made by game/music/ (render.py prints start, len and the boss entry). Ordinary fights enter
-// at the main theme, boss fights at the build-up before the climax; both loop the whole piece. The synthesized tracks
-// above play until the file is decoded, and instead of it when it cannot be loaded.
-const REC={url:'static/battle.webm',start:.5,len:144.3947,at:{battle:0,boss:81.52},vol:.5,buf:null,loading:false,retry:0,src:null,g:null,ctx:null,track:null,t0:0,from:0};
+// Recorded battle music, made by game/music/ (render.py prints start, len and the boss entry). The file is the intro
+// (0..start) followed by the loop body (start..start+len), which runs from the main theme to the coda. Ordinary fights
+// play the intro once, then loop the body without it; boss fights enter the body at the build-up before the climax.
+// at: where each track enters, as an offset from the start of the body (the battle's negative offset is the intro).
+// The synthesized tracks above play until the file is decoded, and instead of it when it cannot be loaded.
+const REC={url:'static/battle.webm',start:13.33,len:144.3947,at:{battle:-13.33,boss:81.52},vol:.5,buf:null,loading:false,retry:0,src:null,g:null,ctx:null,track:null,t0:0,from:0};
 function loadRec(){if(REC.buf||REC.loading||Date.now()<REC.retry||!window.fetch)return;REC.loading=true;const a=AC;
  fetch(REC.url).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>{const p=a.decodeAudioData(b,ok,no);if(p&&p.catch)p.catch(no)}))
   .then(b=>{REC.buf=b}).catch(()=>{REC.retry=Date.now()+60000}).then(()=>{REC.loading=false})}
 function stopRec(fade=.6){const s=REC.src,g=REC.g,c=REC.ctx;REC.src=REC.g=REC.ctx=REC.track=null;if(!s||c!==AC)return;
  try{const t=c.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+fade);s.stop(t+fade+.05)}catch(e){}}
-function playRec(){if(REC.src&&REC.track===M.track){if(REC.ctx===AC){REC.pos=(REC.from+AC.currentTime-REC.t0)%REC.len;return}}else REC.pos=REC.at[M.track];
+const recAt=e=>e<REC.start?e:REC.start+(e-REC.start)%REC.len;
+function playRec(){if(REC.src&&REC.track===M.track){if(REC.ctx===AC){REC.pos=recAt(REC.from+AC.currentTime-REC.t0);return}}else REC.pos=REC.start+REC.at[M.track];
  // A rebuilt audio context (see wakeAudio) picks the piece up where it stopped.
  const from=REC.pos;stopRec();const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime+.05;s.buffer=REC.buf;s.loop=true;s.loopStart=REC.start;s.loopEnd=REC.start+REC.len;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(REC.vol,t+.08);s.connect(g);g.connect(musicGain());s.start(t,REC.start+from);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(REC.vol,t+.08);s.connect(g);g.connect(musicGain());s.start(t,Math.max(0,from));
  Object.assign(REC,{src:s,g,ctx:AC,track:M.track,t0:t,from})}
 function tick(){if(!AC||!M.on||!M.track||AC.state!=='running'){if(!M.on)stopRec(.05);if(AC)M.next=AC.currentTime+.1;return}
  loadRec();if(REC.buf&&M.track in REC.at){playRec();M.next=AC.currentTime+.1;return}
@@ -1401,7 +1404,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 警卫兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
