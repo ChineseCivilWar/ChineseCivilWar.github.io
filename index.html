@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.4.0</title>
+<title>中国内战 v1.4.2</title>
 <meta name="claude:search" content="一个三章回合制奇幻策略卡牌游戏：选择城堡、墓园或据点阵营，英雄在大地图上探索、完成主线与支线剧情任务、占领金矿、在城镇建造并招募兵种卡，遇到怪物时进入出牌战斗。战斗中把兵种卡放进五条战线，用法术卡支援，击溃敌方首领。类似魔法门英雄无敌与杀戮尖塔的结合。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -628,7 +628,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.4.0';
+const VERSION='v1.4.2';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -774,7 +774,7 @@ G.music=M;G.rec=REC;G.playStep=playStep;G.TRACKS=TRACKS;
 const FACTIONS={
  cpc:{n:'共产党',lord:'林彪',d:'叶挺的独立团，北伐的先锋。部队靠立功、工事和压制一步步把敌军打垮，战术连成长链时一回合就能击溃敌将。',trait:'',
   start:['rifle','rifle','rifle','rifle','mg','mg','sapper','dong'],
-  builds:[{k:'g0',n:'步兵营',cost:0},{k:'g1',n:'机枪连',cost:0},{k:'g2',n:'工兵连',cost:0},{k:'g3',n:'俘虏收容所',cost:200},{k:'g4',n:'宣传科',cost:250},{k:'g5',n:'侦察队',cost:250},{k:'g6',n:'掷弹训练场',cost:250},{k:'g7',n:'党支部',cost:300},{k:'g8',n:'炊事房',cost:150}]},
+  builds:[{k:'g0',n:'步兵营',cost:0},{k:'g1',n:'机枪连',cost:0},{k:'g2',n:'工兵连',cost:0},{k:'g3',n:'战俘营',cost:200},{k:'g4',n:'宣传科',cost:250},{k:'g5',n:'侦察队',cost:250},{k:'g6',n:'掷弹训练场',cost:250},{k:'g7',n:'党支部',cost:300},{k:'g8',n:'炊事房',cost:150}]},
 };
 // The hero skill is a small fallback, not a plan: it adds stacks to one unit and never fires a 战术 by itself.
 const HEROES={
@@ -1128,7 +1128,7 @@ const upB=c=>{const d=CARDS[c];return d.t==='spell'?cardB(c):d.b+'u'};
 function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;const L=[];
  const adv=(b,t)=>({k:b.k+'u',n:'精锐'+b.n,cost:Math.round((b.cost*0.6+100*t)/10)*10,tier:Math.min(3,tier(b)+1),base:b.k});
  const spT=new Set(Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&!c.endsWith('+')).map(c=>bTier(S.faction,CARDS[c].b)));
- let spLv=0,spPrev=null;const sp=t=>{if(spT.has(t)){const k='sp'+t;L.push({k,n:SP_N[spLv],cost:[0,0,250,500][t],tier:t,spell:1,lv:spLv+1,up:spPrev});spLv++;spPrev=k}};
+ let spLv=0,spPrev=null;const sp=t=>{if(spT.has(t)){const k='sp'+t;L.push({k,n:SP_N[spLv],cost:[0,150,300,500][t],tier:t,spell:1,lv:spLv+1,up:spPrev});spLv++;spPrev=k}};
  bs.filter(b=>tier(b)===1).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:1}));sp(1);
  L.push({k:'hq1',n:HQ_N[0],cost:200,tier:1,hq:1});
  bs.filter(b=>tier(b)===2).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:2}));sp(2);
@@ -1402,7 +1402,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 警卫兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；首领战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；首领战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
