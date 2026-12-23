@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.6.0</title>
+<title>中国内战 v1.6.1</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -629,7 +629,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.6.0';
+const VERSION='v1.6.1';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -882,13 +882,13 @@ function neutralStarters(n){const pool=Object.keys(CARDS).filter(c=>isNeutral(c)
 // Statuses. on: who holds it (our unit, lane, enemy unit, our commander, enemy commander). All stack; every stack counts.
 const ST={
  li:{n:'立功',s:'功',g:1,mode:'stack',on:'our',d:'每层使攻击 +1'},
- hd:{n:'隐蔽',s:'隐',g:1,mode:'stack',on:'our',d:'每层使受到的伤害 -1'},
- pos:{n:'工事',s:'工',g:1,mode:'stack',on:'cell',d:'在我方格子里。每层使站在这一格的部队受到的伤害 -1；格子空着时每回合减 1 层'},
+ hd:{n:'隐蔽',s:'隐',g:1,mode:'stack',on:'our',d:'每层使它被打时少减员 1'},
+ pos:{n:'工事',s:'工',g:1,mode:'stack',on:'cell',d:'在我方格子里。每层使站在这一格的部队被打时少减员 1；格子空着时每回合减 1 层'},
  zc:{n:'侦察',s:'侦',g:1,mode:'stack',on:'cell',d:'在我方格子里。每层使站在这一格的部队攻击 +1；格子空着时每回合减 1 层'},
- ya:{n:'压制',s:'压',g:0,mode:'stack',on:'foe',d:'每层使受到的伤害 +1'},
+ ya:{n:'压制',s:'压',g:0,mode:'stack',on:'foe',d:'每层使它被打时多减员 1'},
  ku:{n:'溃乱',s:'溃',g:0,mode:'stack',on:'foe',d:'每层使攻击 -1'},
- bw:{n:'混乱',s:'混',g:0,mode:'stack',on:'foe',d:'每层使它攻击时，相邻战线的前排敌军各受到 1 点伤害'},
- dy:{n:'动摇',s:'摇',g:0,mode:'stack',on:'foe',d:'每层使它在回合开始时受到 1 点伤害'},
+ bw:{n:'混乱',s:'混',g:0,mode:'stack',on:'foe',d:'每层使它攻击时，相邻战线的前排敌军各减员 1'},
+ dy:{n:'动摇',s:'摇',g:0,mode:'stack',on:'foe',d:'每层使它在回合开始时减员 1'},
  J:{n:'捷报',s:'捷',g:1,mode:'stack',on:'hero',d:'在林彪身上。整风运动、政治攻势用掉一半捷报，换成立功或抗命'},
  K:{n:'抗命',s:'抗',g:0,mode:'stack',on:'cmd',d:'在敌方将领身上。分化瓦解、穿插令用掉一半抗命，换成溃乱、捷报或对将领的伤害'},
 };
@@ -962,7 +962,7 @@ const UPG={rifle:{atk:1,hp:3},mg:{atk:1,onAtk:{ya:2}},dong:{mul:2},zgong:{mul:2,
  scout:{enter:{zc:2}},chuan:{keep:1},grenade:{onAtk:{ku:2}},officer:{enter:{laneLi:2}},jiefang:{atk:1,hp:2},cook:{hp:3}};
 function mkUp(b,d){const g=UPG[b]||{};const u=Object.assign({},d,{up:1,base:b,n:d.n+'+'});u.atk=(d.atk||0)+(g.atk||0);u.hp=(d.hp||0)+(g.hp||0);
  ['enter','onAtk','sp'].forEach(k=>{if(g[k])u[k]={...(d[k]||{}),...g[k]}});if(g.twice)u.twice=1;if(g.keep)u.keep=1;if(g.mul)u.mul=g.mul;return u}
-const RELICS={phoenix:{n:'新兵花名册',r:'E',d:'每份提供 1 次重新集结：战败后回到根据地、警卫兵力回满，用掉一份'}};
+const RELICS={phoenix:{n:'新兵花名册',r:'E',d:'每份提供 1 次重新集结：战败后回到根据地、兵力回满，用掉一份'}};
 const hasR=k=>S&&S.relics&&S.relics.includes(k);
 function relicFits(){return true}
 function gainRelic(){S.gold+=150;return '150 银元'}
@@ -1061,15 +1061,15 @@ const CHAPTERS=[
   {id:'train',giver:'li',k:'defeat',targets:['xianning'],t:'截住铁甲车',d:'到东南的咸宁，打掉北洋军的铁甲车队。',reward:{gold:250,xp:15},offer:[['李宗仁','咸宁有一列铁甲车，沿着铁路来回开炮。'],['李宗仁','{you}要是能打掉它，贺胜桥就少一路援兵。']],done:[['李宗仁','铁甲车趴窝了！']]}],
 }];
 const MAPINFO={
- town:['🚩','根据地','花银元扩建、招募本阵营的牌，以及升级卡牌。这里不能休整：林彪的警卫兵力只在新的一章开始或重新集结时补满。'],
+ town:['🚩','根据地','花银元扩建、招募本阵营的牌，以及升级卡牌。这里不能休整：林彪的兵力只在新的一章开始或重新集结时补满。'],
  monster:['🪖','敌军','守着一片区域，走进这片区域就会开战。赢了获得银元和经验，有时还有一次中立卡三选一。'],
  elite:['⭐','精锐敌军','比普通敌军强，战利品也更好。'],
  castle:['🏯','要塞','本章敌军主将所在。主线推进到最后一步之前无法进攻；击溃他即完成本章。'],
  mine:['🌾','粮站','走上去即可拿下，一次性获得银元。'],
  chest:['📦','缴获物资','打开后随机得到一样：银元、经验，或一次中立卡三选一。'],
  shrine:['🏠','农会','去一次，乡亲们送你一张随机中立卡，直接加入牌组。'],
- well:['🏥','野战医院','只能去一次，警卫兵力回复 40 点。兵力满员时不会用掉。'],
- altar:['🎯','练兵场','只能用一次。警卫兵力上限 +8。'],
+ well:['🏥','野战医院','只能去一次，兵力回复 40 点。兵力满员时不会用掉。'],
+ altar:['🎯','练兵场','只能用一次。兵力上限 +8。'],
  portal:['🚂','火车站','附近的地点拿下后通车。通车后是双向的：上车回到根据地，在根据地也可以坐回来。'],
  gate:['🚧','渡口','挡住道路，主线推进到一定阶段后自动打开。'],
  obelisk:['🪨','据点','走上去占领。'],
@@ -1098,7 +1098,7 @@ const ACTS={
  guwu:{self:1,use:'J',need:'选一个站在工事上的我方部队',d:'林彪每有 1 层📣捷报，这条战线的我方部队🎖️立功各 +1',sym:SYMG.li},
  zhengzhi:{use:'J',need:'选一个有溃乱的前排敌军',d:'林彪每有 1 层📣捷报，敌方将领✊抗命 +1',sym:SYMG.K},
  fenhua:{use:'K',need:'选一个有动摇的前排敌军',d:'它两侧战线的前排敌军💫溃乱各 +1；敌方将领每有 1 层✊抗命，林彪📣捷报 +1',sym:SYMG.ku+SYMG.J},
- zhanshou:{use:'K',need:'选一个有压制的前排敌军',d:'敌方将领受到伤害：目标的💥压制乘以将领的✊抗命（抗命不足 2 层按 2 层算）',sym:'🎯'},
+ zhanshou:{use:'K',need:'选一个有压制的前排敌军',d:'敌方将领的卫队减员：目标的💥压制乘以将领的✊抗命（抗命不足 2 层按 2 层算）',sym:'🎯'},
 };
 // An upgraded command card multiplies every amount of its effect.
 const actD=(A,m)=>!m||m===1?A.d:A.d.replace(/\+1/g,'+'+m).replace(/（抗命不足/,`，再乘以 ${m}（抗命不足`);
@@ -1113,7 +1113,7 @@ function doAct(act,t,keep,name,entry,mul){const B=S.battle,c={act},m=mul||1;if(e
  if(act==='guwu'){out=laneUs(L).map(u=>['li',u,half(J)*m]);msg=`第 ${L+1} 线我方部队立功各 +${half(J)*m}`}
  else if(act==='zhengzhi'){out=[['K','c',half(J)*m]];msg=`${B.cmd.n}抗命 +${half(J)*m}`}
  else if(act==='fenhua'){out=[...sideFoes(L).map(e=>['ku',e,m]),['J','h',half(K)*m]];msg=`第 ${L+1} 线两侧的敌军溃乱各 +${m}，捷报 +${half(K)*m}`}
- else{const n=stN(T,'ya')*Math.max(2,K)*m;out=[['cmd',null,n]];msg=`${B.cmd.n}受到 ${n} 点伤害`}
+ else{const n=stN(T,'ya')*Math.max(2,K)*m;out=[['cmd',null,n]];msg=`${B.cmd.n}的卫队减员 ${n}`}
  const A=ACTS[act];if(!keep){const o=A.use==='J'?B.hst:B.cmd;o.st[A.use]=(o.st[A.use]||0)>>1}
  B.pend.push(...out.map(e=>[e[0],e[1],e[2],1]));log(`${name}：下回合${msg}。`);return true}
 function playAct(i,t){const B=S.battle,c=CARDS[B.hand[i]];if(actWhy(c,t)){toast(actWhy(c,t),true);return false}
@@ -1252,8 +1252,8 @@ function rewardText(r){if(!r)return '';const out=[];
  if(r.relicKey==='phoenix')out.push(`物资「新兵花名册」：再多一次重新集结的机会（现在共 ${S.lives||0} 次）`);
  else if(r.relicKey&&RELICS[r.relicKey])out.push(`物资「${RELICS[r.relicKey].n}」：${RELICS[r.relicKey].d}`);
  if(r.rx)out.push(`学会战术「${JI[r.rx].n}」：${JI[r.rx].d}`);
- if(r.maxHp)out.push(`警卫兵力上限 +${r.maxHp}`);
- if(r.energy)out.push('警卫兵力上限 +8');
+ if(r.maxHp)out.push(`兵力上限 +${r.maxHp}`);
+ if(r.energy)out.push('兵力上限 +8');
  if(r.bossHp)out.push(`敌军主将兵力 -${r.bossHp}`);
  if(r.reveal)out.push('揭开整张地图');
  if(r.xp)out.push(`${r.xp} 经验`);
@@ -1265,8 +1265,8 @@ function applyReward(r){if(!r)return '';const out=[];const h=S.hero;
  if(r.relicKey==='phoenix'){S.relics=S.relics||[];if(!S.relics.includes('phoenix'))S.relics.push('phoenix');S.lives=(S.lives||0)+1;out.push(`物资「新兵花名册」：再多一次重新集结的机会（现在共 ${S.lives} 次）`)}
  else if(r.relicKey&&!(S.relics||[]).includes(r.relicKey)){(S.relics=S.relics||[]).push(r.relicKey);out.push(`物资「${RELICS[r.relicKey].n}」：${RELICS[r.relicKey].d}`)}
  if(r.rx&&h.rx&&!h.rx.includes(r.rx)){h.rx.push(r.rx);see('rx',r.rx);out.push(`学会战术「${JI[r.rx].n}」：${JI[r.rx].d}`)}
- if(r.maxHp){h.maxHp+=r.maxHp;h.hp+=r.maxHp;out.push(`警卫兵力上限 +${r.maxHp}`)}
- if(r.energy){h.maxHp+=8;h.hp+=8;out.push('警卫兵力上限 +8')}
+ if(r.maxHp){h.maxHp+=r.maxHp;h.hp+=r.maxHp;out.push(`兵力上限 +${r.maxHp}`)}
+ if(r.energy){h.maxHp+=8;h.hp+=8;out.push('兵力上限 +8')}
  if(r.bossHp){S.bossMod+=r.bossHp;out.push(`敌军主将兵力 -${r.bossHp}`)}
  if(r.reveal){reveal(true);out.push('揭开整张地图')}
  if(r.xp)out.push(`${r.xp} 经验`);
@@ -1425,9 +1425,9 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  const cw=cs[0].getBoundingClientRect().width;const cst=getComputedStyle(h);const W=h.clientWidth-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-6;const ov=Math.min(4,(W-cs.length*cw)/(cs.length-1));h.style.setProperty('--ov',Math.max(-cw*0.72,ov)+'px');
  const hr=h.getBoundingClientRect(),last=cs[cs.length-1].getBoundingClientRect();if(last.right>hr.right+1){const ov2=Math.max(-cw*0.72,ov-(last.right-hr.right+2)/(cs.length-1));h.style.setProperty('--ov',ov2+'px')}}
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
-function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 警卫兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
+function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -1448,8 +1448,8 @@ function factionHTML(){
 function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与任务</b>：现在只有北伐一章。左侧任务栏显示主线目标；主线推进到最后一步，贺胜桥才能进攻。战斗失败会让本章失败（有新兵花名册时可以重新集结一次），之后从本章开头重来。地图上带“!”的人物有任务可接。</p>
 <p><b>大地图</b>：点格子显示路线，再点一次出发。地图分成一片片区域，每片区域有一支守军，走进还没拿下的区域就会开战。区域之间只有固定的入口，所以每场仗的友军由你从哪片区域进来决定。粮站一次性给银元。</p>
-<p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失警卫兵力的一半。</p>
-<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUPPLY}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的警卫部队也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。普通敌将每隔一回合对林彪放冷枪；吴佩孚每回合开炮。</p>
+<p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失兵力的一半。</p>
+<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUPPLY}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。普通敌将每隔一回合对林彪放冷枪；吴佩孚每回合开炮。</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
 <p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出在下回合开始时生效，所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
@@ -1489,8 +1489,8 @@ function objInfo(o){
  else if(o.type==='mine')d=o.own?'<p>已占领。</p>':`<p>走上去即可占领，一次性获得 ${mineGold()} 银元。</p>`;
  else if(o.type==='chest')d='<p>可能有银元、经验、一次选卡或一件物资。</p>';
  else if(o.type==='shrine')d=o.used?'<p>已经去过了。</p>':'<p>乡亲们会送你一张随机中立牌。</p>';
- else if(o.type==='well')d=o.used?'<p>野战医院已经转移了。</p>':'<p>只能去一次，警卫兵力回复 40 点。</p>';
- else if(o.type==='altar')d=o.used?'<p>已经练过兵了。</p>':'<p>练一次兵，警卫兵力上限 +8。</p>';
+ else if(o.type==='well')d=o.used?'<p>野战医院已经转移了。</p>':'<p>只能去一次，兵力回复 40 点。</p>';
+ else if(o.type==='altar')d=o.used?'<p>已经练过兵了。</p>':'<p>练一次兵，兵力上限 +8。</p>';
  else if(o.type==='town')d='<p>建造建筑，招募本阵营的阵营卡，升级卡牌。</p>';
  else if(o.type==='npc')d=questNpc(o)?'<p>有话要对你说。</p>':'<p>走过去和他交谈。</p>';
  else if(o.type==='item')d='<p>一件任务物品，走上去拾取。</p>';
@@ -1526,7 +1526,7 @@ function mapHTML(){
  <div class="side">
   <div class="box">${questHTML()}</div>
   <div class="box"><h3>${esc(heroName()||'主将')} · ${rankOf(h.lv)}</h3>
-   <div class="small">警卫兵力 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
+   <div class="small">兵力 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">${`经验 ${h.xp}/${need}`}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
    <div class="small" style="margin-top:4px">${S.lives>0?`重新集结 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中每回合抽 ${HAND_N} 张</div>${(()=>{const c=infoChips(null);return c?`<div class="ichips" style="margin-top:6px">${c}</div>`:''})()}
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${(()=>{const t=S.objs.find(o=>o.type==='town');return t&&t.x===h.x&&t.y===h.y?'<button data-a="openTown">进入根据地</button>':''})()}</div></div>
@@ -1549,7 +1549,7 @@ function ratioHTML(){const tags=['burn','poison','curse','fear','weak','frozen',
  if(!rows.length)return '';
  return `<div class="ratio"><b>牌组比例</b><span class="small mute">（施加 = 能挂上这个状态的牌；受益 = 这个状态出现时变强的牌）</span><table>${rows.map(([t,g,p])=>`<tr class="${g&&p&&g*2>=p&&p*3>=g?'ok':'bad'}"><td>${TAGN[t]}</td><td>施加 ${g}</td><td>受益 ${p}</td><td>${!g?'没有施加的牌':!p?'没有受益的牌':g*2<p?'施加的牌偏少':p*3<g?'受益的牌偏少':'比例合适'}</td></tr>`).join('')}</table></div>`}
 function deckHTML(){const cnt=countDeck();
- return `<h3>牌组（${S.deck.length} 张）</h3><p class="small mute">战斗中每回合抽 ${HAND_N} 张，没出的牌回合结束时弃掉。牌库用完重新洗牌时，警卫部队疲惫 +1。</p>${(S.relics||[]).length?`<p class="small"><b>物资</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</p>`:''}<div class="cards">${Object.entries(cnt).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div><div class="row" style="margin-top:10px">${S.battle?'':`<button data-a="removeMode" ${S.deck.length<=6?'disabled':''}>移除牌</button>`}<button data-a="closeModal">关闭</button></div>`}
+ return `<h3>牌组（${S.deck.length} 张）</h3><p class="small mute">战斗中每回合抽 ${HAND_N} 张，没出的牌回合结束时弃掉。牌库用完重新洗牌时，本部疲惫 +1。</p>${(S.relics||[]).length?`<p class="small"><b>物资</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</p>`:''}<div class="cards">${Object.entries(cnt).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div><div class="row" style="margin-top:10px">${S.battle?'':`<button data-a="removeMode" ${S.deck.length<=6?'disabled':''}>移除牌</button>`}<button data-a="closeModal">关闭</button></div>`}
 
 /* ================= TOWN ================= */
 // The castle screen lists its buildings; each building is opened to do its own job.
@@ -1603,7 +1603,7 @@ function townHTML(){
   ...L.filter(b=>!b.hq&&!b.base&&S.built[b.k]&&!(b.spell&&L.some(x=>x.up===b.k&&S.built[x.k]))).map(b=>{const elite=S.built[b.k+'u'];const cs=bldCards(b.k);
    return `<button class="box bld" data-a="townGo" data-i="${b.k}" style="text-align:left"><b>${elite?'精锐'+b.n:b.n}</b><span class="small mute">${b.spell?'命令':'招募'}：${cs.map(c=>CARDS[c].n).join('、')}</span></button>`})].join('');
  return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">根据地 · ${FAC().n}</h3><span class="stat">银元 <b>${S.gold}</b></span></div>
- <div class="row" style="align-items:center;margin:4px 0"><span>警卫兵力 ${S.hero.hp}/${S.hero.maxHp}${S.lives?` · 重新集结 ${S.lives} 次`:''} · 牌组 ${S.deck.length} 张</span></div>
+ <div class="row" style="align-items:center;margin:4px 0"><span>兵力 ${S.hero.hp}/${S.hero.maxHp}${S.lives?` · 重新集结 ${S.lives} 次`:''} · 牌组 ${S.deck.length} 张</span></div>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>坐火车：</span>${ps.map(o=>{const g=guardOf(o.x,o.y);return g?`<button disabled>到 ${dirName(o)}的火车站（${o.x},${o.y}）：被「${esc(g.name)}」控制</button>`:`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的火车站（${o.x},${o.y}）</button>`}).join('')}</div>`:''})()}
  <div class="blds">${tiles}</div>
  <div class="row" style="margin-top:12px"><button data-a="removeMode" ${S.deck.length<=6?'disabled':''}>移除牌</button><button data-a="deck">查看牌组</button><button class="pri" data-a="closeModal">离开根据地</button></div>`;
@@ -1659,8 +1659,8 @@ function interact(o){
   else if(r<0.88){S.pending.push({reward:{gold:0,xp:0,cards:draftCards(3,'chest'),kind:'chest',skipGold:60+20*S.ch}});if(!modal)nextPending()}
   else{gainRelic('chest');S.pending.push({dlg:{k:'chest'}});if(!modal)nextPending()}}
  else if(o.type==='shrine'){if(!o.used){o.used=1;sfx('spell');const pool=Object.keys(CARDS).filter(c=>isNeutral(c)&&!CARDS[c].legend);const c=pick(pool);S.deck.push(c);toast(ally(`农会的乡亲送来了「${CARDS[c].n}」，已收入牌组。`))}}
- else if(o.type==='well'){if(!o.used&&h.hp>=h.maxHp){toast(ally('{you}的警卫部队齐装满员，医院先留着，日后再来。'))}else if(!o.used){o.used=1;const v=Math.min(40,h.maxHp-h.hp);h.hp+=v;sfx('heal');toast(ally(`伤员归队，{you}的警卫兵力恢复了 ${v} 点。医院随后转移了。`))}else toast(ally('野战医院已经转移了，{you}。'))}
- else if(o.type==='altar'){if(!o.used){o.used=1;sfx('level');h.maxHp+=8;h.hp+=8;toast(ally('{you}的警卫部队练了一阵，警卫兵力上限 +8！'))}}
+ else if(o.type==='well'){if(!o.used&&h.hp>=h.maxHp){toast(ally('{you}的部队齐装满员，医院先留着，日后再来。'))}else if(!o.used){o.used=1;const v=Math.min(40,h.maxHp-h.hp);h.hp+=v;sfx('heal');toast(ally(`伤员归队，{you}的兵力恢复了 ${v} 点。医院随后转移了。`))}else toast(ally('野战医院已经转移了，{you}。'))}
+ else if(o.type==='altar'){if(!o.used){o.used=1;sfx('level');h.maxHp+=8;h.hp+=8;toast(ally('{you}的部队练了一阵，兵力上限 +8！'))}}
  else if(o.type==='item'){o.gone=1;S.items[o.key]=1;sfx('quest');toast(ally(`{you}，这就是要找的${o.name}，收好了。`))}
  else if(o.type==='portal'){if(portalOn(o)){const t=S.objs.find(x=>x.type==='town');h.x=t.x;h.y=t.y;reveal();sel=null;sfx('spell');G.lastHk=null;openTown();return}else toast(ally(`这个火车站还没通车，{you}。得先拿下「${byKey(o.req).name}」。`))}
  else if(o.type==='obelisk'){if(!o.visited){o.visited=1;sfx('spell');toast(`${o.name}亮了起来。`)}}
@@ -1689,10 +1689,10 @@ function rxPool(){const h=S.hero;if(!h.rx)return [];const a=Object.keys(JI).filt
 function rxBody(k){return `<span class="small">${jiTextHTML(k)}</span>`}
 function rxLine(k){return rxBody(k)}
 function levelHTML(){
- const t={energy:'',hp:'警卫兵力上限 +6，并回复 6 点',card:'从三张牌中挑一张加入牌组',remove:'从牌组中移除一张牌'};
- return `<h3>晋升为${rankOf(S.lvShow||S.hero.lv)}</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">警卫兵力上限 +4。从下面学会一个战术，之后的战斗里就会生效。</p>':''}<div class="blds" style="margin-top:10px">${S.lvOpts.map(o=>`<button class="box" data-a="lvPick" data-i="${o}" style="text-align:left;min-height:70px">${o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`}</button>`).join('')}</div>`}
+ const t={energy:'',hp:'兵力上限 +6，并回复 6 点',card:'从三张牌中挑一张加入牌组',remove:'从牌组中移除一张牌'};
+ return `<h3>晋升为${rankOf(S.lvShow||S.hero.lv)}</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">兵力上限 +4。从下面学会一个战术，之后的战斗里就会生效。</p>':''}<div class="blds" style="margin-top:10px">${S.lvOpts.map(o=>`<button class="box" data-a="lvPick" data-i="${o}" style="text-align:left;min-height:70px">${o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`}</button>`).join('')}</div>`}
 function rewardHTML(){const r=S.rw;const cards=r.cards||[];
- return `<h3 class="brush" style="font-size:30px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${r.gold} 银元、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后警卫兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
+ return `<h3 class="brush" style="font-size:30px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${r.gold} 银元、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
  <div class="cards">${cards.map(c=>cardHTML(c,{a:'rwPick',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="rwPick" data-i="">跳过，拿 ${r.skipGold||0} 银元</button></div>`:`<div class="row" style="margin-top:10px"><button class="pri" data-a="rwPick" data-i="">继续</button></div>`}`}
 function pickCardHTML(){return `<h3>选一张牌加入牌组</h3><div class="cards">${S.lvCards.map(c=>cardHTML(c,{a:'lvCard',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="lvCard" data-i="">跳过，拿 ${60+20*S.ch} 银元</button></div>`}
 function lvRemoveHTML(){const cnt=countDeck();
@@ -1822,7 +1822,7 @@ function applyOut(B,[k,x,n,dep]){if(n<=0)return;
  if(k==='pos'||k==='zc')lnAdd(x,k,n,dep);
  else if(k==='J')addSt(B.hst,'J',n,dep);
  else if(k==='K')addSt(B.cmd,'K',n,dep);
- else if(k==='cmd'){const d=hurt(B.cmd,n);log(`斩首：${B.cmd.n}受到 ${d} 点伤害。`)}
+ else if(k==='cmd'){const d=hurt(B.cmd,n);log(`斩首：${B.cmd.n}的卫队减员 ${d}。`)}
  else if(k==='sup'){B.en+=n;log(`缴获：本回合补给 +${n}。`)}
  else if(x&&x.hp>0)addSt(x,k,n,dep);
  else if(x&&x.mon&&rxOn('wangfeng')){const e=nearestFoe(B,x.L);if(e)addSt(e,k,n,dep);else addSt(B.cmd,'K',n>>1,dep)}}
@@ -1860,7 +1860,7 @@ function startTurn(){
  B.ln.forEach((c,i)=>{if(!B.p[i])LANE_ST.forEach(k=>{if(c.st[k]){c.st[k]--;if(!c.st[k])delete c.st[k]}})});
  B.p.forEach(u=>{if(u)u.sick=false});B.e.forEach(u=>{if(u)u.sick=false});
  // 动摇: damage at the start of the turn, front and back rows alike.
- {const seen=new Set();B.e.forEach((u,i)=>{if(u&&!seen.has(u))seen.add(u);else return;if(u.hp>0&&stN(u,'dy')){const d=hurt(u,stN(u,'dy'));log(`动摇：第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}受到 ${d} 点伤害。`)}});}cleanup(true);
+ {const seen=new Set();B.e.forEach((u,i)=>{if(u&&!seen.has(u))seen.add(u);else return;if(u.hp>0&&stN(u,'dy')){const d=hurt(u,stN(u,'dy'));log(`动摇：第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}减员 ${d}。`)}});}cleanup(true);
  for(let n=0;n<B.spawn;n++)spawnOne(B);
  log(`—— 第 ${B.turn} 回合：补给 ${B.en} ——`);
  if(B.sk&&B.sk.cd>0&&B.sk.turn<B.turn)B.sk.cd--;
@@ -1923,8 +1923,8 @@ async function endTurn(){
  B.disc.push(...B.hand);B.hand=[];render();await sleep(150);
  // our attacks, lane by lane
  for(let L=0;L<5&&!B.over;L++){for(const a of laneUs(L)){if(a.sick||B.over||a.hp<=0||(CARDS[a.cid||a.id]||{}).noAtk)continue;const r=RNG(a);if(r==='m'&&B.p[L]!==a)continue;const ti=tgtIdx(B.e,L,r),t=ti>=0?B.e[ti]:null,dmg=effAtk(a);await anim(a,t,'p');if(B.over)return;
-   if(!t){B.hit={a:a.cid||a.id,t:'cmd',L};const d=hurt(B.cmd,dmg);log(`${a.n}（第 ${L+1} 线）突破，${B.cmd.n}受到 ${d} 点伤害。`);if(checkEnd())return;
-    if(r!=='r'){const cd=Math.max(0,CNTR()-stN(B.ln[cellOf(a)],'pos')-stN(a,'hd'));if(cd){hurt(a,cd);log(`${B.cmd.n}的卫队反击，${a.n}受到 ${cd} 点。`)}}
+   if(!t){B.hit={a:a.cid||a.id,t:'cmd',L};const d=hurt(B.cmd,dmg);log(`${a.n}（第 ${L+1} 线）突破，${B.cmd.n}的卫队减员 ${d}。`);if(checkEnd())return;
+    if(r!=='r'){const cd=Math.max(0,CNTR()-stN(B.ln[cellOf(a)],'pos')-stN(a,'hd'));if(cd){hurt(a,cd);log(`${B.cmd.n}的卫队反击，${a.n}减员 ${cd}。`)}}
     // 望风而逃 also covers a breakthrough: the attack's foe statuses become half as much 抗命 on the commander.
     const on=(CARDS[a.cid]||{}).onAtk||{};if(on.sideDy){const ef=[];sideFoes(L).forEach(e=>ef.push(['dy',e,on.sideDy,0]));B.pend.push(...ef)}
     // Odd points carry over, so two hits of 1 make 1 抗命.
@@ -1933,21 +1933,21 @@ async function endTurn(){
    const c={a,t,L,B},hit=dmg+stN(t,'ya'),killing=t.hp-hit<=0;let effs=[];
    for(const k of learned(B)){const J=JI[k];if(J.on||J.kind==='death')continue;if(J.kill&&!killing)continue;if(ready(c,k))effs=effs.concat(fire(B,c,k))}
    const on=(CARDS[a.cid]||{}).onAtk||{};for(const k in on){if(k==='sideDy')sideFoes(L).forEach(e=>effs.push(['dy',e,on[k],0]));else effs.push([k,t,on[k],0])}
-   B.hit={a:a.cid||a.id,t:t.id,L,ya:stN(t,'ya'),back:ti>=5};const d=hurt(t,hit);log(`${a.n}（第 ${L+1} 线）打中${ti>=5?'后排的':''}${t.n}，${d} 点${stN(t,'ya')?`（含压制 ${stN(t,'ya')}）`:''}。`);
-   if(r!=='r'&&t.hp>0){const cd=Math.max(0,effAtk(t)-stN(B.ln[cellOf(a)],'pos')-stN(a,'hd'));if(cd){if(!G.sim){render();await sleep(200)}await anim(t,a,'e');hurt(a,cd);log(`${t.n}反击，${a.n}受到 ${cd} 点。`)}}
+   B.hit={a:a.cid||a.id,t:t.id,L,ya:stN(t,'ya'),back:ti>=5};const d=hurt(t,hit);log(`${a.n}（第 ${L+1} 线）打中${ti>=5?'后排的':''}${t.n}，减员 ${d}${stN(t,'ya')?`（含压制 ${stN(t,'ya')}）`:''}。`);
+   if(r!=='r'&&t.hp>0){const cd=Math.max(0,effAtk(t)-stN(B.ln[cellOf(a)],'pos')-stN(a,'hd'));if(cd){if(!G.sim){render();await sleep(200)}await anim(t,a,'e');hurt(a,cd);log(`${t.n}反击，${a.n}减员 ${cd}。`)}}
    B.pend.push(...effs);if(t.hp<=0){killFoe(B,ti);stepUp(B.e)}
    if(!G.sim){render();await sleep(240)}}}
  unAnim();
  if(checkEnd())return;
  // enemy attacks: each front enemy hits our front unit in its lane, or 林彪 if the lane is empty
- if(B.boss){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪受到 ${hd} 点伤害。`);if(checkEnd())return}
- else if(B.turn%2===0){const hd=hitHero(B,shotDmg(B));log(`${B.cmd.n}放冷枪，林彪受到 ${hd} 点伤害${hsunNote(B)}。`);if(checkEnd())return}
+ if(B.boss){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
+ else if(B.turn%2===0){const hd=hitHero(B,shotDmg(B));log(`${B.cmd.n}放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
  for(let L=0;L<5&&!B.over;L++)for(const ei of [L,L+5]){const e=B.e[ei];if(!e||e.hp<=0||e.sick||B.over)continue;const r=RNG(e);if(r==='m'&&ei!==L)continue;const raw=effAtk(e),ui=tgtIdx(B.p,L,r),u=ui>=0?B.p[ui]:null;await anim(e,u,'e');if(B.over)return;
   if(stN(e,'bw'))[L-1,L+1].forEach(x=>{const ne=x>=0&&x<5?B.e[x]:null;if(ne&&ne!==e&&ne.hp>0){hurt(ne,stN(e,'bw'));log(`混乱：第 ${L+1} 线的${e.n}误伤第 ${x+1} 线的${ne.n}，${stN(e,'bw')} 点。`)}});
-  if(u){const d=Math.max(0,raw-stN(B.ln[ui],'pos')-stN(u,'hd'));hurt(u,d);if(d)log(`${e.n}（第 ${L+1} 线）打中${ui>=5?'后排的':''}${u.n}，${d} 点。`);
-   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}受到 ${cd} 点${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}}
-  else if(raw>0){const hd=hitHero(B,raw);log(`第 ${L+1} 线没有我方部队，${e.n}打到林彪，${hd} 点${hsunNote(B)}。`);if(checkEnd())return;
-   if(r!=='r'){const cd=CNTR()+stN(e,'ya');hurt(e,cd);log(`林彪的警卫部队反击，${e.n}受到 ${cd} 点${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}
+  if(u){const d=Math.max(0,raw-stN(B.ln[ui],'pos')-stN(u,'hd'));hurt(u,d);if(d)log(`${e.n}（第 ${L+1} 线）打中${ui>=5?'后排的':''}${u.n}，减员 ${d}。`);
+   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}}
+  else if(raw>0){const hd=hitHero(B,raw);log(`第 ${L+1} 线没有我方部队，${e.n}打到林彪，本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return;
+   if(r!=='r'){const cd=CNTR()+stN(e,'ya');hurt(e,cd);log(`林彪的本部反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}
   if(!G.sim){render();await sleep(220)}}
  unAnim();cleanup(true);if(checkEnd())return;
  B.e.forEach(u=>{if(u)u.lunge=null});B.p.forEach(u=>{if(u)u.lunge=null});
@@ -1988,7 +1988,7 @@ function battleHTML(){
   <div class="mid"><span>⚔ 敌方</span><span>${mid}</span><span>我方 ⚔</span></div>
   ${rowHTML(B.p,0,0,slot)}${rowHTML(B.p,1,0,slot)}
   <div class="cmd ${fxOn(B.heroFx,B.heroFxAt)?'hit':''} ${B.heroTgt?'tgtd':''}" data-a="insp" data-i="hero" role="button" tabindex="0" style="background:#8e2a20cc"><span class="tok hero" style="width:42px;font-size:22px">⭐</span>
-   <div style="flex:1"><div><b>${esc(heroName()||'林彪')}</b> 警卫兵力 ${Math.max(0,h.hp)}/${h.maxHp}${B.hsun?` · 疲惫 ${B.hsun}`:''}</div><div class="bar"><i style="width:${Math.max(0,h.hp)/h.maxHp*100}%"></i></div><span class="chips">${chips(B.hst)}</span>${popsHTML(B.hst)}</div>
+   <div style="flex:1"><div><b>${esc(heroName()||'林彪')}</b> 本部兵力 ${Math.max(0,h.hp)}/${h.maxHp}${B.hsun?` · 疲惫 ${B.hsun}`:''}</div><div class="bar"><i style="width:${Math.max(0,h.hp)/h.maxHp*100}%"></i></div><span class="chips">${chips(B.hst)}</span>${popsHTML(B.hst)}</div>
    <div class="energy">${Array.from({length:Math.max(SUPPLY,B.en)},(_,i)=>`<i class="${i<B.en?'on':''}"></i>`).join('')}</div></div>
 </div></div>
  ${inspHTML()}${B.over==='win'?`<div class="castbar"><span class="small">${winCall(B)}</span><button class="pri cast" data-a="claimWin">领取战利品</button></div>`:castHTML}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
@@ -2004,8 +2004,8 @@ function inspHTML(kk,tip){const B=S.battle;const k=kk||B.insp;if(!k)return '';
  if(k.startsWith('ln')){const L=+k.slice(2);const l=B.ln[L];const sts=Object.keys(l.st).filter(s=>l.st[s]).map(s=>`<b>${ZG(SYMG[s],true)}${ST[s].n} ${l.st[s]}</b>：${ST[s].d}`).join('<br>');
   return `<div class="inspbox" ${tip?'':'data-a="insp" data-i="" role="button" tabindex="0"'}><b>第 ${L+1} 线</b><br><span class="small">${sts||'这条战线上没有阵地或侦察。'}</span></div>`}
  const u=k==='cmd'?B.cmd:k==='hero'?B.hst:(k[0]==='e'?B.e:B.p)[+k.slice(1)];if(!u){if(!tip)B.insp=null;return ''}
- let ab='',head='';if(k==='cmd'){head=`${esc(u.n)} 兵力 ${Math.max(0,u.hp)}/${u.max}`;ab=(B.boss?CH().boss.desc:'敌方将领。兵力打光就获胜。')+`近程和飞行部队打到将领时，受到 ${CNTR()} 点反击。`}
- else if(k==='hero'){head=`${esc(heroName()||'林彪')} 警卫兵力 ${Math.max(0,S.hero.hp)}/${S.hero.maxHp}`;ab=`警卫兵力打光就失败。没有我方部队的战线，敌军会直接打到林彪；打到林彪的近程和飞行部队受到警卫部队 ${CNTR()} 点反击。`}
+ let ab='',head='';if(k==='cmd'){head=`${esc(u.n)} 兵力 ${Math.max(0,u.hp)}/${u.max}`;ab=(B.boss?CH().boss.desc:'敌方将领。兵力打光就获胜。')+`近战和飞行部队打到将领时，被将领的卫队反击，减员 ${CNTR()}。`}
+ else if(k==='hero'){head=`${esc(heroName()||'林彪')} 本部兵力 ${Math.max(0,S.hero.hp)}/${S.hero.maxHp}`;ab=`本部兵力打光就失败。没有我方部队的战线，敌军会直接打到林彪；打到林彪的近战和飞行部队被本部反击，减员 ${CNTR()}。`}
  else if(u.mon){head=`${esc(u.n)} ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`;ab='北洋军部队。在前排时每回合打对面的我方前排部队；对面没有我方部队就打林彪。'}
  else{head=`${esc(u.n)} ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`;ab=fullText(u.cid||u.id)}
  const sts=Object.keys(u.st||{}).filter(s=>ST[s]&&u.st[s]).map(s=>`<b>${ZG(SYMG[s],true)}${ST[s].n} ${u.st[s]}</b>：${ST[s].d}`).join('<br>');
@@ -2046,7 +2046,7 @@ function autoSkill(){}
 function winBattle(){
  const B=S.battle;const o=S.objs.find(x=>x.id===B.obj);
  const lost=Math.max(0,(B.hpStart??S.hero.hp)-S.hero.hp);const sc=scOf(B);const rec={o:o.key,turns:B.turn,par:B.par??null,hp:lost,dealt:sc.dealt,maxHit:sc.maxHit,maxL:sc.maxL||null,maxTurn:sc.maxTurn||0,kills:sc.kills,lostU:sc.lost,combos:sc.combos,cards:B.total||0,auto:!!B.autoUsed};
- S.scores=S.scores||{};(S.scores[S.ch]=S.scores[S.ch]||[]).push(rec);S.hero.hp=Math.max(1,S.hero.hp);const heal=Math.ceil((S.hero.maxHp-S.hero.hp)/2);S.hero.hp+=heal;const healTxt=null;S.lastHeal={n:heal,hp:S.hero.hp,max:S.hero.maxHp};mlog(`战后警卫兵力恢复 ${heal} 点，现在 ${S.hero.hp}/${S.hero.maxHp}。`);mlog(healTxt);busy=false;
+ S.scores=S.scores||{};(S.scores[S.ch]=S.scores[S.ch]||[]).push(rec);S.hero.hp=Math.max(1,S.hero.hp);const heal=Math.ceil((S.hero.maxHp-S.hero.hp)/2);S.hero.hp+=heal;const healTxt=null;S.lastHeal={n:heal,hp:S.hero.hp,max:S.hero.maxHp};mlog(`战后兵力恢复 ${heal} 点，现在 ${S.hero.hp}/${S.hero.maxHp}。`);mlog(healTxt);busy=false;
  const pow=armyOf(o).reduce((s,u)=>s+MON[u].atk+MON[u].hp,0);
  o.gone=1;{const e=S.entry||o;S.hero.x=e.x;S.hero.y=e.y;S.entry=null}reveal();
  S.battle=null;sfx('win');
@@ -2068,7 +2068,7 @@ function loseBattle(){
  if(S.final||!(S.lives>0)){S.battle=null;S.screen='end';S.result='lose';modal=null;render();return}
  S.lives--;if(S.lives<=0){const pi=(S.relics||[]).indexOf('phoenix');if(pi>=0)S.relics.splice(pi,1)}S.battle=null;S.screen='map';
  const t=S.objs.find(o=>o.type==='town');S.hero.x=t.x;S.hero.y=t.y;S.hero.hp=S.hero.maxHp;S.hero.mp=0;reveal();
- showDialog({t:'重新集结',lines:[['旁白',`部队打散了。农会送来的新兵在根据地重新集结，警卫兵力回满。${S.lives>0?`还能重新集结 ${S.lives} 次。`:'新兵花名册已经用完了。'}`]]});
+ showDialog({t:'重新集结',lines:[['旁白',`部队打散了。农会送来的新兵在根据地重新集结，兵力回满。${S.lives>0?`还能重新集结 ${S.lives} 次。`:'新兵花名册已经用完了。'}`]]});
 }
 function retreat(){if(busy||S.final)return;modal=null;S.battle=null;S.screen='map';const lost=Math.floor(S.gold/4);S.gold-=lost;S.hero.hp=Math.max(1,S.hero.hp-5);toast(ally(`{you}暂且撤兵，乱军中丢了 ${lost} 银元。`));render()}
 
@@ -2137,20 +2137,20 @@ function critLine(g,t,a,p,name){const c=critic(name);if(!c)return '';const tx=(t
  return `<div class="story" style="margin:6px 0"><p><span class="speaker nb">${esc(c.n)}：</span>${esc(tx)}</p></div>`}
 function scoreHTML(r){const has=r.par!=null;const d=has?r.turns-r.par:0;
  return `<div class="box scorecard"><h3>战斗评分</h3>${has?critLine(gradeOf(d),r.turns,Math.abs(d),r.par,r.n):''}<table class="sctab"><tr><th>用时</th><td><b>${r.turns}</b> 回合</td></tr><tr><th>约定</th><td>${has?`${r.par} 回合`:'暂无'}</td></tr>${has?`<tr class="grade"><th>评级</th><td><b>${gradeOf(d)}</b>（${diffTxt(d)}）</td></tr>`:''}</table>
- ${r.maxL?`<div class="small scbest"><b>最大一击 ${r.maxHit}</b>：${esc(maxLineText(r.maxL))}</div>`:''}<div class="small scstats">单回合最高伤害 ${r.maxTurn||0}${r.maxL?'':` · 最大一击 ${r.maxHit}`} · 造成伤害 ${r.dealt} · 警卫兵力损失 ${r.hp} · 击败敌兵 ${r.kills} · 我方阵亡 ${r.lostU} · 出牌 ${r.cards} 张 · 用战术 ${r.combos} 次${r.auto?' · 使用了自动战斗':''}</div></div>`}
+ ${r.maxL?`<div class="small scbest"><b>最大一击 ${r.maxHit}</b>：${esc(maxLineText(r.maxL))}</div>`:''}<div class="small scstats">单回合最高伤害 ${r.maxTurn||0}${r.maxL?'':` · 最大一击 ${r.maxHit}`} · 造成伤害 ${r.dealt} · 本部兵力损失 ${r.hp} · 击败敌兵 ${r.kills} · 我方阵亡 ${r.lostU} · 出牌 ${r.cards} 张 · 用战术 ${r.combos} 次${r.auto?' · 使用了自动战斗':''}</div></div>`}
 function chapterCardHTML(ch){const rs=(S.scores||{})[ch]||[];if(!rs.length)return '';const ps=rs.filter(r=>r.par!=null);const T=ps.reduce((a,r)=>a+r.turns,0),P=ps.reduce((a,r)=>a+r.par,0);
  const cg=ps.length?gradeOf(Math.round((T-P)/ps.length)):null;const best=Math.max(0,...rs.map(r=>r.maxTurn||0));const top=rs.reduce((a,r)=>(r.maxHit||0)>((a&&a.maxHit)||0)?r:a,null);
  return `<div class="box scorecard"><h3>本章评分</h3>${cg?critLine(cg,T,Math.abs(T-P),P):''}${top&&top.maxL?`<div class="small scbest"><b>本章最大一击 ${top.maxHit}</b>（${esc(fightName(top))}）：${esc(maxLineText(top.maxL))}</div>`:''}<table class="sctab"><tr><th>战斗</th><th>用时</th><th>约定</th><th>差</th></tr>${rs.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.turns}</td><td>${r.par??'—'}</td><td>${r.par!=null?diffTxt(r.turns-r.par):'—'}</td></tr>`).join('')}
  ${ps.length?`<tr class="grade"><th>合计</th><td><b>${T}</b></td><td>${P}</td><td><b>${diffTxt(T-P)}</b></td></tr>`:''}</table>
  ${ps.length?`<p>本章评级：<b>${gradeOf(Math.round((T-P)/ps.length))}</b>（合计 ${diffTxt(T-P)}，平均每场 ${diffTxt(Math.round((T-P)/ps.length*10)/10)}）</p>`:''}
- <div class="small scstats">单回合最高伤害 ${best} · 警卫兵力共损失 ${rs.reduce((a,r)=>a+r.hp,0)} · 共造成伤害 ${rs.reduce((a,r)=>a+r.dealt,0)} · 共用战术 ${rs.reduce((a,r)=>a+r.combos,0)} 次 · ${rs.length} 场胜利</div></div>`}
+ <div class="small scstats">单回合最高伤害 ${best} · 本部兵力共损失 ${rs.reduce((a,r)=>a+r.hp,0)} · 共造成伤害 ${rs.reduce((a,r)=>a+r.dealt,0)} · 共用战术 ${rs.reduce((a,r)=>a+r.combos,0)} 次 · ${rs.length} 场胜利</div></div>`}
 function chapterHTML(){
  const C=CH(),N=CHAPTERS[S.ch+1],sel2=S.chSel;
  const units=S.deck.map((c,i)=>[c,i]).filter(([c])=>!isNeutral(c));const neus=S.deck.map((c,i)=>[c,i]).filter(([c])=>isNeutral(c)&&!BOSS_GIFTS.includes(c));const gifts=S.deck.filter(c=>BOSS_GIFTS.includes(c)).map(c=>CARDS[c].n);sel2.nvets=sel2.nvets||[];
  const spells=S.deck.filter(c=>CARDS[c].t==='spell');
  return `<section class="page"><h1 class="brush">${C.short}完成</h1>
  <div class="story">${C.outro.map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>${chapterCardHTML(S.ch)}
- <div class="box"><h3>带入${N.short}的成果</h3><p class="small">林彪 ${S.hero.rx?1+Math.round(S.hero.rx.length*RX_KEEP):S.hero.lv} 级${S.hero.rx&&S.hero.rx.length?`（保留先学会的 ${Math.round(S.hero.rx.length*RX_KEEP)} 种：${S.hero.rx.slice(0,Math.round(S.hero.rx.length*RX_KEEP)).join('、')||'无'}）`:''} · 警卫兵力上限 ${S.hero.maxHp} · 全部物资 · 启动资金 ${N.gold}（本章剩下的银元不会带走）· 新的起始阵营卡${gifts.length?` · ${gifts.join('、')}`:''} · 你挑选的最多 4 张中立卡和最多 4 张阵营卡。没挑的牌不会带走。新阵营的阵营卡从起始牌组和根据地重新招募，根据地的建筑会重新开始。</p></div>
+ <div class="box"><h3>带入${N.short}的成果</h3><p class="small">林彪 ${S.hero.rx?1+Math.round(S.hero.rx.length*RX_KEEP):S.hero.lv} 级${S.hero.rx&&S.hero.rx.length?`（保留先学会的 ${Math.round(S.hero.rx.length*RX_KEEP)} 种：${S.hero.rx.slice(0,Math.round(S.hero.rx.length*RX_KEEP)).join('、')||'无'}）`:''} · 兵力上限 ${S.hero.maxHp} · 全部物资 · 启动资金 ${N.gold}（本章剩下的银元不会带走）· 新的起始阵营卡${gifts.length?` · ${gifts.join('、')}`:''} · 你挑选的最多 4 张中立卡和最多 4 张阵营卡。没挑的牌不会带走。新阵营的阵营卡从起始牌组和根据地重新招募，根据地的建筑会重新开始。</p></div>
  <h3>为${N.name}选择阵营</h3>${factionBoxes(sel2.f,'chFac')}${heroBoxes(sel2.f,sel2.h,'chHero')}
  <h3>挑选要带走的中立卡（${sel2.nvets.length}/4）</h3><p class="small mute">下一章会重新发一套起始中立卡，这里挑的牌加在它们之上。</p>
  <div class="cards">${neus.map(([c,i])=>cardHTML(c,{a:'nvet',i,cls:sel2.nvets.includes(i)?'sel':''})).join('')}</div>
@@ -2217,7 +2217,7 @@ async function simBattle(o){const B0=S.battle;startBattle(o);const B=S.battle;
 const rTitle=r=>r.kind==='chest'?'缴获的物资里有几张牌':r.title||'';
 const unitName=(id,mon)=>id==='cmd'?((S&&S.battle&&S.battle.cmd.n)||'敌方将领'):((mon?MON[id]:CARDS[id])||MON[id]||CARDS[id]||{}).n||'';
 const fightName=r=>r.o?((S.objs||[]).find(x=>x.key===r.o)||{}).name||r.o:r.n||'';
-function maxLineText(m){if(!m)return '';return m.t==='cmd'?`${unitName(m.a)}（第 ${m.L+1} 线）突破，敌方将领受到 ${m.d} 点伤害。`:`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，${m.d} 点${m.ya?`（含压制 ${m.ya}）`:''}。`}
+function maxLineText(m){if(!m)return '';return m.t==='cmd'?`${unitName(m.a)}（第 ${m.L+1} 线）突破，敌方将领的卫队减员 ${m.d}。`:`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，减员 ${m.d}${m.ya?`（含压制 ${m.ya}）`:''}。`}
 function scOf(B){return B.sc||(B.sc={dealt:0,maxHit:0,kills:0,lost:0,combos:0,maxTurn:0,td:{}})}
 const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor((b.length-1)/2)]};
 // Par is the number of turns the auto battle needs to win this fight from the same starting state.
@@ -2405,7 +2405,7 @@ const ACT={driveGo(){if(driveLive())driveSync();else driveConnect()},driveTake()
  build(el){const k=el.dataset.i,b=allBuilds().find(x=>x.k===k);if(!b||S.gold<b.cost||S.built[k]||buildBlock(b))return;S.gold-=b.cost;S.built[k]=1;S.builtToday=true;sfx('build');toast(ally(`{you}，${b.n}已经建好了！`));render()},
  buy(el){const c=el.dataset.i,b0=c.replace(/\+$/,''),pl=c!==b0,d=CARDS[b0];if(!d||!d.f||d.f!==S.faction||!S.built[cardB(b0)])return;if(pl&&!(UPG[b0]&&S.built[upB(b0)]))return;const pr=pl?plusPrice(b0):d.price;if(S.gold<pr)return;if(d.t==='unit'){if(!S.stock[b0])return;S.stock[b0]--}S.gold-=pr;S.deck.push(c);sfx('coin');toast(ally(`「${CARDS[c].n}」已经归入{you}麾下。`));render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;{const g=guardOf(o.x,o.y);if(g){toast(`这个火车站在${g.name}一带，${foeName(g)}守着，打败他之后才能坐车过去。`,true);return}}S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast(ally('火车到站了，{you}。'));render()},
- heal(el){return;const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(+el.dataset.i,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`林彪的警卫兵力恢复了 ${k} 点，花费 ${c} 银元。`);render()},
+ heal(el){return;const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(+el.dataset.i,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`林彪的兵力恢复了 ${k} 点，花费 ${c} 银元。`);render()},
  removeMode(){rmSel=null;rmFrom=modal===townHTML?'openTown':'deck';modal=removeHTML;render()},rmPick(el){const c=el.dataset.i||null;rmSel=rmSel===c?null:c;render()},upMode(el){upSel=null;upFrom=(el&&el.dataset&&el.dataset.i)||null;modal=upgradeHTML;render()},townGo(el){townSel=el.dataset.i||null;bldPick=null;modal=townHTML;render()},bldPick(el){bldPick=el.dataset.i;render()},upPick(el){const c=el.dataset.i||null;upSel=upSel===c?null:c;sfx('card');render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr||!canUp(c))return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');upSel=null;toast(ally(`「${CARDS[c].n}」操练完毕，如今是「${CARDS[c+'+'].n}」了。`));render()},
  openTown(){modal=townHTML;render()},
  remove(el){if(S.deck.length<=6||S.battle)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);sfx('click');rmSel=null;toast(ally(`「${CARDS[el.dataset.i].n}」已经遣散了，{you}。`));modal=removeHTML;render()},
