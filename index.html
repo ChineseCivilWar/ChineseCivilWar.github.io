@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.5.1</title>
+<title>中国内战 v1.6.0</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -629,7 +629,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.5.1';
+const VERSION='v1.6.0';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -831,14 +831,14 @@ const UNIT_HP=1.6;const defN=(k,o)=>{if(o.t==='unit')o.hp=Math.round(o.hp*UNIT_H
 defN('rifle',{n:'红军步兵班',ch:'🪖',t:'unit',f:'cpc',cost:2,atk:2,hp:5,price:30,b:'g0',st:4});
 defN('jiefang',{n:'解放战士班',ch:'🧢',t:'unit',f:'cpc',cost:2,atk:1,hp:5,price:35,b:'g3',st:3,enter:{li:1},give:['li']});
 defN('mg',{n:'红军机枪班',ch:'🔫',t:'unit',rng:'r',f:'cpc',cost:3,atk:2,hp:7,price:55,b:'g1',st:3,onAtk:{ya:1},give:['ya']});
-defN('dong',{n:'整风运动',ch:'📢',t:'spell',f:'cpc',cost:1,tgt:'allyUnit',act:'guwu',price:40,b:'g0',st:2,give:['li']});
-defN('zgong',{n:'政治攻势',ch:'📣',t:'spell',f:'cpc',cost:1,tgt:'enemy',act:'zhengzhi',price:60,b:'g4',st:2,give:['K']});
-defN('fenh',{n:'分化瓦解',ch:'🪤',t:'spell',f:'cpc',cost:1,tgt:'enemy',act:'fenhua',price:60,b:'g7',st:2,give:['ku','J']});
+defN('dong',{n:'整风运动',ch:'📢',t:'spell',f:'cpc',cost:0,tgt:'allyUnit',act:'guwu',price:40,b:'g0',st:2,give:['li']});
+defN('zgong',{n:'政治攻势',ch:'📣',t:'spell',f:'cpc',cost:0,tgt:'enemy',act:'zhengzhi',price:60,b:'g4',st:2,give:['K']});
+defN('fenh',{n:'分化瓦解',ch:'🪤',t:'spell',f:'cpc',cost:0,tgt:'enemy',act:'fenhua',price:60,b:'g7',st:2,give:['ku','J']});
 defN('sapper',{n:'红军工兵排',ch:'⛏️',t:'unit',f:'cpc',cost:3,atk:1,hp:7,price:55,b:'g2',st:3,enter:{pos:1},give:['pos']});
-defN('dig',{n:'构筑工事',ch:'🧱',t:'spell',f:'cpc',cost:3,tgt:'cell',sp:{pos:1},price:50,b:'g2',st:2,give:['pos']});
+defN('dig',{n:'构筑工事',ch:'🧱',t:'spell',f:'cpc',cost:2,tgt:'cell',sp:{pos:1},price:50,b:'g2',st:2,give:['pos']});
 defN('polit',{n:'红军宣传队',ch:'📕',t:'unit',f:'cpc',cost:3,atk:2,hp:6,price:80,b:'g4',st:2,enter:{J:1,li:2},enterAct:'zhengzhi',give:['J','li','K']});
-defN('rally',{n:'火线入党',ch:'🎖️',t:'spell',f:'cpc',cost:2,tgt:'allyUnit',sp:{li:1},price:70,b:'g7',st:2,give:['li']});
-defN('scout',{n:'红军侦察排',ch:'🔭',t:'unit',f:'cpc',cost:3,atk:1,hp:4,price:80,b:'g5',st:3,enter:{zc:1},enterAct:'zhanshou',give:['zc']});
+defN('rally',{n:'火线入党',ch:'🎖️',t:'spell',f:'cpc',cost:1,tgt:'allyUnit',sp:{li:1},price:70,b:'g7',st:2,give:['li']});
+defN('scout',{n:'红军侦察排',ch:'🔭',t:'unit',f:'cpc',cost:2,atk:1,hp:4,price:80,b:'g5',st:3,enter:{zc:1},enterAct:'zhanshou',give:['zc']});
 defN('chuan',{n:'穿插令',ch:'🗡️',t:'spell',f:'cpc',cost:1,tgt:'enemy',act:'zhanshou',price:60,b:'g5',st:2,give:['cmd']});
 defN('grenade',{n:'红军掷弹班',ch:'💣',t:'unit',rng:'r',f:'cpc',cost:3,atk:2,hp:3,price:90,b:'g6',st:3,onAtk:{ku:1},give:['ku']});
 defN('officer',{n:'党小组',ch:'⭐',t:'unit',f:'cpc',cost:3,atk:2,hp:6,price:100,b:'g7',st:2,enter:{laneLi:1},enterAct:'guwu',give:['li']});
@@ -847,10 +847,10 @@ defN('vet',{n:'老兵班',ch:'🎗️',t:'unit',cost:3,atk:2,hp:6,enter:{li:2},g
 defN('mortar',{n:'迫击炮班',ch:'🎯',t:'unit',rng:'r',cost:3,atk:2,hp:7,onAtk:{sideDy:2},give:['dy']});
 defN('shell',{n:'炮击',ch:'💥',t:'spell',cost:2,tgt:'enemy',sp:{ya:3},give:['ya']});
 // ---------- ally-only cards: they only come with an ally for one battle ----------
-defN('dare',{n:'敢死队',ch:'🔥',t:'unit',cost:5,atk:3,hp:5,enter:{li:1},onAtk:{ku:1},give:['li','ku'],allyOnly:1});
+defN('dare',{n:'敢死队',ch:'🔥',t:'unit',cost:4,atk:3,hp:5,enter:{li:1},onAtk:{ku:1},give:['li','ku'],allyOnly:1});
 defN('hmg',{n:'重机枪连',ch:'🔫',t:'unit',rng:'r',cost:5,atk:3,hp:8,onAtk:{ya:2},give:['ya'],allyOnly:1});
 defN('cook',{n:'红军炊事班',ch:'🍚',t:'unit',f:'cpc',noAtk:1,mana:1,cost:2,atk:0,hp:3,price:50,b:'g8',st:2,give:[]});
-defN('porter',{n:'农会挑夫队',ch:'🧺',t:'unit',noAtk:1,mana:1,cost:1,atk:0,hp:2,give:[]});
+defN('porter',{n:'农会挑夫队',ch:'🧺',t:'unit',noAtk:1,mana:1,cost:1,atk:0,hp:1,give:[]});
 defN('plain',{n:'便衣队',ch:'🎭',t:'unit',cost:3,atk:2,hp:4,enter:{hd:1},onAtk:{bw:2},enterAct:'fenhua',give:['hd','bw','ku','J']});
 defN('nongjun',{n:'农民自卫军',ch:'🌾',t:'unit',cost:2,atk:1,hp:4,onAtk:{dy:1},give:['dy']});
 defN('leaflet',{n:'传单',ch:'📜',t:'spell',cost:2,tgt:'enemy',sp:{dy:3},give:['dy']});
@@ -958,10 +958,10 @@ const RX_OLD={};const rxNew=x=>x;
 const rxOn=k=>{const B=S&&S.battle;return !!(S&&(S.parFull||(S.hero&&S.hero.rx||[]).includes(k)||(B&&B.allyRx&&B.allyRx.includes(k))))};
 function allyRx(st){return st&&st.rx?st.rx.slice():[]}
 // Each faction card has an upgrade above the standard power: more stacks, more stats, or a second trigger.
-const UPG={rifle:{atk:1,hp:3},mg:{atk:1,onAtk:{ya:2}},dong:{keep:1},zgong:{keep:1},fenh:{keep:1},sapper:{enter:{pos:2}},dig:{sp:{pos:2}},polit:{enter:{J:2,li:3}},rally:{sp:{li:2}},
+const UPG={rifle:{atk:1,hp:3},mg:{atk:1,onAtk:{ya:2}},dong:{mul:2},zgong:{mul:2,keep:1},fenh:{mul:2,keep:1},sapper:{enter:{pos:2}},dig:{sp:{pos:2}},polit:{enter:{J:2,li:3}},rally:{sp:{li:2}},
  scout:{enter:{zc:2}},chuan:{keep:1},grenade:{onAtk:{ku:2}},officer:{enter:{laneLi:2}},jiefang:{atk:1,hp:2},cook:{hp:3}};
 function mkUp(b,d){const g=UPG[b]||{};const u=Object.assign({},d,{up:1,base:b,n:d.n+'+'});u.atk=(d.atk||0)+(g.atk||0);u.hp=(d.hp||0)+(g.hp||0);
- ['enter','onAtk','sp'].forEach(k=>{if(g[k])u[k]={...(d[k]||{}),...g[k]}});if(g.twice)u.twice=1;if(g.keep)u.keep=1;return u}
+ ['enter','onAtk','sp'].forEach(k=>{if(g[k])u[k]={...(d[k]||{}),...g[k]}});if(g.twice)u.twice=1;if(g.keep)u.keep=1;if(g.mul)u.mul=g.mul;return u}
 const RELICS={phoenix:{n:'新兵花名册',r:'E',d:'每份提供 1 次重新集结：战败后回到根据地、警卫兵力回满，用掉一份'}};
 const hasR=k=>S&&S.relics&&S.relics.includes(k);
 function relicFits(){return true}
@@ -993,7 +993,7 @@ const MANA={};
 // 屯粮: a unit standing on the field adds its 屯粮 to each turn's 补给, as in 三国与沙盘.
 const manaOf=u=>{const d=u&&!u.mon?CARDS[u.cid||u.id]:null;return (d&&d.mana)||0};const fieldMana=()=>{const B=S.battle;return B?B.p.reduce((a,u)=>a+(u&&u.hp>0?manaOf(u):0),0):0};const canStore=()=>false;
 const reacts=()=>false,ETAC={},TACTICS={},SURF={},ELEMG={},ELEMD={},BUFFS=['li','hd'],monAtk=id=>MON[id].atk,isSpellItem=()=>false;
-const BASE_DRAW=5,deckBonus=()=>0,pBase=()=>SUPPLY,goldK=()=>1.6;
+const BASE_DRAW=5,deckBonus=()=>0,pBase=()=>SUPPLY,goldK=()=>9;
 /* ================= CHAPTERS ================= */
 const mk=list=>{let id=0;return list.map(([x,y,type,extra])=>({id:id++,x,y,type,...extra}))};
 const CHAPTERS=[
@@ -1100,28 +1100,30 @@ const ACTS={
  fenhua:{use:'K',need:'选一个有动摇的前排敌军',d:'它两侧战线的前排敌军💫溃乱各 +1；敌方将领每有 1 层✊抗命，林彪📣捷报 +1',sym:SYMG.ku+SYMG.J},
  zhanshou:{use:'K',need:'选一个有压制的前排敌军',d:'敌方将领受到伤害：目标的💥压制乘以将领的✊抗命（抗命不足 2 层按 2 层算）',sym:'🎯'},
 };
+// An upgraded command card multiplies every amount of its effect.
+const actD=(A,m)=>!m||m===1?A.d:A.d.replace(/\+1/g,'+'+m).replace(/（抗命不足/,`，再乘以 ${m}（抗命不足`);
 const ENTRYNEED={guwu:'林彪有捷报',zhengzhi:'林彪有捷报',fenhua:'敌方将领有抗命',zhanshou:'本战线前排敌军有压制、敌方将领有抗命'};
 // Why a 捷报/抗命 spell cannot go on slot t right now ('' if it can). t is undefined when only the resource is checked.
 function actWhy(c,t){const B=S.battle;const A=ACTS[c.act];if(!stN(A.use==='J'?B.hst:B.cmd,A.use))return A.use==='J'?'林彪还没有捷报。':'敌方将领还没有抗命。';if(t===undefined)return '';
  if(c.act==='guwu'){if(!B.p[t])return '要选一个我方部队。';if(!stN(B.ln[t],'pos'))return '这一格没有工事。';return ''}
  const T=B.e[t];if(!T||t>=5)return '要选前排的敌军。';const k={zhengzhi:'ku',fenhua:'dy',zhanshou:'ya'}[c.act];return stN(T,k)?'':`目标没有${ST[k].n}。`}
 // Spend 捷报 or 抗命 for one of the four effects on slot t; a command card or a unit's entry runs it.
-function doAct(act,t,keep,name,entry){const B=S.battle,c={act};if(entry&&act!=='zhanshou'?actWhy(c):actWhy(c,t))return false;
+function doAct(act,t,keep,name,entry,mul){const B=S.battle,c={act},m=mul||1;if(entry&&act!=='zhanshou'?actWhy(c):actWhy(c,t))return false;
  const J=stN(B.hst,'J'),K=stN(B.cmd,'K'),L=LN(t),T=B.e[t];let out=[],msg='';
- if(act==='guwu'){out=laneUs(L).map(u=>['li',u,half(J)]);msg=`第 ${L+1} 线我方部队立功各 +${half(J)}`}
- else if(act==='zhengzhi'){out=[['K','c',half(J)]];msg=`${B.cmd.n}抗命 +${half(J)}`}
- else if(act==='fenhua'){out=[...sideFoes(L).map(e=>['ku',e,1]),['J','h',half(K)]];msg=`第 ${L+1} 线两侧的敌军溃乱各 +1，捷报 +${half(K)}`}
- else{const n=stN(T,'ya')*Math.max(2,K);out=[['cmd',null,n]];msg=`${B.cmd.n}受到 ${n} 点伤害`}
+ if(act==='guwu'){out=laneUs(L).map(u=>['li',u,half(J)*m]);msg=`第 ${L+1} 线我方部队立功各 +${half(J)*m}`}
+ else if(act==='zhengzhi'){out=[['K','c',half(J)*m]];msg=`${B.cmd.n}抗命 +${half(J)*m}`}
+ else if(act==='fenhua'){out=[...sideFoes(L).map(e=>['ku',e,m]),['J','h',half(K)*m]];msg=`第 ${L+1} 线两侧的敌军溃乱各 +${m}，捷报 +${half(K)*m}`}
+ else{const n=stN(T,'ya')*Math.max(2,K)*m;out=[['cmd',null,n]];msg=`${B.cmd.n}受到 ${n} 点伤害`}
  const A=ACTS[act];if(!keep){const o=A.use==='J'?B.hst:B.cmd;o.st[A.use]=(o.st[A.use]||0)>>1}
  B.pend.push(...out.map(e=>[e[0],e[1],e[2],1]));log(`${name}：下回合${msg}。`);return true}
 function playAct(i,t){const B=S.battle,c=CARDS[B.hand[i]];if(actWhy(c,t)){toast(actWhy(c,t),true);return false}
- const name=c.n;const keep=c.keep;spend(i);sfx('spell');doAct(c.act,t,keep,name);render();return true}
+ const name=c.n;const keep=c.keep;spend(i);sfx('spell');doAct(c.act,t,keep,name,false,c.mul);render();return true}
 function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
  if(c.enter){const ks=Object.keys(c.enter);out.push({fr:'in',zh:'上场时：'+ks.map(k=>`${ZG(effG(k),true)}${EFZ[k]} +${c.enter[k]}`).join('，'),sym:ks.map(k=>SPI('',effG(k)+'<b>'+c.enter[k]+'</b>')).join('')})}
  if(c.onAtk){const ks=Object.keys(c.onAtk);out.push({fr:'atk',zh:'攻击时：'+ks.map(k=>`${ZG(effG(k),true)}${ATKZ[k]} +${c.onAtk[k]}`).join('，'),sym:SPI('',SYMG.T)+ks.map(k=>SPI('',effG(k)+'<b>'+c.onAtk[k]+'</b>')).join('')})}
  if(c.sp){const ks=Object.keys(c.sp);out.push({fr:'',zh:SPZ[c.tgt]+ks.map(k=>`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`).join('，'),sym:SPI('',c.tgt==='lane'?SYMG.L:c.tgt==='enemy'?SYMG.T:SYMG.S)+ks.map(k=>SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')).join('')})}
  if(c.enterAct){const A=ACTS[c.enterAct];const prev=out.find(x=>x.fr==='in');const z=`下回合${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;const sy=SPI('',SYMG[A.use]+'→'+A.sym);if(prev){prev.zh+='。'+z;prev.sym+=sy}else out.push({fr:'in',zh:'上场时：'+z,sym:sy})}
- if(c.act){const A=ACTS[c.act];out.push({fr:'',zh:`${A.need}：下回合${A.d}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+'→'+A.sym)})}
+ if(c.act){const A=ACTS[c.act];out.push({fr:'',zh:`${A.need}：下回合${actD(A,c.mul)}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+'→'+A.sym+(c.mul>1?'<b>×'+c.mul+'</b>':''))})}
  return out}
 function symHTML(cid){return clauses(cid).map(x=>`<span class="sr${x.fr?' '+FRAME[x.fr]:''}">${x.sym}</span>`).join('')}
 function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span class="zl${x.fr?' z'+FRAME[x.fr]:''}">${x.zh}</span>`).join(''):'没有特殊能力。'}
@@ -1147,14 +1149,16 @@ const SP_N=['参谋处','参谋处 · 二级','参谋处 · 三级'];
 const bTier=(f,k)=>{const b=FACTIONS[f]&&FACTIONS[f].builds.find(x=>x.k===k);return !b?1:!b.cost?1:b.req?3:2};
 const cardB=c=>{const d=CARDS[c.replace(/\+$/,'')];return d.t==='spell'&&d.b?'sp'+bTier(d.f,d.b):d.b};
 const upB=c=>{const d=CARDS[c];return d.t==='spell'?cardB(c):d.b+'u'};
+// Unit buildings and expansions are scaled so one chapter's 银元 pays for every building, card and upgrade.
+const BUILD_K=0.6;
 function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;const L=[];
- const adv=(b,t)=>({k:b.k+'u',n:'精锐'+b.n,cost:Math.round((b.cost*0.6+100*t)/10)*10,tier:Math.min(3,tier(b)+1),base:b.k});
+ const adv=(b,t)=>({k:b.k+'u',n:'精锐'+b.n,cost:Math.round((b.cost*0.6+100*t)*BUILD_K/10)*10,tier:Math.min(3,tier(b)+1),base:b.k});
  const spT=new Set(Object.keys(CARDS).filter(c=>CARDS[c].t==='spell'&&CARDS[c].f===S.faction&&CARDS[c].b&&!c.endsWith('+')).map(c=>bTier(S.faction,CARDS[c].b)));
  let spLv=0,spPrev=null;const sp=t=>{if(spT.has(t)){const k='sp'+t;L.push({k,n:SP_N[spLv],cost:[0,150,300,500][t],tier:t,spell:1,lv:spLv+1,up:spPrev});spLv++;spPrev=k}};
- bs.filter(b=>tier(b)===1).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:1}));sp(1);
- L.push({k:'hq1',n:HQ_N[0],cost:200,tier:1,hq:1});
- bs.filter(b=>tier(b)===2).forEach(b=>L.push({k:b.k,n:b.n,cost:b.cost,tier:2}));sp(2);
- L.push({k:'hq2',n:HQ_N[1],cost:300,tier:2,hq:1});
+ bs.filter(b=>tier(b)===1).forEach(b=>L.push({k:b.k,n:b.n,cost:Math.round(b.cost*BUILD_K/10)*10,tier:1}));sp(1);
+ L.push({k:'hq1',n:HQ_N[0],cost:Math.round(200*BUILD_K/10)*10,tier:1,hq:1});
+ bs.filter(b=>tier(b)===2).forEach(b=>L.push({k:b.k,n:b.n,cost:Math.round(b.cost*BUILD_K/10)*10,tier:2}));sp(2);
+ L.push({k:'hq2',n:HQ_N[1],cost:Math.round(300*BUILD_K/10)*10,tier:2,hq:1});
  bs.filter(b=>tier(b)===1).forEach(b=>L.push(adv(b,1)));
  bs.filter(b=>tier(b)===2).forEach(b=>L.push(adv(b,2)));
  return L}
@@ -1423,7 +1427,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 警卫兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
