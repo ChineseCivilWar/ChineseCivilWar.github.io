@@ -1,12 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.0.11</title>
+<title>中国内战 v2.1.0</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#e9dfc8,#15110c);--panel:light-dark(#f7f0de,#221b13);--ink:light-dark(#2a1d10,#efe4cc);--mute:light-dark(#6d5b45,#b4a588);
@@ -14,18 +12,17 @@
 --grass:light-dark(#a9c07a,#4d5f34);--forest:light-dark(#5f8a4a,#2c4525);--water:light-dark(#5d9ac4,#1f4566);--mount:light-dark(#9a8a78,#4b4238);--fog:light-dark(#3a2f22,#070605)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Serif SC","Songti SC",serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--t-print);overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:40px}
 button:hover:not(:disabled){border-color:var(--gold)}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.pri{background:var(--red);color:#fff;border-color:var(--red);font-weight:700}
 h1,h2,h3{margin:0;line-height:1.1}
-.brush{font-family:"Ma Shan Zheng","Noto Serif SC",serif;font-weight:400}
 #app{max-width:1240px;margin:0 auto;padding:12px 16px 40px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .mute{color:var(--mute)}
-.small{font-size:13px}
+.small{font-size:14px}
 /* title */
 .title{min-height:88vh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#c23b2e55,transparent 60%),linear-gradient(#2a1d10,#15110c);color:#efe4cc;border-radius:16px;padding:32px 16px}
 .title h1{font-size:clamp(56px,12vw,120px);color:#f2c14e;text-shadow:0 4px 0 #6b1a12}
@@ -110,7 +107,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .energy{display:flex;gap:4px}
 .energy i{width:18px;height:18px;border-radius:50%;background:#0003;border:2px solid var(--blue)}
 .energy i.on{background:var(--blue)}
-.log{max-height:150px;overflow:auto;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.log{max-height:150px;overflow:auto;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
 .log div{border-bottom:1px dotted var(--line);padding:2px 0}
 .bwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
 @media(max-width:860px){.bwrap{grid-template-columns:minmax(0,1fr)}.cr .kw{display:none}.cr .nm{font-size:11px}.lanes{gap:4px}.field{padding:8px}.slot{min-height:96px}.cr .ch{font-size:22px}.card{width:100px;min-height:150px}.card .art{height:40px;font-size:28px}}
@@ -125,6 +122,30 @@ h1,h2,h3{margin:0;line-height:1.1}
 .bld{display:flex;flex-direction:column;gap:6px}
 .bld.done{border-color:var(--green)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1d10;color:#efe4cc;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;box-shadow:0 6px 20px #0006}
+/* Written by game/type/build.py from game/type/type.json. Do not edit. */
+@font-face{font-family:"T brush";src:url(static/fonts/brush.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"T fangsong";src:url(static/map/font.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"T huangyou";src:url(static/fonts/huangyou.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"T huiwen";src:url(static/fonts/huiwen.woff2) format("woff2");font-weight:100 550;font-display:swap}
+@font-face{font-family:"T huiwen";src:url(static/fonts/song700.woff2) format("woff2");font-weight:551 900;font-display:swap}
+@font-face{font-family:"T song";src:url(static/fonts/song500.woff2) format("woff2");font-weight:100 550;font-display:swap}
+@font-face{font-family:"T song";src:url(static/fonts/song700.woff2) format("woff2");font-weight:551 900;font-display:swap}
+@font-face{font-family:"T anton";src:url(static/fonts/anton.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"T marck";src:url(static/fonts/marck.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:112%}
+@font-face{font-family:"T typewriter";src:url(static/fonts/typewriter.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"T patrick";src:url(static/fonts/patrick.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:108%}
+@font-face{font-family:"T league";src:url(static/fonts/league.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:112%}
+@font-face{font-family:"T source";src:url(static/fonts/source500.woff2) format("woff2");font-weight:100 550;font-display:swap}
+@font-face{font-family:"T source";src:url(static/fonts/source700.woff2) format("woff2");font-weight:551 900;font-display:swap}
+:root{--t-banner:"T anton","T brush",Georgia,serif;--t-letter:"T marck","T brush",Georgia,serif;--t-wire:"T typewriter","T fangsong",Georgia,serif;--t-map:"T patrick","T fangsong",Georgia,serif;--t-poster:"T league","T huangyou",Georgia,serif;--t-head:"T source","T song",Georgia,serif;--t-print:"T source","T huiwen","T song",Georgia,serif}
+:root:lang(zh){--t-banner:"T brush","T anton","Songti SC","SimSun",serif;--t-letter:"T brush","T marck","Songti SC","SimSun",serif;--t-wire:"T fangsong","T typewriter","Songti SC","SimSun",serif;--t-map:"T fangsong","T patrick","Songti SC","SimSun",serif;--t-poster:"T huangyou","T league","Songti SC","SimSun",serif;--t-head:"T song","T source","Songti SC","SimSun",serif;--t-print:"T huiwen","T song","T source","Songti SC","SimSun",serif}
+.t-banner{font-family:var(--t-banner);font-weight:400} /* the name of the game, victory and defeat */
+.t-letter{font-family:var(--t-letter);font-weight:400} /* written by an officer's own hand: orders by hand, letters, signatures */
+.t-wire{font-family:var(--t-wire);font-weight:400} /* copied out by a clerk: telegrams, duplicated orders */
+.t-map{font-family:var(--t-map);font-weight:400} /* lettered on a map by a draughtsman, and labels on the field */
+.t-poster{font-family:var(--t-poster);font-weight:400} /* cut together with a woodcut: names and figures on cards and units; never a sentence */
+.t-head{font-family:var(--t-head);font-weight:700} /* headings of printed matter */
+.t-print{font-family:var(--t-print);font-weight:500} /* everything else: speech, narration, log, rules, buttons */
 .map.th2{--grass:light-dark(#dcc48a,#7a6638);--forest:light-dark(#8fae62,#4f5a2c);--water:light-dark(#4fa3b8,#1e5566);--mount:light-dark(#b08a5e,#5a4630)}
 .map.th3{--grass:light-dark(#9a7466,#553a32);--forest:light-dark(#6a4a40,#3a2622);--water:light-dark(#d9572b,#9a2e12);--mount:light-dark(#4e4440,#2a2422)}
 .map.th3 .t.w{background:radial-gradient(circle at 30% 40%,#ffd16655 0 15%,transparent 18%),repeating-linear-gradient(160deg,#ffb04433 0 2px,transparent 2px 9px),var(--water)}
@@ -143,7 +164,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .fac .units{display:flex;gap:4px;flex-wrap:wrap}
 .fac .units span{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:#5a412622;font-weight:900;font-size:20px}
 .story{white-space:pre-line;line-height:1.8}
-.speaker{font-weight:900;color:var(--red)}
+.speaker{font-weight:700;color:var(--red)}
 .page{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .page h1{font-size:clamp(34px,6vw,52px)}
 .mutebtn{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
@@ -184,7 +205,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 p.etac{background:#f3dcc4;color:#4a1f1a}
 .card .syn{font-size:11px;color:#2f6a2a;font-weight:700;text-align:center}
 .card .syn.none{color:#5a3e22;font-weight:400}
-.ratio{margin:6px 0 10px}.ratio table{border-collapse:collapse;margin-top:4px;font-size:13px}.ratio td{padding:2px 8px;border-bottom:1px solid #0002}.ratio tr.bad td:last-child{color:#a0301f}.ratio tr.ok td:last-child{color:#2f6a2a}
+.ratio{margin:6px 0 10px}.ratio table{border-collapse:collapse;margin-top:4px;font-size:14px}.ratio td{padding:2px 8px;border-bottom:1px solid #0002}.ratio tr.bad td:last-child{color:#a0301f}.ratio tr.ok td:last-child{color:#2f6a2a}
 .cr.lunge-up{animation:lungeUp .45s ease-out;z-index:3;position:relative;box-shadow:0 0 0 3px #ffd75e}
 .cr.lunge-down{animation:lungeDown .45s ease-out;z-index:3;position:relative;box-shadow:0 0 0 3px #ff7a5e}
 @keyframes lungeUp{0%{transform:none}40%{transform:translate(var(--lx,0px),var(--ly,-38px)) scale(1.08)}100%{transform:none}}
@@ -312,7 +333,7 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:860px){
  .field .slot,.lanes.backrow .slot{min-height:58px}
  .bmain>.insphint{display:none}
- .etac{font-size:12px;line-height:1.35;padding:5px 8px}
+ .etac{font-size:14px;line-height:1.35;padding:5px 8px}
  .bmain>.hand{padding-top:10px}
 }
 @media(max-height:500px){.field .slot,.lanes.backrow .slot{min-height:50px}.etac{font-size:11px;padding:3px 6px}}
@@ -400,7 +421,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .pop-big,.pop-huge{font-size:22px;line-height:1.05;padding:2px 10px;animation-duration:2.2s;letter-spacing:.5px}
 .pop-big{color:#ffd24a;background:#2a1600e6;box-shadow:0 0 10px #ff9f1a}
 .pop-huge{font-size:30px;color:#fff;background:#7a0000ee;box-shadow:0 0 16px 4px #ff3b1a}
-.pop-why{font-size:12px;line-height:1.1;color:#ffe9b0;background:#000d;animation-duration:2.2s}
+.pop-why{font-size:14px;line-height:1.1;color:#ffe9b0;background:#000d;animation-duration:2.2s}
 .pops:has(.pop-big),.pops:has(.pop-huge){z-index:9}
 .field.shake{animation:fieldshake .45s ease-out}
 @keyframes fieldshake{0%,100%{transform:none}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
@@ -451,13 +472,13 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card.spell .sym .tr{background:#3b2070}
 .bmain>.hand .skillcard .price{display:none}
 .symleg summary{cursor:pointer}
-.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:13px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:14px}
 .symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 /* Drag-to-play and the floating full-card tooltip. */
 .cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
 .cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
 .cardtipfloat .tipcard .sym{display:none}
-.cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:12px;line-height:1.35}
+.cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:14px;line-height:1.35}
 /* Hand cards are dragged, never text-selected (iPadOS starts a selection on a slow touch drag otherwise). They pan only when the hand overflows and scrolls. */
 .bmain>.hand .card,.bmain>.hand .skillcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bmain>.hand .card[data-a=card],.bmain>.hand .skillcard{touch-action:none}
@@ -481,11 +502,11 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .zaura{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .zg{font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
 .card .kw .zg{font-size:11px}
-.symgh{font-weight:700;margin-top:8px;font-size:13px}
+.symgh{font-weight:700;margin-top:8px;font-size:14px}
 .card .sym .mx{font-size:10px}
 /* Full view of a field unit / commander / cell, floating beside it on hover or while a card is dragged over it. */
 .fieldtipfloat{position:fixed;z-index:81;pointer-events:none;width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
-.fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:8px 10px;font-size:13px}
+.fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:8px 10px;font-size:14px}
 /* Status chips and ground badges on the field: glyphs on a light background. */
 .chip{color:#2a1c08;background:#fdf6e3!important;border:1.5px solid;font-size:11px}
 .chip.g{border-color:#2f6a2a}.chip.b{border-color:#8e2a20}
@@ -605,12 +626,11 @@ body.world #app>.top{background:rgba(236,220,188,.94);border-radius:6px;padding:
 /* ================= STAFF MAP LOOK =================
    One look for the whole game, taken from the map in static/map: linen paper, sepia ink, handwriting, red pencil for
    our side and blue pencil for the enemy. Paper stays paper in the dark theme; only the desk around it gets dark. */
-@font-face{font-family:"Map Hand";src:url(static/map/font.woff2) format("woff2");font-display:swap}
 :root{--bg:light-dark(#d8c49a,#17120d);--panel:light-dark(#f4e8cb,#2a2119);--ink:light-dark(#33271d,#efe2c6);--mute:light-dark(#66543f,#bba98a);--line:light-dark(#a78c63,#5b4836);
---red:#a93a28;--blue:#2f5f8c;--gold:#c08a1e;--p-ink:#33271d;--p-mute:#5d4b39;--paper:#f3e6c6;--hand:"Map Hand","Noto Serif SC","Songti SC",serif;
+--red:#a93a28;--blue:#2f5f8c;--gold:#c08a1e;--p-ink:#33271d;--p-mute:#5d4b39;--paper:#f3e6c6;
 --tick:repeating-linear-gradient(90deg,#33271d 0 9px,transparent 9px 18px)}
 body{background:var(--bg)}
-.top h2,.top h2.brush,.box h3,.page h1,.page h2{font-family:var(--hand);font-weight:700}
+.top h2,.box h3,.page h1,.page h2{font-family:var(--t-head);font-weight:700}
 button{border-radius:4px}
 .box,.log,.stat,.page{border-radius:4px}
 .modal>.box{border:2px solid var(--p-ink);box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--p-ink),0 18px 40px #0008}
@@ -627,16 +647,16 @@ button{border-radius:4px}
 .cards{gap:14px 12px;padding:8px 4px}
 .card.sel,.card.upnew{box-shadow:0 0 0 2px var(--slip),0 0 0 5.5px var(--gold),0 8px 16px #0006}
 .card.cant{filter:saturate(.35);opacity:.72}
-.card .cost,.card.skillcard .cost{left:-8px;top:-8px;width:27px;height:27px;z-index:2;background:var(--key);color:var(--slip);border:2px solid var(--slip);box-shadow:0 0 0 1.5px var(--key);font-family:var(--hand);font-size:16px}
+.card .cost,.card.skillcard .cost{left:-8px;top:-8px;width:27px;height:27px;z-index:2;background:var(--key);color:var(--slip);border:2px solid var(--slip);box-shadow:0 0 0 1.5px var(--key);font-family:var(--t-poster);font-weight:400;font-size:16px}
 .card .nm,.card .sym,.card .ah,.card .abt,.card .kw,.card .price{position:relative;z-index:1}
 /* icon and name stay on one line: --n is the length of the name. Everything below the name is pushed to the foot. */
-.card .nm{--w:calc(72px*var(--k));flex:none;margin:0 0 auto;padding:0 2px 0 12px;height:20px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--hand);font-size:min(13.5px,calc(var(--w)/(var(--n,4) + 1.2)));font-weight:700;line-height:18px;letter-spacing:0;white-space:nowrap}
+.card .nm{--w:calc(72px*var(--k));flex:none;margin:0 0 auto;padding:0 2px 0 12px;height:20px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;font-size:min(16.5px,calc(var(--w)/(var(--n,4)*.78 + 1.2)));line-height:18px;letter-spacing:0;white-space:nowrap}
 .card .tico{display:inline;margin-right:2px;filter:none}
 /* no room for the icon beside a long name or on a small screen: the picture shows it */
-.card .nm.long .tico,.smallhand .hand .card .tico,.hand.overlap .card .tico{display:none}.card .nm.long{text-align:center;font-size:min(13.5px,calc((var(--w) - 2px)/var(--n,4)))}
+.card .nm.long .tico,.smallhand .hand .card .tico,.hand.overlap .card .tico{display:none}.card .nm.long{text-align:center;font-size:min(16.5px,calc((var(--w) - 2px)/var(--n,4)/.78))}
 /* small or overlapping hand cards: the name goes below the cost, over the full width; on two lines where cards overlap */
-.smallhand .hand .card .nm,.hand.overlap .card .nm{margin-top:11px;padding:1px 0;height:auto;white-space:normal;text-align:center;line-height:1.15;font-size:max(10.5px,min(13.5px,calc((var(--w) + 3px)/var(--n,4))))}
-.hand.overlap .card .nm{margin-top:9px;font-size:12.5px}
+.smallhand .hand .card .nm,.hand.overlap .card .nm{margin-top:11px;padding:1px 0;height:auto;white-space:normal;text-align:center;line-height:1.15;font-size:max(12.5px,min(16px,calc((var(--w) + 3px)/var(--n,4)/.78)))}
+.hand.overlap .card .nm{margin-top:9px;font-size:15px}
 .hand.overlap .card:not(:last-child){padding-right:calc(5px - var(--ov))}
 
 .pic{background-repeat:no-repeat!important;background-size:cover!important;background-position:50% 45%!important}
@@ -644,7 +664,7 @@ button{border-radius:4px}
 .card .sym{display:flex;flex:none;flex-direction:column;align-items:center;gap:2px;margin:0}
 .card .sym .st{font-size:calc(14px*var(--k));filter:none}
 .card .sym:has(.sr:nth-child(3)){zoom:.92}.card .sym:has(.sr:nth-child(4)){zoom:.76}
-.card .ah{flex:none;margin:0;padding:2px 3px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--hand);font-size:calc(17px*var(--k));line-height:1;align-items:center}
+.card .ah{flex:none;margin:0;padding:2px 3px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;font-size:calc(17px*var(--k));line-height:1;align-items:center}
 .card .ah span{white-space:nowrap}
 .card .ah span.a,.card .ah span.h,.cr .ah .a,.cr .ah .h{color:#fff;padding:2px 6px;border-radius:3px;border:1.2px solid var(--key);font-variant-numeric:tabular-nums}
 .card .ah span.a,.cr .ah .a{background:#a93a28}.card .ah span.h,.cr .ah .h{background:#3a6536}
@@ -652,7 +672,7 @@ button{border-radius:4px}
 .card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}.card:not(.tipcard) .ah:has(.m) .a,.card:not(.tipcard) .ah:has(.m) .h{padding:2px 3px}
 .card:not(.tipcard) .abt,.card:not(.tipcard) .kw,.card:not(.tipcard) .tagl,.card:not(.tipcard) .origin{display:none}
 /* how many, or the price: a slip on the corner of a small card, a line at the foot of a full one */
-.card .price{flex:none;background:var(--slip);border:1.2px solid var(--key);color:#5b2a12;font-family:var(--hand);font-size:14px;line-height:1.35;padding:0 5px}
+.card .price{flex:none;background:var(--slip);border:1.2px solid var(--key);color:#5b2a12;font-family:var(--t-poster);font-weight:400;font-size:14px;line-height:1.35;padding:0 5px}
 .card:not(.tipcard) .price{position:absolute;right:-7px;top:-9px;font-size:12px}
 .bmain>.hand .card{--k:var(--v,1)}
 .bmain>.hand{padding:16px 6px 8px;gap:5px;scrollbar-width:none}
@@ -660,22 +680,22 @@ button{border-radius:4px}
 .smallhand .hand.overlap .card:not(:last-child) .ah{padding:0;border:0;background:none;gap:1px;font-size:max(10px,min(calc(16px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/4.8)))}.smallhand .hand.overlap .card:not(:last-child) .ah span{padding:1px}
 .bmain>.hand .skillcard .price{display:none}
 /* the full card */
-.card.tipcard{width:300px;height:430px;zoom:var(--z,1);padding:12px 11px 11px;gap:6px;font-size:13.5px}
+.card.tipcard{width:300px;height:430px;zoom:var(--z,1);padding:12px 11px 11px;gap:6px;font-size:14px}
 .cardtipfloat{--z:var(--t,1);max-width:none;z-index:210}.cardtipfloat .tipcard,.cardmodal .tipcard,.codexcards .tipcard{width:300px;max-width:none}
 .cardmodal{--z:var(--tm,1);padding:10px}.modal .box:has(>.cardmodal){max-width:min(460px,96vw)}
 .cards,.uppre{--z:.8}
 .card.tipcard .cost{left:-10px;top:-10px;width:36px;height:36px;font-size:21px}
-.card.tipcard .nm{height:30px;margin:0 22px auto;padding:0 6px;font-size:min(21px,calc(170px/var(--n,4)));line-height:27px}
+.card.tipcard .nm{height:30px;margin:0 22px auto;padding:0 6px;font-size:min(25px,calc(170px/var(--n,4)/.78));line-height:27px}
 .card.tipcard .tico,.card.tipcard .sym,.card.tipcard .tagl{display:none}
 .card.tipcard .origin{top:51px;right:6px;z-index:2}.card .origin .ogt:empty{display:none}
 .card.tipcard .abt,.card.tipcard .abt.sp{display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:0;overflow:hidden;padding:0;background:none;border:0;border-radius:0;color:var(--key);font-size:13.5px;line-height:1.37}
-.card.tipcard .kw{flex:none;padding:4px 10px;color:var(--key);font-size:12.5px;line-height:1.37;font-weight:700}
+.card.tipcard .kw{flex:none;padding:4px 10px;color:var(--key);font-size:14px;line-height:1.3;font-weight:700}
 .card.tipcard .ah{font-size:21px}
 /* strips.css gives a clause the outline of its timing; without one it is a plain slip */
 .card .sym .sr,.card .zl,.card .kw:not(:empty),.legend .zall{background:#f7ecd0;border:1.3px solid var(--key);border-radius:0}
 .card .sym .sr{padding:1px 5px;line-height:1.25}.card .sym .sr:not(:has(*)),.card .kw:empty{display:none}
 .card .zl{margin:0;padding:5px 10px}
-.legend .zl{display:inline-block;margin:0 4px 4px 0;padding:3px 10px;color:var(--key);font-family:var(--hand);font-weight:700}
+.legend .zl{display:inline-block;margin:0 4px 4px 0;padding:3px 10px;color:var(--key);font-family:var(--t-poster);font-weight:400}
 
 /* ---- pictures (static/print, cut by game/print) ---- */
 .card .ph{background-image:url(static/print/ph-unit-tall.svg)}.card.spell .ph{background-image:url(static/print/ph-spell-tall.svg)}.card.skillcard .ph{background-image:url(static/print/ph-skill-tall.svg)}
@@ -696,12 +716,12 @@ button{border-radius:4px}
 .slot:has(>.cr),.lanes.backrow .slot:has(>.cr){border-color:transparent;background:none}
 .slot.tg,.lanes.backrow .slot.tg{border:2px solid var(--gold);background:#f6cf5a66}
 .slot.insp{outline-color:var(--gold)}
-.lanes .rowlbl{color:var(--p-ink);background:var(--paper);border:1px solid var(--p-ink);border-radius:2px;font-family:var(--hand);font-size:11px;line-height:1.25;left:0}
-.mid{color:var(--p-ink);text-shadow:none;font-family:var(--hand);font-weight:700;border-top:3px solid #2f5f8ccc;border-bottom:3px solid #a93a28cc;padding:1px 6px}
+.lanes .rowlbl{color:var(--p-ink);background:var(--paper);border:1px solid var(--p-ink);border-radius:2px;font-family:var(--t-map);font-weight:400;font-size:12px;line-height:1.25;left:0}
+.mid{color:var(--p-ink);text-shadow:none;font-weight:700;border-top:3px solid #2f5f8ccc;border-bottom:3px solid #a93a28cc;padding:1px 6px}
 .mid>span{background:#f3e6c6cc;padding:0 6px;border-radius:2px}
 .cmd,.cmd.herobar{background:#f3e6c6e8;color:var(--p-ink);border:1.5px solid var(--p-ink);border-radius:4px;box-shadow:inset 5px 0 0 var(--blue);padding-left:14px}
 .cmd.herobar{box-shadow:inset 5px 0 0 var(--red)}
-.cmd b{font-family:var(--hand);font-size:17px}
+.cmd b{font-weight:700;font-size:16px}
 .cmd .bar{border:1px solid var(--p-ink);background:#fff6}
 .cmd.foecmd .bar>i{background:var(--blue)}
 .cmd .tok.pic{border-radius:0!important;border:1.5px solid var(--key)!important;filter:none!important;flex:none;box-shadow:0 0 0 2px var(--slip),0 0 0 3px var(--key)}
@@ -714,12 +734,12 @@ button{border-radius:4px}
 .cr,.slot>.cr{position:relative;flex:none;justify-content:flex-start;width:100%;height:100%;padding:0;gap:0;border:1.5px solid var(--key);border-radius:0;outline:2px solid var(--slip);background:#c23a22;color:var(--key);box-shadow:0 2px 5px 2px #0005}
 .cr.e,.slot>.cr.e{background:#2f5f86;border-color:var(--key)}
 .cr .ch.pic{position:relative;flex:none;width:100%;height:calc(58px*var(--u,1));min-height:0;filter:none!important;font-size:0}
-.cr .ah{order:1;width:100%;justify-content:space-between;margin-top:-1.45em;padding:0 2px;position:relative;z-index:1;font-family:var(--hand);font-size:max(11px,calc(16px*var(--u,1)));line-height:1}
+.cr .ah{order:1;width:100%;justify-content:space-between;margin-top:-1.45em;padding:0 2px;position:relative;z-index:1;font-family:var(--t-poster);font-weight:400;font-size:max(11px,calc(16px*var(--u,1)));line-height:1}
 .cr .ah .a,.cr .ah .h,.cr .ah .m{padding:1px 4px}.cr .ah .m{border-radius:3px;border:1.2px solid var(--key);background:var(--slip);color:var(--key);font-variant-numeric:tabular-nums}
 .cr .hpb{order:2;display:block;flex:none;width:100%;height:6px;margin-top:1px;border-block:1px solid var(--key);background:#33271d;overflow:hidden}
 .cr .hpb>b{display:block;height:100%;background:#6f9c4d}
 .cr .hpb>b.mid2{background:#d39a2c}.cr .hpb>b.low{background:#c2452f}
-.cr .nm{order:3;flex:none;align-self:center;max-width:100%;margin:auto 0;padding:0 5px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--hand);font-size:max(11px,calc(13px*var(--u,1)));line-height:1.25;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .nm{order:3;flex:none;align-self:center;max-width:100%;margin:auto 0;padding:0 5px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;font-size:max(13px,calc(15.5px*var(--u,1)));line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr .nm i{font-style:normal}
 /* narrow units: the name has the strip to itself, the mark for ranged or flying units moves onto the picture */
 .smallunit .cr .nm{padding:0 2px}.smallunit .cr .nm.long{padding:0 1px;letter-spacing:-.14em}.smallunit .cr .nm .opt{display:none}
@@ -751,9 +771,16 @@ button{border-radius:4px}
 .cr.tgtd,.cmd.tgtd{box-shadow:0 0 0 2px #c2452f}
 .cmd.foecmd.tgtd{box-shadow:inset 5px 0 0 var(--blue),0 0 0 2px #c2452f}.cmd.herobar.tgtd{box-shadow:inset 5px 0 0 var(--red),0 0 0 2px #c2452f}
 @keyframes hit{0%{filter:brightness(1.35) saturate(1.3)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-1px);filter:brightness(.8)}75%{transform:translate(-2px,0)}}
-.dmg{z-index:6;background:#a93a28;border:1.5px solid #fff3d0;border-radius:3px;font-family:var(--hand)}
+.dmg{z-index:6;background:#a93a28;border:1.5px solid #fff3d0;border-radius:3px;font-family:var(--t-poster);font-weight:400}
 @media(max-width:500px){.cr .intent .ip{display:none}}
 @media(prefers-reduced-motion:reduce){.cr.lunge-shoot,.cr.hit{animation:none!important}}
+
+/* ---- an order on its sheet: t-letter for one written by hand, t-wire for a telegram ---- */
+.sheet{margin:12px 0;padding:16px 20px;background:#fbf4e0;color:#1d1a22;border:1px solid #b79c6d;box-shadow:0 2px 6px #0003;font-size:18px;line-height:1.7}
+.sheet p{margin:0;overflow-wrap:break-word}.sheet .sign{margin-top:8px;text-align:right}
+.sheet.t-letter{font-size:24px;line-height:1.55}
+.sheet.t-wire{border:2px solid #1d1a22;outline:1px solid #1d1a22;outline-offset:-6px;padding:20px 24px;font-size:19px;letter-spacing:.04em}
+:root:not(:lang(zh)) .sheet.t-letter{font-size:22px}:root:not(:lang(zh)) .sheet.t-wire{font-size:16px;letter-spacing:0}
 
 /* Generated by game/print/build.js. Do not edit here. */
 .card .sym .sr.play,.jsym .sr.play{position:relative;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNLTUgLjdIMTVWMTkuM0gtNVoiIGZpbGw9IiNmN2VjZDAiIHN0cm9rZT0iIzFmMTgxNCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==) 0 0/100% 100% no-repeat padding-box!important;border:0 solid transparent!important;border-width:0 8px!important;border-radius:0!important;padding-left:1px!important;padding-right:1px!important}
@@ -815,7 +842,8 @@ const MapIcons=(()=>{
  // wax crayon: loose hatching inside a shape and a doubled outline
  function crayon(p,c,sp=2.2){g.save();g.beginPath();p.forEach((t,i)=>i?g.lineTo(...t):g.moveTo(...t));g.closePath();g.fillStyle=c;g.globalAlpha=.28;g.fill();g.clip();g.strokeStyle=c;const xs=p.map(t=>t[0]),ys=p.map(t=>t[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);for(let t=x0-(y1-y0);t<x1;t+=sp*rr(.8,1.2)){g.globalAlpha=rr(.6,.9);g.lineWidth=rr(1,1.6);g.beginPath();g.moveTo(t,y1);g.lineTo(t+(y1-y0),y0);g.stroke()}g.restore();mark(p.concat([p[0]]),c,1.7)}
  function mark(p,c,w=2.4){g.save();g.strokeStyle=c;g.lineCap=g.lineJoin='round';for(let k=0;k<3;k++){g.globalAlpha=.6;g.lineWidth=w*rr(.45,.7);g.beginPath();p.forEach((t,i)=>{const x=t[0]+rr(-.35,.35),y=t[1]+rr(-.35,.35);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}g.restore()}
- const text=(t,x,y,s,c=INK)=>{g.fillStyle=c;g.font=`700 ${s}px MapPen,"Noto Serif SC",serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)};
+ let font='serif'; // of the characters on flags; view.js sets it
+ const text=(t,x,y,s,c=INK)=>{g.fillStyle=c;g.font=`700 ${s}px ${font}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y)};
  const house=()=>{line(-13,-1,-8,-10,9,-10,14,-1,-13,-1,1.5);line(-10,0,-10,11,11,11,11,0,1.4);line(-2,11,-2,4,4,4,4,11,1.1);for(let i=-6;i<9;i+=4)line(i,-9,i+(i>1?1.6:-1.6),-2,.7)};
  const man=hat=>{arc(0,-5,5.6,0,6.5,1.3);if(hat=='straw'){line(-13,-7,0,-17,13,-7,1.4);line(-13,-7,13,-7,1.3);line(-5,-9,-1,-15,.7);line(4,-9,1,-15,.7)}else{line(-7,-8,-6,-13,6,-13,7,-8,1.5);line(-9,-8,10,-8,1.9);mark([[-1,-11],[1,-11]],RED,3)}pen([[-12,14],[-11,6],[-6,2],[0,1],[6,2],[11,6],[12,14]],1.4);line(0,2,0,14,.8);line(-8,4,5,14,1)};
  const flag=(k,c,t)=>{line(0,2,0,-26*k,2);const p=[[1,-26*k],[25*k,-23*k],[20*k,-17.5*k],[26*k,-11*k],[1,-11*k]];crayon(p,c);if(t)text(t,10.5*k,-18*k,12*k)};
@@ -860,7 +888,7 @@ const MapIcons=(()=>{
   // keep only the part that has ink on it: empty margins cost as much to copy as the drawing
   const N=c.width,d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>3){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   const v=document.createElement('canvas');v.width=Math.max(1,x1-x0+1);v.height=Math.max(1,y1-y0+1);v.getContext('2d').drawImage(c,-x0,-y0);const e={v,x:x0/dpr-S,y:y0/dpr-S,w:v.width/dpr,h:v.height/dpr};cache.set(key,e);return e}
- return{draw(ctx,name,x,y,o={}){o.k=o.k||1;const z=o.size||1,c=get(name,o),a=ctx.globalAlpha;ctx.globalAlpha=o.alpha||1;ctx.drawImage(c.v,x+c.x*z,y+c.y*z,c.w*z,c.h*z);ctx.globalAlpha=a},clear:()=>cache.clear(),names:Object.keys(D),tools:Object.keys(TOOL)}
+ return{draw(ctx,name,x,y,o={}){o.k=o.k||1;const z=o.size||1,c=get(name,o),a=ctx.globalAlpha;ctx.globalAlpha=o.alpha||1;ctx.drawImage(c.v,x+c.x*z,y+c.y*z,c.w*z,c.h*z);ctx.globalAlpha=a},font(f){if(f!==font){font=f;this.clear()}},clear:()=>cache.clear(),names:Object.keys(D),tools:Object.keys(TOOL)}
 })();
 // MapGrid: which cell belongs to which region, where one can walk, and the way there. No drawing, no DOM: also runs in node.
 // A place is [lon,lat]. A region is one letter. `owned` is a string of letters, `target` the letter of the region that may be attacked next.
@@ -1014,10 +1042,10 @@ const WorldMap=(()=>{
  const LON0=70,LAT0=54,PX=150,PY=180,CELL=22.5,MW=9810,MH=6660,TILE=512,NX=20,NY=14; // map pixels at scale 1
  const UI=1.22; // size of symbols and words on the map
  const INK='#0d1424',PAPER='#f0e2c0',RED='#c4180c',BLUE='#123c94',X=lon=>(lon-LON0)*PX,Y=lat=>(LAT0-lat)*PY;
- const FONT='MapPen,"Noto Serif SC","Songti SC",serif';
+ const PEN='MapPen,"Songti SC",serif';
  const spline=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;for(let k=0;k<8;k++){const t=k/8,f=q=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o};
  const trace=(ls,f,close)=>{const p=new Path2D();ls.forEach(l=>{l.forEach((q,i)=>i?p.lineTo(...f(q)):p.moveTo(...f(q)));if(close)p.closePath()});return p},geo=q=>[X(q[0]),Y(q[1])],cel=q=>[q[0]*CELL,q[1]*CELL];
- function create({canvas,minimap=null,data,assets='static/map/',onTap=()=>{},insets=()=>[0,0,0,0]}){
+ function create({font:FONT='',canvas,minimap=null,data,assets='static/map/',onTap=()=>{},insets=()=>[0,0,0,0]}){
   const url=typeof assets==='function'?assets:n=>assets+n,g=canvas.getContext('2d',{alpha:false}),grid=MapGrid.create(data),ac=new AbortController(),on=(e,t,f)=>e.addEventListener(t,f,{signal:ac.signal});
   const LAY=512;
   // roads, railways and borders in short pieces that know where they lie, so a tile draws only its own
@@ -1028,7 +1056,8 @@ const WorldMap=(()=>{
   // ready only when it is decoded, or the first drawing of it would hold up a frame
   const pic=(n,then=()=>{})=>{const i=new Image(),end=ok=>{i.ok=ok;i.over=true;then();dirty()};i.onload=()=>i.decode().then(()=>end(true),()=>end(true));i.onerror=()=>end(false);i.src=url(n);return i},ready=i=>i&&i.ok,redo=()=>{lay.forEach(c=>c.close&&c.close());lay.clear();front=null;asked='';dated.clear();jobs.clear();over=null;stale=true},paper=pic('paper.webp',()=>redo()),low=pic('low.webp',()=>{over=null;stale=true});
   const tile=(x,y)=>{const k=x+'_'+y;if(blank.has(k)||x<0||y<0||x>=NX||y>=NY)return null;if(!tiles.has(k)){if(tiles.size>60)tiles.delete(tiles.keys().next().value);tiles.set(k,pic('tiles/'+k+'.webp'))}return tiles.get(k)};
-  if(typeof FontFace!=='undefined')new FontFace('MapPen',`url("${url('font.woff2')}")`).load().then(f=>{document.fonts.add(f);MapIcons.clear();words.clear();dirty()},()=>{});
+  // the lettering: given by the page, or the pen of the assets. Names drawn before it has come are drawn again
+  const lettered=()=>{MapIcons.clear();words.clear();dirty()};if(FONT){if(document.fonts)Promise.all(['400','700'].map(b=>document.fonts.load(b+' 16px '+FONT,'A城'))).then(lettered,()=>{})}else{FONT=PEN;if(typeof FontFace!=='undefined')new FontFace('MapPen',`url("${url('font.woff2')}")`).load().then(f=>{document.fonts.add(f);lettered()},()=>{})}MapIcons.font(FONT);
   // ---- camera. insets() gives what panels cover [top,right,bottom,left]; the middle of the map is the middle of what is left free.
   const vw=()=>w-box[1]-box[3],vh=()=>h-box[0]-box[2],clamp=()=>{const a=vw()/2/z,b=vh()/2/z;cam[0]=Math.max(a,Math.min(MW-a,cam[0]));cam[1]=Math.max(b,Math.min(MH-b,cam[1]))};
   const scr=(x,y)=>[(x-cam[0])*z+box[3]+vw()/2,(y-cam[1])*z+box[0]+vh()/2],wld=(x,y)=>[(x-box[3]-vw()/2)/z+cam[0],(y-box[0]-vh()/2)/z+cam[1]];
@@ -1060,7 +1089,7 @@ const WorldMap=(()=>{
   // ---- drawing
   // names are drawn once and kept, cut to size
   const words=new Map();let names=[];const name=(t,x,y,s,c,bold,al='left')=>names.push([t,x,y,s,c,bold,al]);
-  function word(t,s,c,b){const k=[t,s,c,b?1:0].join('|');let o=words.get(k);if(o)return o;const v=document.createElement('canvas'),q=v.getContext('2d'),font=(b?'700 ':'')+s*UI+'px '+FONT;q.font=font;const W=q.measureText(t).width,m=5;v.width=Math.ceil((W+2*m)*dpr);v.height=Math.ceil((s*UI*1.4+2*m)*dpr);q.scale(dpr,dpr);q.font=font;q.textBaseline='middle';q.lineJoin='round';q.lineWidth=5.5;q.strokeStyle='#f0e2c0f2';const y=v.height/dpr/2;q.strokeText(t,m,y);q.fillStyle=c;q.fillText(t,m,y);o={v,W,m};if(words.size>400)words.clear();words.set(k,o);return o}
+  function word(t,s,c,b){const k=[t,s,c,b?1:0].join('|');let o=words.get(k);if(o)return o;const v=document.createElement('canvas'),q=v.getContext('2d'),font=(b?'700 ':'')+s*UI+'px '+FONT;q.font=font;const W=q.measureText(t).width,m=5;v.width=Math.ceil((W+2*m)*dpr);v.height=Math.ceil((s*UI*1.4+2*m)*dpr);q.scale(dpr,dpr);q.font=font;q.textBaseline='middle';q.lineJoin='round';q.lineWidth=5.5;q.strokeStyle='#f0e2c0f2';const y=v.height/dpr/2;q.strokeText(t,m,y);q.fillStyle=q.strokeStyle=c;q.fillText(t,m,y);if(!b){q.lineWidth=s*UI*.03;q.strokeText(t,m,y)}o={v,W,m};if(words.size>400)words.clear();words.set(k,o);return o}
   const snap=v=>Math.round(v*dpr)/dpr;
   const flush=()=>{names.forEach(([t,x,y,s,c,b,al])=>{const o=word(t,s,c,b),W=o.v.width/dpr,H=o.v.height/dpr;g.drawImage(o.v,snap(x-o.m-(al==='right'?o.W:al==='center'?o.W/2:0)),snap(y-H/2),W,H)});names=[]};
   // ---- the ground: paper, coloured pencil, relief, borders, roads and railways. None of it moves, so it is put together once, tile by
@@ -1213,7 +1242,7 @@ const MAP_SITUATIONS=[
 const MAP_TRACKS={"j6":[[114.3,26.1,"1934-08-07"],[113.9,26.0,"1934-08-12"],[112.2,25.9,"1934-08-23"],[110.75,25.75,"1934-09-04"],[109.8,26.15,"1934-09-17"],[108.7,26.7,""],[108.2,27.4,"1934-10-07"],[108.65,28.1,"1934-10-24"]],"f1":[[115.4,25.95,"1934-10-17"],[114.9,25.4,"1934-10-25"],[113.73,25.35,"1934-11-06"],[112.95,25.4,"1934-11-12"],[111.6,25.53,"1934-11-22"],[110.7,25.75,"1934-12-01"],[109.78,26.15,"1934-12-12"],[109.13,26.23,"1934-12-13"],[107.5,27.1,"1934-12-31"],[106.93,27.7,"1935-01-07"],[106.0,28.28,"1935-01-28"],[105.05,27.85,"1935-02-09"],[105.95,28.1,"1935-02-19"],[106.93,27.75,"1935-02-28"],[106.37,27.85,"1935-03-16"],[105.95,28.05,"1935-03-21"],[106.7,27.2,"1935-03-31"],[107.0,26.45,"1935-04-08"],[105.0,25.5,"1935-04-20"],[102.9,25.4,"1935-04-30"],[102.4,26.3,"1935-05-05"],[102.25,26.65,"1935-05-12"],[102.28,29.27,"1935-05-25"],[102.23,29.91,"1935-05-29"],[102.36,31.0,"1935-06-18"],[102.95,32.2,"1935-07-10"],[103.1,33.5,"1935-08-27"],[103.3,33.95,"1935-09-11"],[103.9,34.15,"1935-09-17"],[104.2,34.22,"1935-09-20"],[104.95,35.0,"1935-09-27"],[106.2,35.7,"1935-10-07"],[108.18,36.93,"1935-10-19"]],"r25":[[114.3,31.85,"1934-11-16"],[113.0,33.3,"1934-11-26"],[110.6,33.7,"1934-12-10"],[110.1,33.2,""],[109.5,33.9,"1935-02-05"],[108.8,33.95,"1935-07-16"],[106.5,33.9,"1935-08-01"],[105.7,34.6,"1935-08-09"],[106.1,35.6,"1935-08-17"],[107.35,35.33,"1935-08-21"],[108.6,36.1,""],[109.85,37.03,"1935-09-15"]],"f4":[[105.95,31.73,"1935-03-28"],[105.5,32.1,""],[104.75,31.8,"1935-04-14"],[103.85,31.68,"1935-05-15"],[102.36,31.0,"1935-06-12"],[102.95,32.2,"1935-07-20"],[101.7,32.9,"1935-09-15"],[102.2,31.9,"1935-10-05"],[102.8,30.4,"1935-11-01"],[103.3,30.2,"1935-11-19"],[102.75,30.07,"1936-02-11"],[101.9,30.9,""],[101.1,31.0,"1936-03-01"],[100.67,31.4,""],[100.0,31.62,"1936-07-02"],[101.7,32.9,""],[103.3,33.3,""],[103.9,34.15,"1936-08-09"],[104.03,34.43,""],[105.05,35.7,"1936-10-08"]],"f2":[[110.1,29.4,"1935-11-19"],[110.6,27.9,"1935-11-28"],[111.3,27.73,""],[109.7,27.45,"1936-01-05"],[108.2,27.5,"1936-01-12"],[106.05,27.0,"1936-02-03"],[105.3,27.3,"1936-02-09"],[104.87,27.44,""],[104.1,26.2,"1936-03-23"],[104.5,25.75,"1936-03-28"],[102.5,25.22,"1936-04-11"],[100.57,25.83,"1936-04-20"],[99.95,26.87,"1936-04-25"],[99.7,27.82,"1936-04-30"],[99.2,29.0,""],[99.1,30.0,""],[100.0,31.62,"1936-07-02"],[101.7,32.9,""],[103.3,33.3,""],[104.2,34.22,"1936-09-01"],[105.72,33.75,"1936-09-17"],[105.85,35.75,"1936-10-22"]]};
 if(typeof module!=='undefined')module.exports={MAP_CH1,MAP_SITUATIONS,MAP_TRACKS};
 // Written by game/text/build.py from game/text/. Do not edit.
-const STORY_CH1={"chapter":"ch1","speakers":["narrator","hero","liao","peng","yejianying","caiguangju","heyingqin","chencheng","zhouenlai","jiangxianyun","yeting","guide","zhangfakui","barber","lizongren","worker","eighth","zhu","sixth","chengqian","nineteenth","railman","scout"],"scenes":{"intro":[{"id":"winter","speaker":"narrator","history":true},{"id":"train","speaker":"narrator","history":false},{"id":"lead","speaker":"liao","history":false}],"guangning.before":[{"id":"siege","speaker":"peng","history":true},{"id":"tower","speaker":"peng","history":true},{"id":"alone","speaker":"liao","history":false},{"id":"dig","speaker":"hero","history":false}],"guangning.after":[{"id":"siege","speaker":"narrator","history":true},{"id":"guns","speaker":"narrator","history":true},{"id":"recall","speaker":"liao","history":true},{"id":"home","speaker":"liao","history":false}],"danshui.before":[{"id":"wall","speaker":"yejianying","history":true},{"id":"relief","speaker":"yejianying","history":true},{"id":"volunteers","speaker":"caiguangju","history":true},{"id":"me","speaker":"hero","history":false}],"danshui.after":[{"id":"breach","speaker":"narrator","history":true},{"id":"east","speaker":"yejianying","history":false},{"id":"moon","speaker":"narrator","history":true}],"mianhu.before":[{"id":"cutoff","speaker":"heyingqin","history":true},{"id":"hold","speaker":"heyingqin","history":true},{"id":"guns","speaker":"chencheng","history":false},{"id":"near","speaker":"hero","history":false}],"mianhu.after":[{"id":"threeshots","speaker":"narrator","history":true},{"id":"cooks","speaker":"narrator","history":true},{"id":"behind","speaker":"narrator","history":true},{"id":"count","speaker":"heyingqin","history":true}],"huizhou.before":[{"id":"yesterday","speaker":"zhouenlai","history":true},{"id":"nest","speaker":"jiangxianyun","history":true},{"id":"smoke","speaker":"jiangxianyun","history":true},{"id":"eastgate","speaker":"zhouenlai","history":true}],"huizhou.after":[{"id":"ladders","speaker":"narrator","history":true},{"id":"flee","speaker":"narrator","history":true},{"id":"demolish","speaker":"narrator","history":true}],"liling.before":[{"id":"who","speaker":"yeting","history":true},{"id":"ford","speaker":"guide","history":true},{"id":"cavalry","speaker":"yeting","history":false},{"id":"ok","speaker":"hero","history":false}],"liling.after":[{"id":"flank","speaker":"narrator","history":true},{"id":"tang","speaker":"narrator","history":false},{"id":"guide","speaker":"yeting","history":false}],"pingjiang.before":[{"id":"mines","speaker":"zhangfakui","history":true},{"id":"watched","speaker":"guide","history":true},{"id":"collapse","speaker":"zhangfakui","history":false}],"pingjiang.after":[{"id":"gate","speaker":"narrator","history":true},{"id":"lu","speaker":"narrator","history":true},{"id":"field","speaker":"guide","history":false}],"tingsi.before":[{"id":"water","speaker":"zhangfakui","history":true},{"id":"detour","speaker":"yeting","history":true},{"id":"barber","speaker":"barber","history":true},{"id":"silver","speaker":"yeting","history":true}],"tingsi.after":[{"id":"asleep","speaker":"narrator","history":true},{"id":"phone","speaker":"narrator","history":true},{"id":"wu","speaker":"yeting","history":true}],"hesheng.before":[{"id":"lines","speaker":"lizongren","history":true},{"id":"straw","speaker":"yeting","history":true},{"id":"slip","speaker":"yeting","history":false},{"id":"swords","speaker":"lizongren","history":true}],"hesheng.after":[{"id":"executed","speaker":"narrator","history":true},{"id":"train","speaker":"narrator","history":true},{"id":"next","speaker":"lizongren","history":false}],"hanyang.before":[{"id":"strike","speaker":"worker","history":true},{"id":"store","speaker":"worker","history":false},{"id":"turn","speaker":"eighth","history":true},{"id":"first","speaker":"hero","history":false}],"hanyang.after":[{"id":"guns","speaker":"narrator","history":true},{"id":"stock","speaker":"worker","history":true}],"hankou.before":[{"id":"cross","speaker":"eighth","history":true},{"id":"hill","speaker":"eighth","history":true},{"id":"steam","speaker":"worker","history":false},{"id":"run","speaker":"hero","history":false}],"hankou.after":[{"id":"river","speaker":"narrator","history":true},{"id":"ships","speaker":"narrator","history":false}],"wuchang.before":[{"id":"short","speaker":"yeting","history":true},{"id":"caoyuan","speaker":"yeting","history":true},{"id":"basket","speaker":"zhu","history":true},{"id":"suppress","speaker":"yeting","history":false}],"wuchang.after":[{"id":"open","speaker":"narrator","history":true},{"id":"forward","speaker":"yeting","history":true}],"nanchang.before":[{"id":"twice","speaker":"lizongren","history":true},{"id":"railway","speaker":"lizongren","history":true},{"id":"fire","speaker":"sixth","history":true},{"id":"debt","speaker":"hero","history":false}],"nanchang.after":[{"id":"flight","speaker":"narrator","history":true},{"id":"cellar","speaker":"narrator","history":true},{"id":"jiangxi","speaker":"lizongren","history":false}],"moling.before":[{"id":"deadline","speaker":"chengqian","history":true},{"id":"russians","speaker":"nineteenth","history":true},{"id":"rails","speaker":"railman","history":true},{"id":"clear","speaker":"chengqian","history":false}],"moling.after":[{"id":"plane","speaker":"narrator","history":false},{"id":"next","speaker":"chengqian","history":false}],"nanjing.before":[{"id":"fort","speaker":"chengqian","history":true},{"id":"chu","speaker":"scout","history":false},{"id":"barrage","speaker":"chengqian","history":false},{"id":"up","speaker":"hero","history":false}],"nanjing.after":[{"id":"song","speaker":"narrator","history":true},{"id":"xiaguan","speaker":"narrator","history":true}],"outro":[{"id":"morning","speaker":"narrator","history":true},{"id":"shells","speaker":"narrator","history":true},{"id":"ships","speaker":"hero","history":false},{"id":"spring","speaker":"narrator","history":true}]},"orders":[{"id":"guangning","history":false},{"id":"east","history":false},{"id":"north","history":false},{"id":"hubei","history":false},{"id":"wuhan","history":false},{"id":"jiangxi","history":false},{"id":"nanjing","history":false}]};
+const STORY_CH1={"chapter":"ch1","speakers":["narrator","hero","liao","peng","yejianying","caiguangju","heyingqin","chencheng","zhouenlai","jiangxianyun","yeting","guide","zhangfakui","barber","lizongren","worker","eighth","zhu","sixth","chengqian","nineteenth","railman","scout"],"scenes":{"intro":[{"id":"winter","speaker":"narrator","history":true},{"id":"train","speaker":"narrator","history":false},{"id":"lead","speaker":"liao","history":false}],"guangning.before":[{"id":"siege","speaker":"peng","history":true},{"id":"tower","speaker":"peng","history":true},{"id":"alone","speaker":"liao","history":false},{"id":"dig","speaker":"hero","history":false}],"guangning.after":[{"id":"siege","speaker":"narrator","history":true},{"id":"guns","speaker":"narrator","history":true},{"id":"recall","speaker":"liao","history":true},{"id":"home","speaker":"liao","history":false}],"danshui.before":[{"id":"wall","speaker":"yejianying","history":true},{"id":"relief","speaker":"yejianying","history":true},{"id":"volunteers","speaker":"caiguangju","history":true},{"id":"me","speaker":"hero","history":false}],"danshui.after":[{"id":"breach","speaker":"narrator","history":true},{"id":"east","speaker":"yejianying","history":false},{"id":"moon","speaker":"narrator","history":true}],"mianhu.before":[{"id":"cutoff","speaker":"heyingqin","history":true},{"id":"hold","speaker":"heyingqin","history":true},{"id":"guns","speaker":"chencheng","history":false},{"id":"near","speaker":"hero","history":false}],"mianhu.after":[{"id":"threeshots","speaker":"narrator","history":true},{"id":"cooks","speaker":"narrator","history":true},{"id":"behind","speaker":"narrator","history":true},{"id":"count","speaker":"heyingqin","history":true}],"huizhou.before":[{"id":"yesterday","speaker":"zhouenlai","history":true},{"id":"nest","speaker":"jiangxianyun","history":true},{"id":"smoke","speaker":"jiangxianyun","history":true},{"id":"eastgate","speaker":"zhouenlai","history":true}],"huizhou.after":[{"id":"ladders","speaker":"narrator","history":true},{"id":"flee","speaker":"narrator","history":true},{"id":"demolish","speaker":"narrator","history":true}],"liling.before":[{"id":"who","speaker":"yeting","history":true},{"id":"ford","speaker":"guide","history":true},{"id":"cavalry","speaker":"yeting","history":false},{"id":"ok","speaker":"hero","history":false}],"liling.after":[{"id":"flank","speaker":"narrator","history":true},{"id":"tang","speaker":"narrator","history":false},{"id":"guide","speaker":"yeting","history":false}],"pingjiang.before":[{"id":"mines","speaker":"zhangfakui","history":true},{"id":"watched","speaker":"guide","history":true},{"id":"collapse","speaker":"zhangfakui","history":false}],"pingjiang.after":[{"id":"gate","speaker":"narrator","history":true},{"id":"lu","speaker":"narrator","history":true},{"id":"field","speaker":"guide","history":false}],"tingsi.before":[{"id":"water","speaker":"zhangfakui","history":true},{"id":"detour","speaker":"yeting","history":true},{"id":"barber","speaker":"barber","history":true},{"id":"silver","speaker":"yeting","history":true}],"tingsi.after":[{"id":"asleep","speaker":"narrator","history":true},{"id":"phone","speaker":"narrator","history":true},{"id":"wu","speaker":"yeting","history":true}],"hesheng.before":[{"id":"lines","speaker":"lizongren","history":true},{"id":"straw","speaker":"yeting","history":true},{"id":"slip","speaker":"yeting","history":false},{"id":"swords","speaker":"lizongren","history":true}],"hesheng.after":[{"id":"executed","speaker":"narrator","history":true},{"id":"train","speaker":"narrator","history":true},{"id":"next","speaker":"lizongren","history":false}],"hanyang.before":[{"id":"strike","speaker":"worker","history":true},{"id":"store","speaker":"worker","history":false},{"id":"turn","speaker":"eighth","history":true},{"id":"first","speaker":"hero","history":false}],"hanyang.after":[{"id":"guns","speaker":"narrator","history":true},{"id":"stock","speaker":"worker","history":true}],"hankou.before":[{"id":"cross","speaker":"eighth","history":true},{"id":"hill","speaker":"eighth","history":true},{"id":"steam","speaker":"worker","history":false},{"id":"run","speaker":"hero","history":false}],"hankou.after":[{"id":"river","speaker":"narrator","history":true},{"id":"ships","speaker":"narrator","history":false}],"wuchang.before":[{"id":"short","speaker":"yeting","history":true},{"id":"caoyuan","speaker":"yeting","history":true},{"id":"basket","speaker":"zhu","history":true},{"id":"suppress","speaker":"yeting","history":false}],"wuchang.after":[{"id":"open","speaker":"narrator","history":true},{"id":"forward","speaker":"yeting","history":true}],"nanchang.before":[{"id":"twice","speaker":"lizongren","history":true},{"id":"railway","speaker":"lizongren","history":true},{"id":"fire","speaker":"sixth","history":true},{"id":"debt","speaker":"hero","history":false}],"nanchang.after":[{"id":"flight","speaker":"narrator","history":true},{"id":"cellar","speaker":"narrator","history":true},{"id":"jiangxi","speaker":"lizongren","history":false}],"moling.before":[{"id":"deadline","speaker":"chengqian","history":true},{"id":"russians","speaker":"nineteenth","history":true},{"id":"rails","speaker":"railman","history":true},{"id":"clear","speaker":"chengqian","history":false}],"moling.after":[{"id":"plane","speaker":"narrator","history":false},{"id":"next","speaker":"chengqian","history":false}],"nanjing.before":[{"id":"fort","speaker":"chengqian","history":true},{"id":"chu","speaker":"scout","history":false},{"id":"barrage","speaker":"chengqian","history":false},{"id":"up","speaker":"hero","history":false}],"nanjing.after":[{"id":"song","speaker":"narrator","history":true},{"id":"xiaguan","speaker":"narrator","history":true}],"outro":[{"id":"morning","speaker":"narrator","history":true},{"id":"shells","speaker":"narrator","history":true},{"id":"ships","speaker":"hero","history":false},{"id":"spring","speaker":"narrator","history":true}]},"orders":[{"id":"guangning","kind":"letter","history":false},{"id":"east","kind":"letter","history":false},{"id":"north","kind":"letter","history":false},{"id":"hubei","kind":"letter","history":false},{"id":"wuhan","kind":"letter","history":false},{"id":"jiangxi","kind":"wire","history":false},{"id":"nanjing","kind":"wire","history":false}]};
 // All words of the map and the story, by language. GameText.locale chooses; what a language lacks comes from zh-Hans.
 const GameText=(()=>{
  const DATA={"zh-Hans":{"map":{"fell":"{date}克","base":"主城·{place}","places":{"zhaoqing":"肇庆","guangning":"广宁","danshui":"淡水","mianhu":"棉湖","huizhou":"惠州","liling":"醴陵","pingjiang":"平江","tingsi":"汀泗桥","hesheng":"贺胜桥","hanyang":"汉阳","hankou":"汉口","wuchang":"武昌","nanchang":"南昌","moling":"秣陵关","nanjing":"南京","shaoguan":"韶关","hengyang":"衡阳","changsha":"长沙","jiujiang":"九江","wuhu":"芜湖","guangzhou":"广州","sihui":"四会","haifeng":"海丰","hepo":"河婆","shantou":"汕头","xingning":"兴宁","chenzhou":"郴州","anren":"安仁","yuezhou":"岳州","tongcheng":"通城","xianning":"咸宁","xiushui":"修水","wuning":"武宁","mahuiling":"马回岭","ganzhou":"赣州","anqing":"安庆","guichi":"贵池","dangtu":"当涂","shanghai":"上海","hangzhou":"杭州","fuzhou":"福州","beijing":"北京","tianjin":"天津","fengtian":"奉天","changchun":"长春","jilin":"吉林","harbin":"哈尔滨","qiqihar":"齐齐哈尔","hailar":"海拉尔","manzhouli":"满洲里","heihe":"黑河","yingkou":"营口","jinzhou":"锦州","shanhaiguan":"山海关","chengde":"承德","chifeng":"赤峰","zhangjiakou":"张家口","guisui":"归绥","baotou":"包头","datong":"大同","taiyuan":"太原","baoding":"保定","shijiazhuang":"石家庄","jinan":"济南","qingdao":"青岛","yantai":"烟台","weihaiwei":"威海卫（英据）","xuzhou":"徐州","haizhou":"海州","bengbu":"蚌埠","hefei":"合肥","nanjing-city":"南京","suzhou":"苏州","ningbo":"宁波","wenzhou":"温州","xiamen":"厦门","nanchang-city":"南昌","kaifeng":"开封","zhengzhou":"郑州","luoyang":"洛阳","nanyang":"南阳","xinyang":"信阳","wuhan":"武汉","xiangyang":"襄阳","yichang":"宜昌","shashi":"沙市","changde":"常德","baoqing":"宝庆","xian":"西安","hanzhong":"汉中","yanan":"延安","yulin":"榆林","tianshui":"天水","lanzhou":"兰州","ningxia":"宁夏","xining":"西宁","liangzhou":"凉州","ganzhou-west":"甘州","suzhou-west":"肃州","dunhuang":"敦煌","hami":"哈密","dihua":"迪化","yining":"伊宁","kuche":"库车","aksu":"阿克苏","kashgar":"喀什","hetian":"和阗","lhasa":"拉萨","shigatse":"日喀则","gyantse":"江孜","chamdo":"昌都","batang":"巴塘","kangding":"康定","chengdu":"成都","chongqing":"重庆","wanxian":"万县","luzhou":"泸州","guiyang":"贵阳","zunyi":"遵义","kunming":"昆明","dali":"大理","mengzi":"蒙自","nanning":"南宁","liuzhou":"柳州","guilin":"桂林","wuzhou":"梧州","beihai":"北海","guangzhouwan":"广州湾（法据）","qiongzhou":"琼州","hongkong":"香港（英据）","macau":"澳门（葡据）","taipei":"台北","tainan":"台南","kulun":"库伦","kobdo":"科布多","uliastai":"乌里雅苏台","kyakhta":"恰克图","kyzyl":"克孜勒","dalian":"大连"},"battles":{"guangning":{"flag":"团","foe":"地主民团","with":""},"danshui":{"flag":"陈","foe":"陈炯明部","with":"粤军"},"mianhu":{"flag":"林","foe":"林虎部","with":"粤军"},"huizhou":{"flag":"杨","foe":"杨坤如部","with":"粤军"},"liling":{"flag":"唐","foe":"唐福山部","with":"第四军"},"pingjiang":{"flag":"陆","foe":"陆沄","with":"第四军"},"tingsi":{"flag":"宋","foe":"宋大霈","with":"第四军"},"hesheng":{"flag":"吴","foe":"吴佩孚","with":"第四军、第七军"},"hanyang":{"flag":"高","foe":"高汝桐","with":"第八军、兵工厂工人"},"hankou":{"flag":"吴","foe":"吴佩孚残部","with":"第八军、兵工厂工人"},"wuchang":{"flag":"刘","foe":"刘玉春","with":"第四军、工人"},"nanchang":{"flag":"孙","foe":"孙传芳部","with":"第四军、第七军"},"moling":{"flag":"鲁","foe":"直鲁联军","with":"第六军、第二军"},"nanjing":{"flag":"褚","foe":"褚玉璞","with":"第六军、第二军"}},"orders":{"guangning":"支援广宁农军","east":"东征陈炯明","north":"出师北伐","hubei":"进军湖北","wuhan":"会攻武汉","jiangxi":"转战江西","nanjing":"直取南京"},"objects":{"peasants":"农会","range":"练兵场","recruit":"招兵处","hospital":"医院","letter":"送信","granary":"粮站","crate":"物资","guide":"寻向导","stretcher":"救伤员","sacks":"筹粮","railway":"修铁路","visit":"访农会","officer":"党代表"},"factions":{"jianguo":"建国军","chen":"救粤军","baju":"八属联军","ligui":"桂军","shen":"桂军","dian":"滇军","qian":"黔军","xiang":"湘军","xiong":"建国川军","chuan":"川军","gan":"赣军","zhang":"奉军","feng":"国民军","zhensong":"镇嵩军","shanbei":"陕军","hanzhong":"陕军","yan":"晋军","longjun":"甘军","ningma":"宁海军","xin":"新疆军","zang":"藏军","e":"鄂军","zhe":"浙军","min":"闽军","wan":"皖军","lu":"鲁军","japan":"日据","ussr":"苏据","soviet":"苏联势力","uk":"英据","ukzone":"英国势力","france":"法据","portugal":"葡据","nra":"国民革命军","wu":"讨贼联军","sun":"五省联军","zhilu":"直鲁联军","gongnong":"工农革命军","ji1":"第一集团军","ji2":"第二集团军","ji3":"第三集团军","ji4":"第四集团军","yue":"粤军","gui":"桂军","anguo":"安国军","hongjun":"工农红军","dongbei":"东北军","jin":"晋绥军","lu17":"第十七路军","lu3":"第三路军","gan2":"甘军","ningxia":"宁夏军","qinghai":"青海军","kanglian":"东北抗日联军","ji1yue":"粤军","kang":"川康边防军","jun29":"第二十九军","shi36":"新编第三十六师","japanzone":"日本势力","youji":"红军游击区"},"flags":{"chiang":{"flag":"蒋","name":"蒋介石"},"tangshengzhi":{"flag":"唐","name":"唐生智"},"wupeifu":{"flag":"吴","name":"吴佩孚"},"yekaixin":{"flag":"叶","name":"叶开鑫"},"liuzhenhua":{"flag":"刘","name":"刘镇华"},"sunchuanfang":{"flag":"孙","name":"孙传芳"},"zhouyinren":{"flag":"周","name":"周荫人"},"zhangzuolin":{"flag":"张","name":"张作霖"},"zhangzongchang":{"flag":"张","name":"张宗昌"},"chuyupu":{"flag":"褚","name":"褚玉璞"},"fengyuxiang":{"flag":"冯","name":"冯玉祥"},"yanxishan":{"flag":"阎","name":"阎锡山"},"liuxiang":{"flag":"刘","name":"刘湘"},"yangsen":{"flag":"杨","name":"杨森"},"tangjiyao":{"flag":"唐","name":"唐继尧"},"zhouxicheng":{"flag":"周","name":"周西成"},"yangzengxin":{"flag":"杨","name":"杨增新"},"maqi":{"flag":"马","name":"马麒"},"lizongren":{"flag":"李","name":"李宗仁"},"chentiaoyuan":{"flag":"陈","name":"陈调元"},"dengruzhuo":{"flag":"邓","name":"邓如琢"},"wuxintian":{"flag":"吴","name":"吴新田"},"jingyuexiu":{"flag":"井","name":"井岳秀"},"sunyatsen":{"flag":"孙","name":"孙中山"},"chenjiongming":{"flag":"陈","name":"陈炯明"},"dengbenyin":{"flag":"邓","name":"邓本殷"},"shenhongying":{"flag":"沈","name":"沈鸿英"},"zhaohengti":{"flag":"赵","name":"赵恒惕"},"xiaoyaonan":{"flag":"萧","name":"萧耀南"},"fangbenren":{"flag":"方","name":"方本仁"},"zhengshiqi":{"flag":"郑","name":"郑士琦"},"wangyitang":{"flag":"王","name":"王揖唐"},"lijinglin":{"flag":"李","name":"李景林"},"hujingyi":{"flag":"胡","name":"胡景翼"},"luhongtao":{"flag":"陆","name":"陆洪涛"},"yuanzuming":{"flag":"袁","name":"袁祖铭"},"hongzhaolin":{"flag":"洪","name":"洪兆麟"},"linhu":{"flag":"林","name":"林虎"},"hanyukun":{"flag":"憨","name":"憨玉琨"},"xiongkewu":{"flag":"熊","name":"熊克武"},"zhude":{"flag":"朱","name":"朱德"},"helong":{"flag":"贺","name":"贺龙"},"fangzhimin":{"flag":"方","name":"方志敏"},"baichongxi":{"flag":"白","name":"白崇禧"},"lijishen":{"flag":"李","name":"李济深"},"huangshaohong":{"flag":"黄","name":"黄绍竑"},"zhupeide":{"flag":"朱","name":"朱培德"},"longyun":{"flag":"龙","name":"龙云"},"xujishen":{"flag":"许","name":"许继慎"},"konghechong":{"flag":"孔","name":"孔荷宠"},"limingrui":{"flag":"李","name":"李明瑞"},"fengbaiju":{"flag":"冯","name":"冯白驹"},"ludiping":{"flag":"鲁","name":"鲁涤平"},"hechengjun":{"flag":"何","name":"何成濬"},"liuzhi":{"flag":"刘","name":"刘峙"},"zhangxueliang":{"flag":"张","name":"张学良"},"yuxuezhong":{"flag":"于","name":"于学忠"},"yanghucheng":{"flag":"杨","name":"杨虎城"},"hanfuju":{"flag":"韩","name":"韩复榘"},"hejian":{"flag":"何","name":"何键"},"chenjitang":{"flag":"陈","name":"陈济棠"},"maoguangxiang":{"flag":"毛","name":"毛光翔"},"liuwenhui":{"flag":"刘","name":"刘文辉"},"mahongbin":{"flag":"马","name":"马鸿宾"},"malin":{"flag":"马","name":"马麟"},"jinshuren":{"flag":"金","name":"金树仁"},"xuxiangqian":{"flag":"徐","name":"徐向前"},"xuhaidong":{"flag":"徐","name":"徐海东"},"liuzhidan":{"flag":"刘","name":"刘志丹"},"xiezichang":{"flag":"谢","name":"谢子长"},"yefei":{"flag":"叶","name":"叶飞"},"xuyangang":{"flag":"徐","name":"徐彦刚"},"yangjingyu":{"flag":"杨","name":"杨靖宇"},"zhaoshangzhi":{"flag":"赵","name":"赵尚志"},"guzhutong":{"flag":"顾","name":"顾祝同"},"jiangdingwen":{"flag":"蒋","name":"蒋鼎文"},"zhushaoliang":{"flag":"朱","name":"朱绍良"},"songzheyuan":{"flag":"宋","name":"宋哲元"},"fuzuoyi":{"flag":"傅","name":"傅作义"},"wangjialie":{"flag":"王","name":"王家烈"},"mahongkui":{"flag":"马","name":"马鸿逵"},"shengshicai":{"flag":"盛","name":"盛世才"},"mahushan":{"flag":"马","name":"马虎山"},"maozedong":{"flag":"毛","name":"毛泽东"},"pengdehuai":{"flag":"彭","name":"彭德怀"},"xiangying":{"flag":"项","name":"项英"},"zhangdingcheng":{"flag":"张","name":"张鼎丞"},"suyu":{"flag":"粟","name":"粟裕"},"huangdao":{"flag":"黄","name":"黄道"},"fuqiutao":{"flag":"傅","name":"傅秋涛"},"tanyubao":{"flag":"谭","name":"谭余保"},"gaojingting":{"flag":"高","name":"高敬亭"},"guanying":{"flag":"关","name":"关英"},"chenxianrui":{"flag":"陈","name":"陈先瑞"},"zhoubaozhong":{"flag":"周","name":"周保中"},"yuhanmou":{"flag":"余","name":"余汉谋"},"huzongnan":{"flag":"胡","name":"胡宗南"},"gaoshuangcheng":{"flag":"高","name":"高双成"},"mabufang":{"flag":"马","name":"马步芳"},"xueyue":{"flag":"薛","name":"薛岳"}},"cliques":{"wu":"直系","sun":"直系","e":"直系","zhe":"直系","min":"直系","zhang":"奉系","zhilu":"奉系","wan":"皖系","lu":"皖系"},"commander":"{name}（{clique}）","armies":{"sg":"陕甘支队","r15":"红十五军团","r4a":"第四军","f1":"红一方面军","f2":"红二方面军","f4":"红四方面军","j2":"红二军团","r1":"红一军","r3":"红三军","r7":"红七军","r10":"红十军","r16":"红十六军","r25":"红二十五军","r26":"红二十六军","r28":"红二十八军","d74":"红七十四师"},"tracks":{"j6":"红六军团","f1":"红一方面军","r25":"红二十五军","f4":"红四方面军","f2":"红二方面军"}},"story_ch1":{"speakers":{"narrator":"旁白","hero":"你","liao":"廖乾五","peng":"彭湃","yejianying":"叶剑英","caiguangju":"蔡光举","heyingqin":"何应钦","chencheng":"陈诚","zhouenlai":"周恩来","jiangxianyun":"蒋先云","yeting":"叶挺","guide":"农民向导","zhangfakui":"张发奎","barber":"剃头匠汪远福","lizongren":"李宗仁","worker":"兵工厂工人","eighth":"第八军团长","zhu":"朱连长","sixth":"第六军老兵","chengqian":"程潜","nineteenth":"第十九师军官","railman":"铁路工人","scout":"侦察员"},"orders":{"guangning":{"from":"铁甲车队手令","text":"着该部随队赴广宁，支援农军。沿途不得扰民。"},"east":{"from":"东征军手令","text":"陈炯明部进犯广州。着该部归右路军指挥，即日向淡水前进。"},"north":{"from":"独立团手令","text":"国民革命军出师北伐，本团先行。着该部由肇庆出发，经韶关入湖南，向醴陵前进。"},"hubei":{"from":"独立团手令","text":"湖南大部已定。着该部随团北上，向平江攻击前进。"},"wuhan":{"from":"独立团手令","text":"吴佩孚败退武汉。着该部暂归第八军指挥，渡江进攻汉阳。"},"jiangxi":{"from":"第四军来电","text":"着该部即日开赴江西修水，归前线指挥官调遣，会攻南昌。养。"},"nanjing":{"from":"江右军来电","text":"着该部沿长江南岸东进，赶赴贵池归队，会攻南京。铣。"}},"lines":{"intro.winter":"1924 年冬，广宁的农民要求减租，地主的民团攻打了农会。","intro.train":"广州派铁甲车队去支援。名字叫铁甲车队，其实大半人是走着去的。","intro.lead":"{you}，你带人打头。到了广宁，先听农会怎么说。","guangning.before.siege":"民团打到潭布来了，农会的人被堵在里头。出去接应的农军，半路也让他们截住了。","guangning.before.tower":"他们背后是江家炮楼，五层高，墙厚得很。","guangning.before.alone":"这一仗没有别的队伍，就靠你们了。","guangning.before.dig":"先在楼前修好工事，再一步一步往前压。","guangning.after.siege":"民团逃进了炮楼。农民和铁甲车队把炮楼围住，用炸药也没有炸开，一直围到第二年二月，里面的人才出来投降。","guangning.after.guns":"缴来的六七百支枪，都发给了农军。","guangning.after.recall":"陈炯明要打广州，上头连夜调你们回去。这里的炮楼，留给我们围。","guangning.after.home":"往后你们驻在肇庆，那里就是咱们的家。","danshui.before.wall":"淡水的城墙是石头砌的，上下两层枪眼，墙头还装了灯。","danshui.before.relief":"惠州的援军一天就能赶到。明天早上攻不下来，咱们就要两面挨打。","danshui.before.volunteers":"奋勇队今晚报名，来了两百多人，都抢着去。","danshui.before.me":"算我一个。","danshui.after.breach":"炮兵打塌了东南角，奋勇队从缺口爬进去，把军旗插上城头。党代表蔡光举牺牲在城下。","danshui.after.east":"援军到东门外了。先别歇，上墙。","danshui.after.moon":"天黑以后，教导一团趁着月色冲出去，把援军打退了。","mianhu.before.cutoff":"滇军、桂军撤走了，咱们这一路成了孤军。林虎从兴宁压下来，人多出咱们好几倍。","mianhu.before.hold":"教导二团还没有消息。他们到以前，这条线一步也不能退。","mianhu.before.guns":"炮不多，等他们靠近了再打。","mianhu.before.near":"那就让他们靠近。","mianhu.after.threeshots":"敌人冲到离指挥部两三百米的地方，陈诚亲手拉火，连开三炮，都打中了。","mianhu.after.cooks":"到了下午，伙夫和勤务兵也端起了枪。阵地上插满旗子，喊声一片，林虎的兵不敢上前。","mianhu.after.behind":"四点多，教导二团从敌人背后杀了出来。","mianhu.after.count":"第三营早上三百八十五人，现在一百一十一人。","huizhou.before.yesterday":"昨天第四团冲了五次，刘尧宸团长牺牲在北门。","huizhou.before.nest":"北门城楼上藏着机枪，已经问出了位置。炮兵第一炮就打它。","huizhou.before.smoke":"我备了湿稻草，浇上煤油，等风往城里吹的时候点。","huizhou.before.eastgate":"三面打，把东门留给他们跑。人想着逃，就不肯死守。","huizhou.after.ladders":"第一炮就打掉了机枪。浓烟遮住城头，竹梯一架接一架靠了上去。","huizhou.after.flee":"杨坤如带着伤从东门逃走。号称攻不破的惠州，三十个小时就破了。","huizhou.after.demolish":"没过几天，惠州的城墙就拆了。","liling.before.who":"唐福山的赣军占着醴陵，谢文炳守着泗汾桥。谢文炳原先跟陈炯明，在广东败了，又跑到这里来。","liling.before.ford":"桥上有人守，水里没人守。天亮前，我带你们蹚过去。","liling.before.cavalry":"他们新到了一队骑兵，冲得快。先把工事修好，再放他们过来。","liling.before.ok":"明白。","liling.after.flank":"一支队伍蹚过渌水，从侧面打了进去。九连连长胡焕文牺牲在泗汾桥。","liling.after.tang":"唐福山往江西退了。","liling.after.guide":"给向导记一功。没有他，咱们还在桥头。","pingjiang.before.mines":"陆沄在城外埋了地雷，拉了铁丝网，还有十几门山炮。","pingjiang.before.watched":"他们埋雷的时候，我们都看着。哪一块能走，我清楚。","pingjiang.before.collapse":"跟着他走。进了城，先打垮一股，剩下的自己就乱了。","pingjiang.after.gate":"三十六团拼着刺刀冲进城里，陆沄的部下已经没人听他的了。","pingjiang.after.lu":"陆沄不肯投降，开枪自尽。","pingjiang.after.field":"雷还没有起完，你们走大路，田里先别踩。","tingsi.before.water":"汀泗桥三面是水，桥头架着机枪。三十五团冲了三次，都退了回来。","tingsi.before.detour":"正面过不去，就绕到塔垴山背后。我找了个剃头匠带路。","tingsi.before.barber":"笔直上去就是古塘角，那是山的后面。再往前，我不敢去了。","tingsi.before.silver":"这两块银元你拿着，再给你写张条子。打赢了，来找我们记功。","tingsi.after.asleep":"凌晨两点，独立团从北坡冲上塔垴山，守军大半还在睡觉。","tingsi.after.phone":"独立团一路追进咸宁。敌军司令部里，电话还在响。","tingsi.after.wu":"是贺胜桥打来的。吴佩孚到了。","hesheng.before.lines":"吴佩孚坐着专列上来了，在贺胜桥摆了三道防线。","hesheng.before.straw":"铁甲车要沿铁路过来，把稻草堆到铁轨上，先堵住它。","hesheng.before.slip":"正面有大部队打。{you}，你带人从缝里插进去，直奔他的指挥所。","hesheng.before.swords":"他的大刀队守在后头，专杀退下来的人。那些兵怕他，比怕咱们还厉害。","hesheng.after.executed":"吴佩孚当场处决了退却的军官，还是挡不住。溃兵从大刀队身边涌了过去。","hesheng.after.train":"吴佩孚坐车逃回了汉口。","hesheng.after.next":"前面就是武昌。","hanyang.before.strike":"兵工厂九月一号就罢工了，一条枪也不给吴佩孚造。","hanyang.before.store":"枪库我们熟。钥匙没有，撬棍有的是。","hanyang.before.turn":"刘佐龙答应掉转炮口。他的炮一响，咱们就上龟山。","hanyang.before.first":"先进枪库。","hanyang.after.guns":"刘佐龙的炮转了过来，落在高汝桐的阵地上。龟山到手了。","hanyang.after.stock":"库里的枪炮弹药都在，一箱没少。往后给你们造。","hankou.before.cross":"吴佩孚不甘心，正赶着队伍渡汉水，想把汉阳抢回去。","hankou.before.hill":"炮在龟山上，江面看得清清楚楚。","hankou.before.steam":"铁路上的弟兄说，他的专列一直没有熄火。","hankou.before.run":"那是要跑。追。","hankou.after.river":"渡江的队伍被压在江心，死伤很多。当天夜里，吴佩孚坐火车逃往河南。","hankou.after.ships":"租界的江边停着外国军舰，一艘也没有走。","wuchang.before.short":"九月五号，一营架梯子爬城，梯子短了一截。","wuchang.before.caoyuan":"营长曹渊写报告给我，写到自己的名字，中了弹。那个“渊”字没有写完。","wuchang.before.basket":"城里断粮了，天天向我讨烟抽。我坐他们的柳条筐上去谈过，有人愿意开门。","wuchang.before.suppress":"城头还有机枪。先压住它，再过壕沟。","wuchang.after.open":"十月十日，保安门从里面打开了。刘玉春、陈嘉谟都做了俘虏。","wuchang.after.forward":"曹渊写过，革命军人有进无退。今天，咱们进来了。","nanchang.before.twice":"南昌打过两回。头一回进去了又丢掉，第二回没能登上城墙。","nanchang.before.railway":"这回先断南浔铁路。铁路一断，城里就没了指望。","nanchang.before.fire":"守城的有唐福山。他们往城外的房子上喷煤油，烧了三天三夜，滕王阁也没了。","nanchang.before.debt":"醴陵的账，在这里一起算。","nanchang.after.flight":"孙传芳自己先从九江走了。他的兵成营成团地往后退，铁路边丢满了枪。","nanchang.after.cellar":"岳思寅躲进医院的地窖，被人指了出来。唐福山也没有跑掉。","nanchang.after.jiangxi":"江西拿下来了。","moling.before.deadline":"张宗昌赶回南京督战，限褚玉璞三天把丢的地方夺回来。","moling.before.russians":"前天在陶吴镇碰上了白俄兵，打了一场硬的，把他们打退了。","moling.before.rails":"沪宁、津浦的铁轨，我们夜里拆了几段。他们的援兵坐不成火车。","moling.before.clear":"拿下秣陵关，南京城外就扫干净了。","moling.after.plane":"敌人的飞机在头顶转了几圈，没能救下秣陵关。","moling.after.next":"下一步，雨花台。","nanjing.before.fort":"雨花台是南京的南大门，上头是要塞。","nanjing.before.chu":"褚玉璞在山上督战，剩下的白俄兵也调来了。","nanjing.before.barrage":"他撑不住的时候，会拿要塞的炮把整片阵地打一遍，然后再派人冲。{you}，别把人都摆在前头。","nanjing.before.up":"上山。","nanjing.after.song":"下午三点，队伍唱着军歌冲上了雨花台。","nanjing.after.xiaguan":"褚玉璞的兵从下关抢着过江，往北逃了。","outro.morning":"三月二十四日清晨，北伐军开进南京，满城挂出了旗子。","outro.shells":"城里有人趁乱抢掠外国人，也死了人。下午三点多，江上的英国、美国军舰向城里开炮。","outro.ships":"军阀跑了，军舰还在江上。","outro.spring":"这个春天还没有过完，更大的变故正在上海等着他们。"}}}},BASE='zh-Hans';
@@ -1229,14 +1258,15 @@ const GameText=(()=>{
   // who stands where, for WorldMap.set({factions,banners})
   banners:m=>m.flags.map(([by,lon,lat,id,unit])=>({by,lon,lat,army:unit?api.get('map','armies',unit):api.get('map','factions',m.keys[by]),flag:id?api.get('map','flags',id,'flag'):'',name:id?who(api.get('map','flags',id,'name'),m.keys[by]):''})),
   track:id=>api.get('map','tracks',id),
-  order:id=>({title:api.get('map','orders',id),from:api.get('story_ch1','orders',id,'from'),text:api.get('story_ch1','orders',id,'text')}),
+  order:id=>({kind:(STORY_CH1.orders.find(o=>o.id===id)||{}).kind,title:api.get('map','orders',id),from:api.get('story_ch1','orders',id,'from'),text:api.get('story_ch1','orders',id,'text')}),
   // '1926-08-19' -> 八月十九日克
   fellOn(d){const[y,m,x]=d.split('-').map(Number);let s;if(api.locale.startsWith('zh')||!find(api.locale,['map','fell'])){const n=v=>(v>=10?(v>=20?'一二三'[(v/10|0)-1]:'')+'十':'')+(v%10?'一二三四五六七八九'[v%10-1]:'');s=n(m)+'月'+(x?n(x)+'日':'')}else s=new Intl.DateTimeFormat(api.locale,{month:'short',...(x?{day:'numeric'}:{}),timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,x||1)));return api.get('map','fell',{date:s})}};
  return api})();
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.0.11';
+const VERSION='v2.1.0';
+if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1449,16 +1479,18 @@ const curHero=()=>S&&heroOf(S.faction,S.heroId);
 const skLimit=k=>`${k.uses?`每场 ${k.uses} 次`:'不限次数'}${k.cd?`，用后要隔 ${k.cd} 回合才能再用`:'，每回合最多 1 次'}`;
 const skCard=h=>{CARDS['sk:'+h.id]={n:h.sk.n,ch:'★',t:'spell',cost:0,tgt:h.sk.tgt,txt:'战法：'+h.sk.d+'（'+skLimit(h.sk)+'）',skill:1};RARITY['sk:'+h.id]='L'};const skUncard=()=>{Object.keys(CARDS).forEach(k=>{if(k.startsWith('sk:')){delete CARDS[k];delete RARITY[k]}})};
 const isSkill=c=>typeof c==='string'&&c.startsWith('sk:');
-function skillReady(B){const h=curHero();if(!h||!B||!B.tactic||B.over)return false;const st=B.sk||(B.sk={used:0,cd:0,turn:-1});const k=h.sk;
+// Chapter 1 teaches one thing per fight (his words, Dec 24 2026: 减少引入的新概念的数量): the hero skill is learned at the first level-up.
+const skLearned=()=>!(S&&CHAPTERS[S.ch]&&CHAPTERS[S.ch].world)||(S.hero&&S.hero.lv>=2);
+function skillReady(B){const h=curHero();if(!h||!B||!B.tactic||B.over||!skLearned())return false;const st=B.sk||(B.sk={used:0,cd:0,turn:-1});const k=h.sk;
  if(k.uses&&st.used>=k.uses)return false;if(st.cd>0)return false;if(st.turn===B.turn)return false;return true}
 // The hero skill shows as a card that always stays at the front of the hand.
 function skillFull(h){const k=h.sk;const sc=SKABIL[h.id];return esc(k.d)+`<br><span class="small">${skLimit(k)}。</span>`}
-function skillCardHTML(B,full){const h=curHero();if(!h||!B.tactic)return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;const ready=skillReady(B)&&!busy;
+function skillCardHTML(B,full){const h=curHero();if(!h||!B.tactic||!skLearned())return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;const ready=skillReady(B)&&!busy;
  const sel=B.selCard!==null&&isSkill(B.hand[B.selCard]);
  const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':k.uses?`本场还剩 ${k.uses-st.used} 次`:'可以使用';
  const stat=k.uses&&st.used>=k.uses?'🚫':st.cd>0?`⏳<b>${st.cd}</b>`:st.turn===B.turn?'✔️':k.uses?`×<b>${k.uses-st.used}</b>`:'';
  return `<button class="card spell skillcard ${full?'tipcard':''} ${sel?'sel':''} ${ready||sel||full?'':'cant'}" ${full?'':'data-a="skillCard"'}><span class="cost">★</span><span class="nm"><i class="tico">⭐</i>${k.n}</span>${artHTML('sk:'+h.id,'⭐')}<span class="abt sp"><span class="zl zplay">${skillFull(h)}</span></span><span class="price">${why}</span><span class="sym">${stat?`<span class="sr"><i class="st">${stat}</i></span>`:''}</span><span class="tagl"><b>战法</b></span></button>`}
-function skillLabel(B){const h=curHero();if(!h)return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;
+function skillLabel(B){const h=curHero();if(!h||!skLearned())return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;
  const left=k.uses?`剩 ${k.uses-st.used} 次`:'';const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':'';
  return `<button class="mini skillbtn" data-a="useSkill" ${skillReady(B)&&!busy?'':'disabled'} style="width:100%;margin-top:6px">★ ${h.n}·${k.n}${why?`（${why}）`:left?`（${left}）`:''}</button><span class="small mute">${k.d}。${skLimit(k)}。</span>`}
 function dropSkillCards(B){if(!B)return;const had=B.hand.some(isSkill);if(had){if(B.selCard!==null&&isSkill(B.hand[B.selCard]))B.selCard=null;B.hand=B.hand.filter(c=>!isSkill(c))}skUncard()}
@@ -1662,7 +1694,7 @@ const MANA={};
 // 屯粮: a unit standing on the field adds its 屯粮 to each turn's 补给, as in 三国与沙盘.
 const manaOf=u=>{const d=u&&!u.mon?CARDS[u.cid||u.id]:null;return (d&&d.mana)||0};const fieldMana=()=>{const B=S.battle;return B?B.p.reduce((a,u)=>a+(u&&u.hp>0?manaOf(u):0),0):0};const canStore=()=>false;
 const reacts=()=>false,ETAC={},TACTICS={},SURF={},ELEMG={},ELEMD={},BUFFS=['li','hd'],monAtk=id=>MON[id].atk,isSpellItem=()=>false;
-const BASE_DRAW=5,deckBonus=()=>0,pBase=()=>SUPPLY,goldK=()=>9;
+const BASE_DRAW=5,deckBonus=()=>0,pBase=()=>supNow(),goldK=()=>9;
 /* ================= CHAPTERS ================= */
 const mk=list=>{let id=0;return list.map(([x,y,type,extra])=>({id:id++,x,y,type,...extra}))};
 const CHAPTERS=[
@@ -1817,6 +1849,8 @@ const FAC=()=>FACTIONS[S.faction];
 // Castle buildings form one quasi-linear path: tier-1 buildings, base upgrade I (needs every tier-1 building, +1 morale),
 // tier-2 buildings, base upgrade II (needs every tier-2 building, +1 morale), tier-3 buildings.
 // Each recruit building has an advanced version one tier later; it unlocks upgrades for that building's cards.
+// How wide a name is, in Chinese characters: a letter of an alphabet takes about half the room of one
+const nameW=t=>[...t].reduce((a,c)=>a+(c>'\u2e7f'?1:.48),0);
 const HQ_N=['扩建根据地','再扩建根据地'];
 // Faction spells are not taught by the barracks: each tier with faction spells has its own spell building.
 // One spell building with levels (his words: 符箓馆能不能有等级之分？升级后才出现新的牌): each level needs the one before it.
@@ -2119,29 +2153,29 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
- return `<section class="title"><div><h1 class="brush">中国内战</h1><p class="ver">${VERSION} · 北伐</p>
+ return `<section class="title"><div><h1 class="t-banner">中国内战</h1><p class="ver">${VERSION} · 北伐</p>
  <p>1924 年冬，广州的铁甲车队开往广宁，支援农民协会。你是林彪，要从广宁一路打到南京：在北伐全图上行军、经营根据地。每个部队、每道命令都是牌组里的一张牌，遇敌时把它们派上五条战线，击溃敌方将领。</p>
  <div class="banners">${['🚩','🪖','🔫','⛏️','📢','🎌'].map((c,i)=>`<span class="tok ${i===5?'boss':'town'}" style="width:52px;font-size:28px">${c}</span>`).join('')}</div>
  ${slots.length?`<div class="slots">${slots.map(x=>`<div class="slot-row"><div class="slot-n"><b>${esc(slotName(x))}</b><span class="small mute">${(i=>esc(i)+(x.t?(i?' · ':''):''))(slotInfo(load(true,x.id)))}${x.t?''+new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${driveHost()&&x.synced!=null&&x.t>x.synced?' · 未同步':''}</span></div><button class="pri" data-a="continue" data-i="${x.id}">继续</button><button data-a="slotRename" data-i="${x.id}">改名</button><button data-a="slotDel" data-i="${x.id}">${delArm===x.id?'确认删除':'删除'}</button></div>`).join('')}</div>`:''}
  ${driveHTML()}<div class="row" style="justify-content:center"><button class="${slots.length?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button><button data-a="credits">致谢</button>${muteBtn()}</div></div></section>`;
 }
-function heroBoxes(f,cur,act){const hs=HEROES[f]||[];const c=cur||hs[0]&&hs[0].id;return `<h3>本章的主将</h3><p class="small mute">主将的战法不占手牌。</p><div class="fac">${hs.map(h=>`<button class="box ${c===h.id?'on':''}" data-a="${act}" data-i="${h.id}"><h3 class="brush" style="font-size:24px">${h.n}</h3><span class="small"><b>${h.sk.n}</b>：${h.sk.d}</span><span class="small mute">${skLimit(h.sk)}</span></button>`).join('')}</div>`}
+function heroBoxes(f,cur,act){const hs=HEROES[f]||[];const c=cur||hs[0]&&hs[0].id;return `<h3>本章的主将</h3><p class="small mute">主将的战法不占手牌。</p><div class="fac">${hs.map(h=>`<button class="box ${c===h.id?'on':''}" data-a="${act}" data-i="${h.id}"><h3 class="t-head" style="font-size:20px">${h.n}</h3><span class="small"><b>${h.sk.n}</b>：${h.sk.d}</span><span class="small mute">${skLimit(h.sk)}</span></button>`).join('')}</div>`}
 function factionBoxes(cur,act){
  return `<div class="fac">${Object.entries(FACTIONS).map(([k,f])=>`<button class="box ${cur===k?'on':''}" data-a="${act}" data-i="${k}">
-  <h3 class="brush" style="font-size:28px">${f.n}</h3><span class="small"><b>主将：${f.lord}</b></span><span class="small">${f.d}</span>
+  <h3 class="t-head" style="font-size:24px">${f.n}</h3><span class="small"><b>主将：${f.lord}</b></span><span class="small">${f.d}</span>
   <span class="units">${Object.values(CARDS).filter(c=>c.f===k&&c.t==='unit'&&!c.legend).map(c=>c.n).join('、')}</span></button>`).join('')}</div>`}
 function factionHTML(){
- return `<section class="page"><h1 class="brush">选择你的阵营</h1><p class="mute">阵营决定你能在根据地建造的建筑和招募的部队。</p>
+ return `<section class="page"><h1 class="t-head">选择你的阵营</h1><p class="mute">阵营决定你能在根据地建造的建筑和招募的部队。</p>
  ${factionBoxes(S.pick,'pickFac')}${S.pick?heroBoxes(S.pick,S.pickHero,'pickHero'):''}<div class="row"><button class="pri" data-a="startGame">以「${heroOf(S.pick,S.pickHero).n}」开始第一章</button><button data-a="toTitle">返回</button></div></section>`}
 function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与调令</b>：现在只有第一章，从广宁打到南京，共十四仗，按调令依次打。打输了，本章就失败，从头重来；身上有新兵花名册时，可以用掉一份重新集结，接着打。</p>
 <p><b>大地图</b>：点一下地图预览路线，再点一次同一处出发；拖动地图可以看全国。红边以内是我们的地盘，可以随便走；蓝边是下一个战场，走进那里就开战；别处没有命令不能去。打完广宁，主城在肇庆启用，有火车站的地方可以坐车来回。粮站一次性给银元。</p>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失兵力的一半。</p>
-<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUPPLY}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
+<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${supNow()}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
 <p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出先挂成一个和战术同名的⏳状态，下回合开始时才生效；部队在那之前死了，身上的⏳状态就作废（有望风而逃的部队在场时，敌军身上的会转走），所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
@@ -2150,12 +2184,12 @@ function helpHTML(){return `<h3>玩法说明</h3>
 function creditsHTML(){const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`;return `<h3>致谢</h3>
 <p><b>水系与行政区划</b>：© ${a('https://www.openstreetmap.org/copyright','OpenStreetMap')} 贡献者，经 Overture Maps 整理，按${a('https://opendatacommons.org/licenses/odbl/1-0/','开放数据库许可证（ODbL）')}使用。</p>
 <p><b>地形</b>：AWS 上的 Terrain Tiles（Mapzen），数据来自 SRTM、GMTED2010、ETOPO1 等，${a('https://github.com/tilezen/joerd/blob/master/docs/attribution.md','完整来源')}；另有 Natural Earth 的公有领域数据。</p>
-<p><b>字体</b>：地图上的手写字是${a('https://github.com/lxgw/LxgwWenKai','霞鹜文楷')}，按 SIL 开放字体许可证（OFL）使用。</p>
+<p><b>字体</b>：地图和电报是${a('https://github.com/TrionesType/zhuque','朱雀仿宋')}，手令和大标题是${a('https://github.com/googlefonts/mashanzheng','马善政毛笔楷书')}，卡牌上的美术字是${a('https://github.com/googlefonts/zcool-qingke-huangyou','站酷庆科黄油体')}，标题是${a('https://github.com/notofonts/noto-cjk','思源宋体')}，都按 SIL 开放字体许可证（OFL）使用；正文是复刻旧铅字的汇文明朝体，属公有领域，免费使用。</p>
 <p><b>枪声</b>：剪自 OpenGameArt 上的 The Free Firearm Sound Library（CC0）。</p>
 <p><b>林彪肖像</b>：根据维基共享资源上的老照片刻成版画，摄影者不详。</p>
 <div class="row"><button data-a="closeModal">关闭</button></div>`}
 function dialogHTML(d){
- return `<h3 class="brush" style="font-size:26px">${esc(d.t)}</h3><div class="story" style="margin:10px 0">${(d.lines||[]).map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>
+ return `<h3 class="t-head" style="font-size:22px">${esc(d.t)}</h3>${d.order?`<div class="sheet t-${d.order.kind}"><p>${esc(youT(d.order.text))}</p><p class="sign">${esc(d.order.from)}</p></div>`:''}<div class="story" style="margin:10px 0">${(d.lines||[]).map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>
  ${d.extra?`<p class="quest side"><b>任务目标</b>${esc(d.extra)}</p>`:''}${d.reward?`<p class="quest"><b>获得奖励</b>${esc(d.reward)}</p>`:''}
  <div class="row"><button class="pri" data-a="closeModal">${d.then?'迎战':'继续'}</button></div>`}
 function showDialog(d){if(S&&S.screen!=='battle'){const l=d.lines||[];mlog(l.length===1&&l[0][0]==='旁白'?`${d.t}：${l[0][1]}`:d.t)}modal=()=>dialogHTML(d);modal.dlg=d;render()}
@@ -2219,7 +2253,7 @@ function mapHTML(){if(CH().world)return WM.html();
  const need=lvNeed(h.cl||0);
  const selObj=sel?(objAt(sel.x,sel.y)||guardOf(sel.x,sel.y)):null;
  const income=0;
- return `<div class="top"><h2 class="brush">${CH().name}</h2><span class="stat">${FAC().n}</span>
+ return `<div class="top"><h2 class="t-head">${CH().name}</h2><span class="stat">${FAC().n}</span>
  <span class="stat">银元 <b>${S.gold}</b></span>
  <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
  <div class="mapwrap"><div class="mapscroll"><div class="map ${CH().theme}">${cells}</div></div>
@@ -2242,7 +2276,7 @@ const hpBar=u=>{const k=Math.max(0,Math.min(1,u.hp/(u.maxHp||u.hp||1)));return `
 function cardHTML(cid,{cls='',a='',i='',extra='',dis=false,cost=null}={}){
  const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'';
  return `<button class="card ${c.t==='spell'?'spell':'unit'} ${cls}" data-cid="${cid}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
- <span class="cost">${cost===null?c.cost:cost}</span><span class="origin"><span class="ogt">${tagLine(cid)}</span>${isAlly(cid)?'<span class="allytag">友军</span>':''}</span><span class="nm${c.n.length>5?' long':''}" style="--n:${c.n.length}"><i class="tico">${ico(c.ch)}</i>${c.n}</span>${artHTML(baseOf(cid),c.ch)}<span class="sym">${c.t==='unit'?`<span class="sr">${symKw(c)}</span>`:''}${symHTML(cid)}</span>
+ <span class="cost">${cost===null?c.cost:cost}</span><span class="origin"><span class="ogt">${tagLine(cid)}</span>${isAlly(cid)?'<span class="allytag">友军</span>':''}</span><span class="nm${nameW(c.n)>5?' long':''}" style="--n:${nameW(c.n)}"><i class="tico">${ico(c.ch)}</i>${c.n}</span>${artHTML(baseOf(cid),c.ch)}<span class="sym">${c.t==='unit'?`<span class="sr">${symKw(c)}</span>`:''}${symHTML(cid)}</span>
  ${c.t==='unit'?`<span class="kw">${kwHTML(c)}</span>${clauses(cid).length?`<span class="abt">${fullText(cid)}</span>`:''}<span class="ah"><span class="a">⚔${c.atk}</span>${c.mana?`<span class="m">🌾${c.mana}</span>`:''}<span class="h">♥${c.hp}</span></span>`:`<span class="abt sp">${fullText(cid)}</span>`}${extra}</button>`;
 }
 const countDeck=()=>{const cnt={};S.deck.forEach(c=>cnt[c]=(cnt[c]||0)+1);return cnt};
@@ -2283,7 +2317,7 @@ function buildScreenHTML(){const g=buildGraph();const W=136,H=50,CX=176,RY=62;co
   return `<button class="dagn${done?' done':can?' can':' lock'}${bldPick===n.k?' sel':''}" style="left:${o.x}px;top:${o.y}px;width:${W}px;height:${H}px" data-a="bldPick" data-i="${n.k}"><b>${esc(n.n)}</b><span>${done?'已建成':n.cost+' 银元'}</span></button>`}).join('');
  const b=bldPick&&g.byK[bldPick];let det='<p class="small mute">点一个建筑查看详情。</p>';
  if(b){const done=b.root||S.built[b.k];const why=done?'':buildBlock(b);const units=b.hq||b.root?'':bldCards(b.spell?b.k:(b.base||b.k),true).map(c=>CARDS[c].n).join('、');
-  const what=b.root?'你的根据地。扩建后可以建造更多建筑。':b.hq?'扩建后可以建造下一级建筑':b.spell?`${b.up?'升级后新增':'出售'}命令：${units}`:b.base?`可以直接招募和操练升级版：${units}`:`招募：${units}`;
+  const what=b.root?'你的根据地。扩建后可以建造更多建筑。':b.hq?(CH().world?'扩建后可以建造下一级建筑，战斗中每回合补给 +1':'扩建后可以建造下一级建筑'):b.spell?`${b.up?'升级后新增':'出售'}命令：${units}`:b.base?`可以直接招募和操练升级版：${units}`:`招募：${units}`;
   det=`<div class="box"><b>${esc(b.n)}</b><p class="small">${what}${why?`<br><span class="mute">${why}</span>`:''}</p>${done?'<span class="small okt">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(why||S.gold<b.cost)?'disabled':''}>建造 · ${b.cost} 银元</button>`}</div>`}
  return `<h3>${BASE_N[hqBuilt()]} · 建造</h3><p class="small">银元 ${S.gold}。</p>
  <div class="dagwrap"><div class="dag" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}">${lines}</svg>${nodes}</div></div>${det}
@@ -2304,7 +2338,7 @@ function townHTML(){
  const tiles=[`<button class="box bld" data-a="townGo" data-i="base" style="text-align:left"><b>🏯 ${BASE_N[hqBuilt()]}</b><span class="small mute">建造和扩建根据地</span></button>`,
   ...L.filter(b=>!b.hq&&!b.base&&S.built[b.k]&&!(b.spell&&L.some(x=>x.up===b.k&&S.built[x.k]))).map(b=>{const elite=S.built[b.k+'u'];const cs=bldCards(b.k);
    return `<button class="box bld" data-a="townGo" data-i="${b.k}" style="text-align:left"><b>${elite?'精锐'+b.n:b.n}</b><span class="small mute">${b.spell?'命令':'招募'}：${cs.map(c=>CARDS[c].n).join('、')}</span></button>`})].join('');
- return `<div class="row" style="justify-content:space-between"><h3 class="brush" style="font-size:30px">根据地 · ${FAC().n}</h3><span class="stat">银元 <b>${S.gold}</b></span></div>
+ return `<div class="row" style="justify-content:space-between"><h3 class="t-head" style="font-size:26px">根据地 · ${FAC().n}</h3><span class="stat">银元 <b>${S.gold}</b></span></div>
  <div class="row" style="align-items:center;margin:4px 0"><span>兵力 ${S.hero.hp}/${S.hero.maxHp}${S.lives?` · 重新集结 ${S.lives} 次`:''} · 牌组 ${S.deck.length} 张</span></div>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>坐火车：</span>${ps.map(o=>{const g=guardOf(o.x,o.y);return g?`<button disabled>到 ${dirName(o)}的火车站（${o.x},${o.y}）：被「${esc(g.name)}」控制</button>`:`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的火车站（${o.x},${o.y}）</button>`}).join('')}</div>`:''})()}
  <div class="blds">${tiles}</div>
@@ -2386,15 +2420,18 @@ function nextPending(){
 }
 // A level-up offers three unlearned stratagems at random; the fights ahead don't depend on it, since each battle's ally
 // brings its own stratagems for that battle (allyRx).
-function rxPool(){const h=S.hero;if(!h.rx)return [];const a=Object.keys(JI).filter(k=>!h.rx.includes(k)&&k!=='wangfeng');const out=[];
+// In chapter 1 a level-up only offers tactics an ally has already used in a battle won, so it never brings a new concept;
+// the first level-up there teaches the hero skill instead.
+const rxTaught=()=>WM.on()?new Set(CH1_BATTLES.slice(0,WM.state().won).flatMap(b=>b.rx)):null;
+function rxPool(){const h=S.hero;if(!h.rx)return [];const tg=rxTaught();if(tg&&S.lvShow===2)return [];const a=Object.keys(JI).filter(k=>!h.rx.includes(k)&&k!=='wangfeng'&&(!tg||tg.has(k)));const out=[];
  while(a.length&&out.length<3)out.push('rx:'+a.splice(Math.floor(rnd()*a.length),1)[0]);return out}
 function rxBody(k){return `<span class="small">${jiTextHTML(k)}</span>`}
 function rxLine(k){return rxBody(k)}
 function levelHTML(){
  const t={energy:'',hp:'兵力上限 +6，并回复 6 点',card:'从三张牌中挑一张加入牌组',remove:'从牌组中移除一张牌'};
- return `<h3>晋升为${rankOf(S.lvShow||S.hero.lv)}</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">兵力上限 +4。从下面学会一个战术，之后的战斗里就会生效。</p>':''}<div class="blds" style="margin-top:10px">${S.lvOpts.map(o=>`<button class="box" data-a="lvPick" data-i="${o}" style="text-align:left;min-height:70px">${o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`}</button>`).join('')}</div>`}
+ return `<h3>晋升为${rankOf(S.lvShow||S.hero.lv)}</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">兵力上限 +4。从下面学会一个战术，之后的战斗里就会生效。</p>':''}${WM.on()&&(S.lvShow||S.hero.lv)===2?`<p class="quest"><b>学会战法「${esc(curHero().sk.n)}」</b>${esc(curHero().sk.d)}。${skLimit(curHero().sk)}。</p>`:''}<div class="blds" style="margin-top:10px">${S.lvOpts.map(o=>`<button class="box" data-a="lvPick" data-i="${o}" style="text-align:left;min-height:70px">${o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`}</button>`).join('')}</div>`}
 function rewardHTML(){const r=S.rw;const cards=r.cards||[];
- return `<h3 class="brush" style="font-size:30px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${r.gold} 银元、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
+ return `<h3 class="t-banner" style="font-size:34px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${r.gold} 银元、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
  <div class="cards">${cards.map(c=>cardHTML(c,{cls:'tipcard',a:'rwPick',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="rwPick" data-i="">跳过，拿 ${r.skipGold||0} 银元</button></div>`:`<div class="row" style="margin-top:10px"><button class="pri" data-a="rwPick" data-i="">继续</button></div>`}`}
 function pickCardHTML(){return `<h3>选一张牌加入牌组</h3><div class="cards">${S.lvCards.map(c=>cardHTML(c,{cls:'tipcard',a:'lvCard',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="lvCard" data-i="">跳过，拿 ${60+20*S.ch} 银元</button></div>`}
 function lvRemoveHTML(){const cnt=countDeck();
@@ -2454,7 +2491,7 @@ function battleBrief(o,st){const you=(critic(o.name)||{}).you||youName();const s
  return {sp,who,how:how+par,rx}}
 function preBattle(o){const st=storyOf(o);if(!st||G.sim){startBattle(o);return}
  modal=()=>{const b=battleBrief(o,st);const line=(t,x)=>`<p><span class="speaker nb">${esc(t)}：</span>${esc(x)}</p>`;
-  return `<h3 class="brush" style="font-size:26px">${esc(o.name)} · ${esc(foeName(o))}</h3><div class="story" style="margin:10px 0">${line(b.sp,b.who)}${st.lines.map(([sp,tx])=>line(sp==='你'&&heroName()?heroName():sp,youT(tx))).join('')}${line(b.sp,b.how)}</div>${b.rx.length?`<p class="small">${b.rx.map(rxLine).join('<br>')}</p>`:''}${st.ally?`<h4 style="margin:10px 0 4px">友军的牌（${st.cards.length} 张）</h4>${deckGrid(st.cards.map(c=>ALLY+c))}`:''}<h4 style="margin:10px 0 4px">你的牌组（${S.deck.length} 张）</h4>${deckGrid(S.deck)}<div class="row stickbar"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button><button data-a="skipFight">先不打</button>${DEBUG?`<button data-a="dbgSkip" data-i="${o.id}">调试：跳过战斗</button>`:''}</div>`};
+  return `<h3 class="t-head" style="font-size:22px">${esc(o.name)} · ${esc(foeName(o))}</h3><div class="story" style="margin:10px 0">${line(b.sp,b.who)}${st.lines.map(([sp,tx])=>line(sp==='你'&&heroName()?heroName():sp,youT(tx))).join('')}${line(b.sp,b.how)}</div>${b.rx.length?`<p class="small">${b.rx.map(rxLine).join('<br>')}</p>`:''}${st.ally?`<h4 style="margin:10px 0 4px">友军的牌（${st.cards.length} 张）</h4>${deckGrid(st.cards.map(c=>ALLY+c))}`:''}<h4 style="margin:10px 0 4px">你的牌组（${S.deck.length} 张）</h4>${deckGrid(S.deck)}<div class="row stickbar"><button class="pri" data-a="beginFight" data-i="${o.id}">开战</button><button data-a="skipFight">先不打</button>${DEBUG?`<button data-a="dbgSkip" data-i="${o.id}">调试：跳过战斗</button>`:''}</div>`};
  modal.dlg={t:o.name};render();
  if(!EST[estKey(o)]&&(!G.fast||G.parFast)){busy=true;estimate(o,16).then(()=>{busy=false;render()},()=>{busy=false})}}
 
@@ -2468,6 +2505,9 @@ function pileHTML(){const B=S.battle;if(!B)return '';const grp=a=>{const c={};a.
    commander if the lane is empty). Every 战术 output lands at the start of the next turn, so chains grow one step a turn. */
 const LN=i=>i%5,RW=i=>i<5?0:1;
 let HAND_N=5,SUPPLY=5;
+// Chapter 1 on the big map starts at 3 supply and each 扩建根据地 adds 1, as the castle upgrades in 三国与沙盘 do
+// (his words, Dec 24 2026: 你把三国沙盘升级基地获得补给+1的设定搞丢了).
+const supNow=()=>S&&CHAPTERS[S.ch]&&CHAPTERS[S.ch].world?3+hqBuilt():SUPPLY;
 const stN=(e,k)=>(e&&e.st&&e.st[k])||0;
 const isDebuff=k=>!ST[k].g;
 const hasDebuff=e=>Object.keys(e.st||{}).some(k=>ST[k]&&isDebuff(k));
@@ -2561,7 +2601,7 @@ function spawnOne(B){if(B.once&&B.seqI>=B.seq.length)return;const id=B.seq[B.seq
 function stepUp(row){for(let L=0;L<5;L++)if(!row[L]&&row[L+5]&&ADV(row[L+5])){row[L]=row[L+5];row[L+5]=null;if(row[L].mon)row[L].L=L}}
 function startTurn(){
  const B=S.battle;B.turn++;B.fired={};B.dmgTurn=0;B.selCard=null;B.played=0;B.units=0;B.spells=0;
- B.en=SUPPLY+fieldMana()+(B.enNext||0);B.enNext=0;
+ B.en=supNow()+fieldMana()+(B.enNext||0);B.enNext=0;
  const p=B.pend;B.pend=[];p.forEach(e=>applyOut(B,e));cleanup(true);
  // Units of both sides attack from the turn after they enter, unless they charge.
  B.ln.forEach((c,i)=>{if(!B.p[i])LANE_ST.forEach(k=>{if(c.st[k]){c.st[k]--;if(!c.st[k])delete c.st[k]}})});
@@ -2830,7 +2870,7 @@ function battleHTML(){
   mid=B.burnOnly?'补给不够，现在出不了这张牌':c.t==='spell'&&c.tgt==='none'?'拖到战场上打出，或点上方的按钮':c.t==='unit'?'拖到发光的格子上，或点一下格子':'拖到发光的目标上，或点一下目标'}
  else mid=`本回合已出 ${B.played} 张牌`;
  const C=B.cmd;const nextU=[0,1,2,3].slice(0,B.spawn*2).filter(k=>!B.once||B.seqI+k<B.seq.length).map(k=>MON[B.seq[(B.seqI+k)%B.seq.length]]).map(m=>`<span class="em" title="${esc(m.n)}">${ico(m.ch)}</span>`).join('');
- return `<div class="top"><h2 class="brush">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合${B.par!=null?` · 约定 ${B.par} 回合`:''}</span>${B.auto?`<button data-a="auto" class="pri">停止自动战斗</button>`:''}<button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
+ return `<div class="top"><h2 class="t-head">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合${B.par!=null?` · 约定 ${B.par} 回合`:''}</span>${B.auto?`<button data-a="auto" class="pri">停止自动战斗</button>`:''}<button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
  <div class="bwrap"><div class="bmain"><div class="field${B.shakeAt&&Date.now()-B.shakeAt<600?' shake':''}">${(()=>{const c=B.combo;if(!c||(Date.now()-c.at>2200&&!(HOLD_SP()&&c.at>=SPSTART-300)))return '';return `<div class="combobanner" style="animation-delay:-${Date.now()-c.at}ms;font-size:${Math.round(Math.min(46,16+5*c.n.length+(c.max||0)*0.4))}px">${comboTitle(c.n.slice(0,6))}</div>`})()}${castFxHTML(B)}<div class="fz">
   <div data-k="cmd" class="cmd foecmd ${fxOn(C.fx,C.fxAt)?'hit':''} ${C.tgt?'tgtd':''}" data-a="insp" data-i="cmd" role="button" tabindex="0"><span class="tok boss pic art-cmd" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 兵力 ${Math.max(0,C.hp)}/${C.max}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}${pendChips(x=>x[0]==="K"||x[0]==="cmd")}</span>${popsHTML(C)}</div>
@@ -2840,11 +2880,11 @@ function battleHTML(){
   ${rowHTML(B.p,0,0,slot)}${rowHTML(B.p,1,0,slot)}
   <div class="cmd herobar ${fxOn(B.heroFx,B.heroFxAt)?'hit':''} ${B.heroTgt?'tgtd':''}" data-a="insp" data-i="hero" role="button" tabindex="0"><span class="tok hero pic art-hero" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(heroName()||'林彪')}</b> 本部兵力 ${Math.max(0,h.hp)}/${h.maxHp}${B.hsun?` · 疲惫 ${B.hsun}`:''}</div><div class="bar"><i style="width:${Math.max(0,h.hp)/h.maxHp*100}%"></i></div><span class="chips">${chips(B.hst)}${pendChips(x=>x[0]==="J"||x[0]==="sup")}</span>${popsHTML(B.hst)}</div>
-   <div class="energy">${Array.from({length:Math.max(SUPPLY,B.en)},(_,i)=>`<i class="${i<B.en?'on':''}"></i>`).join('')}</div></div>
+   <div class="energy">${Array.from({length:Math.max(supNow(),B.en)},(_,i)=>`<i class="${i<B.en?'on':''}"></i>`).join('')}</div></div>
 </div></div>
  ${inspHTML()}${B.over==='win'?`<div class="castbar"><span class="small">${winCall(B)}</span><button class="pri cast" data-a="claimWin">领取战利品</button></div>`:castHTML}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side"><div class="box"><div class="row" style="justify-content:space-between"><span>补给 <b>${B.en}</b></span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button></span></div>
-  <p class="small" style="margin:6px 0 0">每回合补给 ${SUPPLY}${fieldMana()?`，后勤再加 ${fieldMana()}`:''}，抽 ${HAND_N} 张；回合结束时弃掉没出的牌。</p>
+  <p class="small" style="margin:6px 0 0">每回合补给 ${supNow()}${fieldMana()?`，后勤再加 ${fieldMana()}`:''}，抽 ${HAND_N} 张；回合结束时弃掉没出的牌。</p>
   ${skillLabel(B)}
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over?'disabled':''}>结束回合</button></div>
   <div class="box"><b class="small">本场的战术</b>${jiListHTML(B)}</div>
@@ -2999,7 +3039,7 @@ function chapterHTML(){
  const C=CH(),N=CHAPTERS[S.ch+1],sel2=S.chSel;
  const units=S.deck.map((c,i)=>[c,i]).filter(([c])=>!isNeutral(c));const neus=S.deck.map((c,i)=>[c,i]).filter(([c])=>isNeutral(c)&&!BOSS_GIFTS.includes(c));const gifts=S.deck.filter(c=>BOSS_GIFTS.includes(c)).map(c=>CARDS[c].n);sel2.nvets=sel2.nvets||[];
  const spells=S.deck.filter(c=>CARDS[c].t==='spell');
- return `<section class="page"><h1 class="brush">${C.short}完成</h1>
+ return `<section class="page"><h1 class="t-head">${C.short}完成</h1>
  <div class="story">${C.outro.map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>${chapterCardHTML(S.ch)}
  <div class="box"><h3>带入${N.short}的成果</h3><p class="small">林彪 ${S.hero.rx?1+Math.round(S.hero.rx.length*RX_KEEP):S.hero.lv} 级${S.hero.rx&&S.hero.rx.length?`（保留先学会的 ${Math.round(S.hero.rx.length*RX_KEEP)} 种：${S.hero.rx.slice(0,Math.round(S.hero.rx.length*RX_KEEP)).join('、')||'无'}）`:''} · 兵力上限 ${S.hero.maxHp} · 全部物资 · 启动资金 ${N.gold}（本章剩下的银元不会带走）· 新的起始阵营卡${gifts.length?` · ${gifts.join('、')}`:''} · 你挑选的最多 4 张中立卡和最多 4 张阵营卡。没挑的牌不会带走。新阵营的阵营卡从起始牌组和根据地重新招募，根据地的建筑会重新开始。</p></div>
  <h3>为${N.name}选择阵营</h3>${factionBoxes(sel2.f,'chFac')}${heroBoxes(sel2.f,sel2.h,'chHero')}
@@ -3010,7 +3050,7 @@ function chapterHTML(){
  <div class="row"><button class="pri" data-a="nextCh">进入${N.short}</button></div></section>`}
 function endHTML(){
  const win=S.result==='win';
- return `<section class="title"><div><h1 class="brush">${win?'北伐告捷':'防线失守'}</h1>
+ return `<section class="title"><div><h1 class="t-banner">${win?'北伐告捷':'防线失守'}</h1>
  <p>${win?`北伐军打进南京，第一章完成。林彪已是${rankOf(S.hero.lv)}，牌组 ${S.deck.length} 张。`:`${esc(ally('{you}，这一仗咱们败了。胜败乃兵家常事，重整旗鼓再来！'))}</p><p class="small">${S.lives>0?'':'新兵花名册已经用完，'}本章从${CH().short}开头重新挑战。`}</p>
  ${win?`<div class="story">${CH().outro.map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>${chapterCardHTML(S.ch)}`:''}<div class="row" style="justify-content:center">${win?'':'<button class="pri" data-a="retryCh">重新挑战本章</button>'}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
 
@@ -3320,8 +3360,8 @@ function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)retur
 // Written by tools/eval/export_ch1.py from the test framework (spec and calibration). Do not edit by hand.
 // Chapter 1 on the big map: battle i of MAP_CH1.battles. k scales the enemy units, cmd is the commander's 兵力, shot scales
 // his fire at 林彪, par is the greedy player's expected turns, rhythm is the enemy's fixed beat (SKILL = his barrage on our units).
-const CH1_START=["rifle", "rifle", "porter", "porter", "mg", "mg", "sapper", "jiefang"];
-const CH1_BATTLES=[{"id": "guangning", "seq": ["tuan", "tuan", "tuan", "tuan"], "cmd": 16, "k": 2.844, "shot": 4.438, "par": 9, "cards": ["shoujun", "jihuo", "dig", "shell"], "rx": [], "once": 1}, {"id": "danshui", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 22, "k": 1.457, "shot": 4.438, "par": 12, "cards": ["shoujun", "jihuo", "vet", "vet", "dig", "dig"], "rx": ["r0"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "mianhu", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 36, "k": 0.763, "shot": 4.688, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "huizhou", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 39, "k": 0.994, "shot": 6.438, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig", "hmg", "dare"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "liling", "seq": ["tuan", "cav", "ginf", "cav", "tuan"], "cmd": 48, "k": 0.705, "shot": 6.188, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig", "hmg", "dare"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "pingjiang", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 53, "k": 0.879, "shot": 4.188, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "tingsi", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 53, "k": 0.763, "shot": 4.438, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hesheng", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 33, "k": 1.341, "shot": 4.125, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "chuan", "chuan", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hanyang", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 41, "k": 0.994, "shot": 4.688, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hankou", "seq": ["tuan", "cav", "inf", "cav", "tuan", "cav"], "cmd": 51, "k": 1.341, "shot": 2.813, "par": 15, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "wuchang", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 39, "k": 1.167, "shot": 4.188, "par": 13, "cards": ["shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanchang", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 51, "k": 1.225, "shot": 2.438, "par": 15, "cards": ["polit", "polit", "shoujun", "chengluan", "grenade", "grenade", "hmg", "dare"], "rx": ["dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "moling", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 53, "k": 0.763, "shot": 3.438, "par": 13, "cards": ["polit", "polit", "shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanjing", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq", "inf"], "cmd": 137, "k": 0.531, "shot": 1.438, "par": 21, "cards": ["polit", "polit", "shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}, "phases": [{"at": 1, "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq", "inf"]}, {"at": 0.66, "seq": ["cav", "mgq", "tuan", "inf", "cav", "mgq", "tuan", "inf"], "spawn": 1, "wipe": 0}, {"at": 0.33, "seq": ["tuan", "inf", "tuan", "inf", "cav", "mgq", "tuan", "inf"], "spawn": 1, "wipe": 4}]}];
+const CH1_START=["rifle", "rifle", "rifle", "rifle", "rifle", "rifle", "dig", "dig", "dig", "dig"];
+const CH1_BATTLES=[{"id": "guangning", "seq": ["tuan", "tuan", "tuan", "tuan", "tuan"], "spawn": 1, "cmd": 8, "k": 0.675, "shot": 3.721, "par": 8, "cards": [], "rx": [], "once": 1}, {"id": "danshui", "seq": ["tuan", "tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 8, "k": 0.675, "shot": 2.716, "par": 10, "cards": ["porter", "porter", "porter"], "rx": [], "once": 1}, {"id": "mianhu", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 14, "k": 0.319, "shot": 3.473, "par": 9, "cards": ["porter", "porter", "shoujun", "shoujun"], "rx": [], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan"], [], []]}}, {"id": "huizhou", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 17, "k": 0.438, "shot": 1.498, "par": 12, "cards": ["mg", "mg", "shell", "jihuo", "porter"], "rx": [], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "liling", "seq": ["tuan", "ginf", "tuan", "ginf"], "spawn": 1, "cmd": 17, "k": 0.319, "shot": 2.197, "par": 11, "cards": ["sapper", "sapper", "shell", "shell", "mg", "porter"], "rx": ["r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["ginf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "pingjiang", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 27, "k": 0.438, "shot": 2.197, "par": 11, "cards": ["vet", "vet", "jiefang", "mg", "porter"], "rx": ["r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["inf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "tingsi", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 24, "k": 0.616, "shot": 2.481, "par": 10, "cards": ["sapper", "sapper", "rally", "rally", "vet", "mg", "porter"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["inf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hesheng", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 0.438, "shot": 2.105, "par": 11, "cards": ["vet", "vet", "mg", "chengluan", "zhulian", "porter"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hanyang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 0.438, "shot": 2.145, "par": 12, "cards": ["sapper", "sapper", "rally", "vet", "mg", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hankou", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 24, "k": 0.912, "shot": 1.455, "par": 11, "cards": ["chuan", "chuan", "mg", "vet", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "wuchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 33, "k": 0.675, "shot": 1.49, "par": 13, "cards": ["mg", "mg", "vet", "chengluan", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 36, "k": 1.3, "shot": 0.748, "par": 13, "cards": ["polit", "polit", "mg", "vet", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "moling", "seq": ["tuan", "mgq", "inf", "cav"], "spawn": 1, "cmd": 42, "k": 1.157, "shot": 0.731, "par": 14, "cards": ["mg", "vet", "chengluan", "chuan", "zhulian", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanjing", "seq": ["tuan", "mgq", "inf", "cav", "inf"], "spawn": 1, "cmd": 48, "k": 1.031, "shot": 0.861, "par": 14, "cards": ["mg", "vet", "chengluan", "chuan", "polit", "zhulian", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}, "phases": [{"at": 1, "seq": ["tuan", "mgq", "inf", "cav", "inf"]}, {"at": 0.66, "seq": ["mgq", "cav", "tuan", "inf", "mgq", "cav", "tuan", "inf"], "spawn": 1, "wipe": 0}, {"at": 0.33, "seq": ["tuan", "inf", "tuan", "inf", "mgq", "cav", "tuan", "inf"], "spawn": 1, "wipe": 4}]}];
 const WM={map:null,paint:false,el:null,plan:null,attack:false};
 // What the placeholder objects on the map do, in the terms of the old grid map.
 const WM_TYPE={granary:'mine',peasants:'shrine',crate:'chest',recruit:'chest',hospital:'well',range:'altar'};
@@ -3370,7 +3410,7 @@ WM.sync=function(){if(typeof document==='undefined'||G.sim)return;const show=WM.
  if(!show){if(WM.el)WM.el.style.display='none';return}
  if(!WM.el){WM.el=document.createElement('div');WM.el.className='wmwrap';WM.el.innerHTML='<canvas class="wmc"></canvas><canvas class="wmmini" role="img" aria-label="全国缩略图"></canvas>';document.body.insertBefore(WM.el,document.body.firstChild)}
  WM.el.style.display='';
- if(!WM.map)WM.map=WorldMap.create({canvas:WM.el.querySelector('.wmc'),minimap:WM.el.querySelector('.wmmini'),data:MAP_CH1,assets:'static/map/',onTap:wmTap,
+ if(!WM.map)WM.map=WorldMap.create({canvas:WM.el.querySelector('.wmc'),minimap:WM.el.querySelector('.wmmini'),data:MAP_CH1,assets:'static/map/',font:getComputedStyle(document.documentElement).getPropertyValue('--t-map').trim(),onTap:wmTap,
   insets:()=>innerWidth<=700?[56,0,innerHeight*.38,0]:[56,320,0,0]});
  wmShow()};
 let wmBusy=false;
@@ -3399,7 +3439,7 @@ WM.won=function(o){const W=WM.state(),b=MAP_CH1.battles[o.wi];if(o.wi!==W.won)re
 WM.lost=function(){const W=WM.state();W.pos=wmBaseOpen()?wmAt(MAP_CH1.base):MAP_CH1.start.slice()};
 WM.dialog=function(d){
  if(d.k==='scene')return {t:d.t,lines:(GameText.scene(d.id,{you:'{you}'})||[]).map(l=>[l.speaker==='narrator'?'旁白':l.speaker==='hero'?'你':l.name,l.text])};
- if(d.k==='order'){const r=GameText.order(d.id);return {t:'调令：'+r.title,lines:[[r.from,r.text]]}}
+ if(d.k==='order'){const r=GameText.order(d.id);return {t:'调令：'+r.title,order:r}}
  return null};
 // The canvas can only be tapped, so every place one may walk to now is also a button: for keyboards, screen readers and
 // browser automation (his words, Dec 24 2026: 能不能做一下无障碍的改造，让浏览器可以点坐标？).
@@ -3411,7 +3451,7 @@ const wmPlacesHTML=()=>{const P=wmPlaces();return P.length?`<details class="box 
 WM.html=function(){const h=S.hero,W=WM.state(),b=wmNext(),od=wmOrder(),need=lvNeed(h.cl||0),pl=wmPlan();
  const spots=wmBaseOpen()&&WM.map?[MAP_CH1.base,...MAP_CH1.stations.filter(s=>W.owned.includes(WM.map.grid.region(wmAt(s))))]:[];
  const here=WM.map?spots.find(s=>wmNear(W.pos,wmAt(s))):null;
- return `<div class="top"><h2 class="brush">${CH().name}</h2><span class="stat">${FAC().n}</span>
+ return `<div class="top"><h2 class="t-head">${CH().name}</h2><span class="stat">${FAC().n}</span>
  <span class="stat">银元 <b>${S.gold}</b></span>
  <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
  <div class="wside">
