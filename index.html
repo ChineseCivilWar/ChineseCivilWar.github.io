@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v1.9.8</title>
+<title>中国内战 v1.9.9</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -630,7 +630,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 {
 /* ================= BASICS ================= */
-const VERSION='v1.9.8';
+const VERSION='v1.9.9';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -856,7 +856,7 @@ defN('shell',{n:'炮击',ch:'💥',t:'spell',cost:2,tgt:'enemy',sp:{ya:3},give:[
 defN('dare',{n:'敢死队',ch:'🔥',t:'unit',cost:4,atk:3,hp:5,enter:{li:1},onAtk:{ku:1},give:['li','ku'],allyOnly:1});
 defN('hmg',{n:'重机枪连',ch:'🔫',t:'unit',rng:'r',cost:5,atk:3,hp:8,onAtk:{ya:2},give:['ya'],allyOnly:1});
 defN('cook',{n:'红军炊事班',ch:'🍚',t:'unit',f:'cpc',noAtk:1,mana:1,cost:2,atk:0,hp:3,price:50,b:'g8',st:2,give:[]});
-defN('porter',{n:'农会挑夫队',ch:'🧺',t:'unit',noAtk:1,mana:1,cost:1,atk:0,hp:1,give:[]});
+defN('porter',{n:'农民协会挑夫队',ch:'🧺',t:'unit',noAtk:1,mana:1,cost:1,atk:0,hp:1,give:[]});
 defN('plain',{n:'便衣队',ch:'🎭',t:'unit',cost:3,atk:2,hp:4,enter:{hd:1},onAtk:{bw:2},enterAct:'fenhua',give:['hd','bw','ku','J']});
 defN('nongjun',{n:'农民自卫军',ch:'🌾',t:'unit',cost:2,atk:1,hp:4,onAtk:{dy:1},give:['dy']});
 defN('leaflet',{n:'传单',ch:'📜',t:'spell',cost:2,tgt:'enemy',sp:{dy:3},give:['dy']});
@@ -1043,7 +1043,7 @@ const CHAPTERS=[
   [4,8,'well'],[8,0,'well'],[0,3,'altar',{kind:'hp'}],
   [0,6,'shrine'],[13,7,'shrine'],
   [0,9,'npc',{key:'paymaster',name:'筹饷委员',ch:'🧾',line:'打仗打的是银元和粮食，{you}。'}],
-  [2,9,'npc',{key:'farmer',name:'农会会长',ch:'👨‍🌾',line:'{you}，安仁的农会都跟着你们干！'}],
+  [2,9,'npc',{key:'farmer',name:'农民协会会长',ch:'👨‍🌾',line:'{you}，安仁的农会都跟着你们干！'}],
   [1,1,'npc',{key:'rep',name:'党代表',ch:'🧑‍💼',line:'独立团是全军的先锋，同志们都看着你。'}],
   [11,10,'npc',{key:'li',name:'李宗仁',ch:'🎖️',line:'第七军已经到了，{you}，我们一起打。'}],
   // A monster entry is a region's garrison; its x,y only places the region's name label.
@@ -1059,8 +1059,8 @@ const CHAPTERS=[
  intro:[['旁白','1926 年夏，国民革命军誓师北伐。叶挺率领的独立团是第四军的先锋，第一个开进湖南。'],['旁白','刚从黄埔军校出来的林彪分到独立团，从一个兵带起。'],['叶挺','林彪，独立团没有孬种。前面的仗交给你打头阵。'],['你','敌军占了渌田和攸县。先去找安仁的农会，问问敌人的虚实。']],
  outro:[['旁白','贺胜桥一战，吴佩孚的主力全线溃败。他亲手处决退兵的军官，也挡不住溃逃的部队。'],['你','下一站，武昌。']],
  main:[
-  {k:'talk',npc:'farmer',t:'拜访农会',d:'到根据地北边，和农会会长谈谈。',reward:{relicKey:'phoenix'},done:[['农会会长','乡亲们凑了一批新兵，花名册交给你。部队打散了，还能靠他们重新集结一次。'],['农会会长','渌田和攸县的敌军天天抓夫抢粮，求{you}先打掉他们！']]},
-  {k:'defeat',targets:['lutian','youxian'],t:'解放渌田、攸县',d:'消灭根据地附近渌田和攸县的敌军。',reward:{gold:150,rx:'wangfeng'},done:[['农会会长','好！乡亲们都看见了：北洋兵一见身边的人倒下，自己就先慌了，压着的、乱了的、吓破胆的，全往旁边的队伍里挤。'],['你','那就打倒一个，让他的慌乱传给下一个。'],['农会会长','往北翻过山口就是醴陵，那里的守军最硬。'],['农会会长','党代表在山那边等你。']]},
+  {k:'talk',npc:'farmer',t:'拜访农民协会',d:'到根据地北边，和农民协会会长谈谈。',reward:{relicKey:'phoenix'},done:[['农民协会会长','乡亲们凑了一批新兵，花名册交给你。部队打散了，还能靠他们重新集结一次。'],['农民协会会长','渌田和攸县的敌军天天抓夫抢粮，求{you}先打掉他们！']]},
+  {k:'defeat',targets:['lutian','youxian'],t:'解放渌田、攸县',d:'消灭根据地附近渌田和攸县的敌军。',reward:{gold:150,rx:'wangfeng'},done:[['农民协会会长','好！乡亲们都看见了：北洋兵一见身边的人倒下，自己就先慌了，压着的、乱了的、吓破胆的，全往旁边的队伍里挤。'],['你','那就打倒一个，让他的慌乱传给下一个。'],['农民协会会长','往北翻过山口就是醴陵，那里的守军最硬。'],['农民协会会长','党代表在山那边等你。']]},
   {k:'talk',npc:'rep',t:'会见党代表',d:'拿下醴陵、浏阳，到西北角找党代表。',reward:{gold:100,xp:12},done:[['党代表','平江守着汨罗江上唯一的桥，过江只能先打平江。'],['党代表','过了平江是汀泗桥，再经通城就到贺胜桥，吴佩孚亲自坐镇。']]},
   {k:'defeat',targets:['pingjiang','tingsi'],t:'攻克平江、汀泗桥',d:'过桥拿下平江，再攻下东边的汀泗桥。',reward:{gold:200,maxHp:5},done:[['旁白','汀泗桥天险被独立团夜袭拿下。北洋军退守贺胜桥。']]},
   {k:'boss',t:'击溃吴佩孚',d:'经通城攻入东北角的贺胜桥，击溃吴佩孚。'},
@@ -1075,7 +1075,7 @@ const MAPINFO={
  castle:['🏯','要塞','本章敌军主将所在。主线推进到最后一步之前无法进攻；击溃他即完成本章。'],
  mine:['🌾','粮站','走上去即可拿下，一次性获得银元。'],
  chest:['📦','缴获物资','打开后随机得到一样：银元、经验，或一次中立卡三选一。'],
- shrine:['🏠','农会','去一次，乡亲们送你一张随机中立卡，直接加入牌组。'],
+ shrine:['🏠','农民协会','去一次，乡亲们送你一张随机中立卡，直接加入牌组。'],
  well:['🏥','野战医院','只能去一次，兵力回复 40 点。兵力满员时不会用掉。'],
  altar:['🎯','练兵场','只能用一次。兵力上限 +8。'],
  portal:['🚂','火车站','附近的地点拿下后通车。通车后是双向的：上车回到根据地，在根据地也可以坐回来。'],
@@ -1084,7 +1084,7 @@ const MAPINFO={
  npc:['👤','人物','走过去交谈，可能会接到任务或推进剧情。'],
  item:['📄','任务物品','走上去拾取，用来完成某个任务。'],
 };
-const OBJNAME={gate:'渡口',portal:'火车站',town:'根据地',castle:'要塞',mine:'粮站',chest:'缴获物资',shrine:'农会',well:'野战医院',altar:'练兵场',monster:'敌军',npc:'人物',item:'物品',obelisk:'据点'};
+const OBJNAME={gate:'渡口',portal:'火车站',town:'根据地',castle:'要塞',mine:'粮站',chest:'缴获物资',shrine:'农民协会',well:'野战医院',altar:'练兵场',monster:'敌军',npc:'人物',item:'物品',obelisk:'据点'};
 const W=16,H=12;
 /* ================= CARD TEXT =================
    One description of each card's effects (enter / onAtk / sp / order) generates both the symbol rows on the
@@ -1436,7 +1436,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -1667,7 +1667,7 @@ function interact(o){
   else if(r<0.65){const xp=pick([5,10]);toast(ally(`缴获了一份敌军的作战地图，{you}看过颇有心得（经验 +${xp}）。`));gainXp(xp)}
   else if(r<0.88){S.pending.push({reward:{gold:0,xp:0,cards:draftCards(3,'chest'),kind:'chest',skipGold:60+20*S.ch}});if(!modal)nextPending()}
   else{gainRelic('chest');S.pending.push({dlg:{k:'chest'}});if(!modal)nextPending()}}
- else if(o.type==='shrine'){if(!o.used){o.used=1;sfx('spell');const pool=Object.keys(CARDS).filter(c=>isNeutral(c)&&!CARDS[c].legend);const c=pick(pool);S.deck.push(c);toast(CARDS[c].t==='unit'?`农会动员了一批乡亲，「${CARDS[c].n}」前来参军。`:`农会的乡亲帮忙张罗，又多了一张「${CARDS[c].n}」。`)}}
+ else if(o.type==='shrine'){if(!o.used){o.used=1;sfx('spell');const pool=Object.keys(CARDS).filter(c=>isNeutral(c)&&!CARDS[c].legend);const c=pick(pool);S.deck.push(c);toast(CARDS[c].t==='unit'?`农民协会动员了一批乡亲，「${CARDS[c].n}」前来参军。`:`农民协会的乡亲帮忙张罗，又多了一张「${CARDS[c].n}」。`)}}
  else if(o.type==='well'){if(!o.used&&h.hp>=h.maxHp){toast(ally('{you}的部队齐装满员，医院先留着，日后再来。'))}else if(!o.used){o.used=1;const v=Math.min(40,h.maxHp-h.hp);h.hp+=v;sfx('heal');toast(ally(`伤员归队，{you}的兵力恢复了 ${v} 点。医院随后转移了。`))}else toast(ally('野战医院已经转移了，{you}。'))}
  else if(o.type==='altar'){if(!o.used){o.used=1;sfx('level');h.maxHp+=8;h.hp+=8;toast(ally('{you}的部队练了一阵，兵力上限 +8！'))}}
  else if(o.type==='item'){o.gone=1;S.items[o.key]=1;sfx('quest');toast(ally(`{you}，这就是要找的${o.name}，收好了。`))}
@@ -1710,7 +1710,7 @@ function lvRemoveHTML(){const cnt=countDeck();
 /* ================= BATTLE STORY AND ALLIES =================
    Each battle's ally lends cards for that battle and brings its 战术 (rx), so a fight never depends on what the hero learned. */
 const STORY={
- '渌田':{cards:[],lines:[['农会会长','赣军唐福山部守在渌田，枪多，人不多。'],['你','独立团自己就能拿下。']]},
+ '渌田':{cards:[],lines:[['农民协会会长','赣军唐福山部守在渌田，枪多，人不多。'],['你','独立团自己就能拿下。']]},
  '攸县':{ally:'唐生智',cards:['vet','vet','mortar','mortar','shell','shell','nongjun','nongjun'],rx:['r0','r1'],lines:[['唐生智','{you}，谢文炳部占着攸县，第八军被他缠住了。'],['唐生智','我的老兵能先立功，炮击能压住敌人。立功加上工事，敌人就会被火力封锁；工事加上压制，他们就会溃乱。工事得靠你的工兵。']]},
  '醴陵':{ally:'陈铭枢',cards:['dare','dare','plain','plain','leaflet','leaflet','mortar'],rx:['r0','r1','r2','r3','wangfeng'],lines:[['陈铭枢','醴陵的叶开鑫是湘军里最硬的一块。'],['陈铭枢','敢死队冲上去，敌人一乱就收不住。被压制又溃乱的敌人跑不出包围，打死一个，他身上的乱子就传给下一个。']]},
  '浏阳':{ally:'农民自卫军',cards:['nongjun','nongjun','nongjun','leaflet','leaflet','plain'],rx:['r4','r5','r6','r7','wangfeng'],lines:[['农军队长','浏阳的骑兵抢了三个村子。'],['农军队长','我们的梭镖戳不死人，可能让他们心慌。心慌又混乱的骑兵，正好给你的人立功。']]},
@@ -2085,7 +2085,7 @@ function loseBattle(){
  if(S.final||!(S.lives>0)){S.battle=null;S.screen='end';S.result='lose';modal=null;render();return}
  S.lives--;if(S.lives<=0){const pi=(S.relics||[]).indexOf('phoenix');if(pi>=0)S.relics.splice(pi,1)}S.battle=null;S.screen='map';
  const t=S.objs.find(o=>o.type==='town');S.hero.x=t.x;S.hero.y=t.y;S.hero.hp=S.hero.maxHp;S.hero.mp=0;reveal();
- showDialog({t:'重新集结',lines:[['旁白',`部队打散了。农会送来的新兵在根据地重新集结，兵力回满。${S.lives>0?`还能重新集结 ${S.lives} 次。`:'新兵花名册已经用完了。'}`]]});
+ showDialog({t:'重新集结',lines:[['旁白',`部队打散了。农民协会送来的新兵在根据地重新集结，兵力回满。${S.lives>0?`还能重新集结 ${S.lives} 次。`:'新兵花名册已经用完了。'}`]]});
 }
 function retreat(){if(busy||S.final)return;modal=null;S.battle=null;S.screen='map';const lost=Math.floor(S.gold/4);S.gold-=lost;S.hero.hp=Math.max(1,S.hero.hp-5);toast(ally(`{you}暂且撤兵，乱军中丢了 ${lost} 银元。`));render()}
 
