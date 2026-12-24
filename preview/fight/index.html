@@ -742,6 +742,11 @@ body{display:flex;flex-direction:column}
 @media(max-width:600px){#demobar b{font-size:15px}#demobar button{padding:3px 8px;font-size:13px}#demobar .dr:first-child{gap:4px}}
 @media(max-height:500px){#demobar .dr{min-height:28px}#demobar button{min-height:28px}}
 #demobar .dfail{margin:4px 0;font-size:14px;color:#ffd9a0}
+/* a card that also gives supply has three figures in the foot */
+.card .ah span{white-space:nowrap}
+.bmain>.hand .card .ah:has(.m){font-size:13px}
+.bmain>.hand .card .ah:has(.m) .a,.bmain>.hand .card .ah:has(.m) .h{padding:2px 3px}
+@media(max-width:500px){.bmain>.hand .card .ah:has(.m){font-size:11.5px}.bmain>.hand .card .ah:has(.m) span{padding:1px 1px}}
 </style>
 </head>
 <body>
