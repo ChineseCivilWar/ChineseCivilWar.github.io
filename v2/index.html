@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.0.7</title>
+<title>中国内战 v2.0.11</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -600,7 +600,6 @@ body.world #app>.top{background:rgba(236,220,188,.94);border-radius:6px;padding:
 .wside{position:fixed;right:8px;top:64px;bottom:8px;width:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .wside .box{background:rgba(244,232,206,.95)}
 .wside .mlog{max-height:180px}
-.wcred{font-size:11px;margin:0;background:rgba(244,232,206,.9);padding:4px 6px;border-radius:4px}
 @media (max-width:700px){.wside{left:8px;right:8px;top:auto;height:36vh;width:auto}.wmmini{bottom:auto;top:64px;width:110px}}
 
 /* ================= STAFF MAP LOOK =================
@@ -962,7 +961,26 @@ const MapPencil=(make=>Object.assign(make(),{make}))(()=>{
   return runs.sort((a,b)=>a.near-b.near).flatMap(q=>q.list)}
  // all grounds of a sheet inside a box, without the strokes in `but`; g is already in map pixels
  function draw(g,sheet,box,but=null){sheet.forEach(o=>{if(!meet(o.box,box))return;const l=strokes(o,box).filter(s=>!but||!but.has(s));if(!l.length)return;g.save();ready(g,o);l.forEach(s=>pen(g,s));g.restore()})}
- return{ground,draw,diff,edges,lean,strokes,ready,pen,line,meet}
+ // Two armies in contact, as on the sample map: the old border is rubbed out and two lines run side by side, each with short teeth towards its
+ // own ground. The border comes as [x,y,nx,ny] with n towards the enemy. Cut into edges; each is a list of steps from its upper left on.
+ function clash(run,ours,theirs){const STEP=5.5,at=[];let left=0;for(let i=1;i<run.length;i++){const a=run[i-1],b=run[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);while(left<L){const f=left/L;at.push(a.map((v,k)=>v+(b[k]-v)*f));left+=STEP}left-=L}
+  let q=at;for(let k=0;k<5;k++)q=q.map((v,i)=>i&&i<q.length-1?v.map((w,j)=>(q[i-1][j]+2*w+q[i+1][j])/4):v);if(q.length<4)return[];if(lean(q[0])>lean(q[q.length-1]))q.reverse();
+  const off=([x,y,u,v],d)=>{const m=Math.hypot(u,v)||1,e=d+noise(x*.05,y*.05,d>0?7:8)*1.6;return[x+u/m*e,y+v/m*e]},steps=[];
+  for(let i=0;i+2<q.length;i+=2){const l=[];[[-1,ours],[1,theirs]].forEach(([d,color],k)=>{const h=hash(...q[i],k+30);l.push({p:[0,1,2].map(n=>off(q[i+n],d*3)),w:3.3+.8*h,a:1,color});l.push({p:[off(q[i+1],d*3),off(q[i+1],d*7),off(q[i+1],d*(11+2*h))],w:2.4,a:1,color})});steps.push({at:q[i+1],l})}
+  const out=[];for(let i=0;i<steps.length;i+=24)out.push(steps.slice(i,i+24));return out}
+ // The arrow of a march, as on the sample map: hatched, with an outline, broad where it starts. The hatching is one repeating picture
+ const hatches=new Map();
+ function hatch(color){if(hatches.has(color))return hatches.get(color);const N=256,T=64,c=document.createElement('canvas');c.width=c.height=N;const q=c.getContext('2d');q.fillStyle=color;q.fillRect(0,0,N,N);const d=q.getImageData(0,0,N,N),W=N/T;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=(x+y+1.1*Math.sin(x*Math.PI*4/N)*Math.cos(y*Math.PI*2/N))/W,n=Math.floor(t),r=hash((n%T+T)%T,3,55),e=Math.abs(t-n-.5-(r-.5)*.3)*W,on=Math.max(0,Math.min(1,1.75+.5*r-e*1.25)),g=hash(x,y,91)*.55+hash(x>>1,y>>1,92)*.45;d.data[(y*N+x)*4+3]=255*(.1+on*(.62+.3*r))*Math.min(1,g*1.5+.12)}
+  q.putImageData(d,0,0);const o=q.createPattern(c,'repeat');hatches.set(color,o);return o}
+ function arrow(pts,w){const L=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])),long=L.reduce((a,b)=>a+b,0),end=long-(long>70?9:0),step=6;w=Math.min(w,long/9);let q=[],i=0,done=0;for(let s=0;s<=end;s+=step){while(i<L.length-1&&done+L[i]<s)done+=L[i++];const f=L[i]?Math.min(1,(s-done)/L[i]):0;q.push([0,1].map(k=>pts[i][k]+(pts[i+1][k]-pts[i][k])*f))}if(q.length<3)q=[pts[0],[0,1].map(k=>(pts[0][k]+pts[pts.length-1][k])/2),pts[pts.length-1]];
+  for(let k=0;k<14;k++)q=q.map((v,i)=>i&&i<q.length-1?[0,1].map(j=>(q[i-1][j]+2*v[j]+q[i+1][j])/4):v);
+  const n=q.length,e=q[n-1],head=Math.min(3.1*w,long*.45),back=Math.max(1,n-1-Math.round(head/step)),f=q[Math.max(0,back-1)],m=Math.hypot(e[0]-f[0],e[1]-f[1])||1,u=[(e[0]-f[0])/m,(e[1]-f[1])/m],A=[],B=[];
+  const wob=(x,y,k)=>noise(x*.05,y*.05,k)*1.5;for(let i=0;i<=back;i++){const a=q[Math.max(0,i-1)],b=q[i+1]||q[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/l,y=(b[0]-a[0])/l,d=w*(1.15-.6*i/back),[X,Y]=q[i],c=d+wob(X,Y,11),g=d+wob(X,Y,12);A.push([X+x*c,Y+y*c]);B.push([X-x*g,Y-y*g])}
+  const h=w*1.75,c=[e[0]-u[0]*head,e[1]-u[1]*head],shape=[...A,[c[0]-u[1]*h-u[0]*2,c[1]+u[0]*h-u[1]*2],e,[c[0]+u[1]*h-u[0]*2,c[1]-u[0]*h-u[1]*2],...B.reverse()],path=new Path2D(),rim=new Path2D();shape.forEach((p,i)=>i?path.lineTo(...p):path.moveTo(...p));path.closePath();
+  shape.concat([shape[0]]).forEach((p,i)=>{const v=[p[0]+wob(p[0],p[1],13)*.7,p[1]+wob(p[0],p[1],14)*.7];i?rim.lineTo(...v):rim.moveTo(...v)});return{path,rim}}
+ const drawArrow=(g,o,color)=>{g.globalAlpha=1;g.fillStyle=hatch(color);g.fill(o.path);g.strokeStyle=grain(color);g.lineJoin='round';g.lineWidth=2.1;g.stroke(o.path);g.lineWidth=1.2;g.stroke(o.rim)};
+ return{ground,clash,arrow,drawArrow,grain,boxOf,draw,diff,edges,lean,strokes,ready,pen,line,meet}
 });
 // MapTiles: puts the still part of the map together, tile by tile: paper, coloured borders, relief, frontiers, roads and railways.
 // The work is done in a worker, so that dragging never waits for it; the worker is made from the source text of these functions, because
@@ -1006,9 +1024,9 @@ const WorldMap=(()=>{
   const pieces=ls=>ls.flatMap(l=>{const p=l.map(geo),o=[];let off=0;for(let i=0;i<p.length-1;i+=16){const q=p.slice(i,i+17),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),p2=q;o.push({p:p2,off,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]});q.forEach((v,k)=>{if(k)off+=Math.hypot(v[0]-q[k-1][0],v[1]-q[k-1][1])})}return o});
   const rails=pieces(data.rails.map(spline)),LINES=[[pieces(data.border.settled),2.4,[18,7],INK],[pieces(data.border.dotted),3.4,[.1,9],INK,'round'],[pieces(data.roads),1.8,[8,5],INK],[rails,4.8,[],INK],[rails,2.6,[],PAPER],[rails,3.2,[8,8],INK]];
   const china=trace(data.outline,geo,1),edge=Object.fromEntries(Object.entries(data.border).map(([k,l])=>[k,trace(l,geo)])),blank=new Set(data.blankTiles),tiles=new Map();
-  let dead=false,state={owned:'',target:'',marks:[],hero:null,route:null,factions:null,banners:[],tracks:[]},own=null,aim=null,facImg=null,paths=[],cam=[X(data.start[0]),Y(data.start[1])],w=0,h=0,z=1,dpr=1,box=[0,0,0,0],raf=0,walk=null,glide=null,drag=null;
+  let dead=false,state={owned:'',target:'',marks:[],hero:null,route:null,clash:false,factions:null,banners:[],tracks:[]},own=null,aim=null,facImg=null,paths=[],cam=[X(data.start[0]),Y(data.start[1])],w=0,h=0,z=1,dpr=1,box=[0,0,0,0],raf=0,walk=null,glide=null,drag=null,front=null;
   // ready only when it is decoded, or the first drawing of it would hold up a frame
-  const pic=(n,then=()=>{})=>{const i=new Image(),end=ok=>{i.ok=ok;i.over=true;then();dirty()};i.onload=()=>i.decode().then(()=>end(true),()=>end(true));i.onerror=()=>end(false);i.src=url(n);return i},ready=i=>i&&i.ok,redo=()=>{lay.forEach(c=>c.close&&c.close());lay.clear();asked='';dated.clear();jobs.clear();over=null;stale=true},paper=pic('paper.webp',()=>redo()),low=pic('low.webp',()=>{over=null;stale=true});
+  const pic=(n,then=()=>{})=>{const i=new Image(),end=ok=>{i.ok=ok;i.over=true;then();dirty()};i.onload=()=>i.decode().then(()=>end(true),()=>end(true));i.onerror=()=>end(false);i.src=url(n);return i},ready=i=>i&&i.ok,redo=()=>{lay.forEach(c=>c.close&&c.close());lay.clear();front=null;asked='';dated.clear();jobs.clear();over=null;stale=true},paper=pic('paper.webp',()=>redo()),low=pic('low.webp',()=>{over=null;stale=true});
   const tile=(x,y)=>{const k=x+'_'+y;if(blank.has(k)||x<0||y<0||x>=NX||y>=NY)return null;if(!tiles.has(k)){if(tiles.size>60)tiles.delete(tiles.keys().next().value);tiles.set(k,pic('tiles/'+k+'.webp'))}return tiles.get(k)};
   if(typeof FontFace!=='undefined')new FontFace('MapPen',`url("${url('font.woff2')}")`).load().then(f=>{document.fonts.add(f);MapIcons.clear();words.clear();dirty()},()=>{});
   // ---- camera. insets() gives what panels cover [top,right,bottom,left]; the middle of the map is the middle of what is left free.
@@ -1025,7 +1043,7 @@ const WorldMap=(()=>{
     more=true}
    const f=glide||(walk&&{to:walk.now,slack:.16});
    if(f&&!drag){const a=vw()/z*(f.slack||0),b=vh()/z*(f.slack||0),dx=f.to[0]-cam[0],dy=f.to[1]-cam[1],mx=Math.abs(dx)>a?dx-Math.sign(dx)*a:0,my=Math.abs(dy)>b?dy-Math.sign(dy)*b:0,k=1-Math.exp(-dt/200),old=[...cam];cam[0]+=mx*k;cam[1]+=my*k;clamp();if(Math.hypot(cam[0]-old[0],cam[1]-old[1])<.05){if(glide)glide=null}else more=true}
-   if(anim){work(t);more=true}paint();mini();if(queue.length&&!anim)begin();if(build())more=true;if(more)dirty()}
+   if(anim){work(t);more=true}if(contact(dt))more=true;paint();mini();if(queue.length&&!anim)begin();if(build())more=true;if(more)dirty()}
   const HAND=.7; // map pixels in a millisecond: the speed of the pencil, whatever the length of the border
   // One edge after the other: first the eraser goes along the borders that are no more, then the pencil along the new ones.
   // Every single stroke is made, and rubbed out, from the upper left to the lower right, as a right hand does it.
@@ -1073,14 +1091,15 @@ const WorldMap=(()=>{
    const at=(v,t)=>Math.round(t+v*LAY*u);seen(0).forEach(k=>{const[x,y]=k.split('_').map(Number),X0=at(x,tx),Y0=at(y,ty),W=at(x+1,tx)-X0,H=at(y+1,ty)-Y0,t=lay.get(k);if(t){lay.delete(k);lay.set(k,t);g.drawImage(t,X0,Y0,W,H)}else g.drawImage(overview(),x*LAY/8,y*LAY/8,LAY/8,LAY/8,X0,Y0,W,H)});
    g.setTransform(u,0,0,u,tx,ty);
    if(anim){const q=anim.box,v=[Math.max(q[0],a),Math.max(q[1],b),Math.min(q[2],c),Math.min(q[3],d)];if(v[0]<v[2]&&v[1]<v[3]){g.save();g.beginPath();g.rect(v[0],v[1],v[2]-v[0],v[3]-v[1]);g.clip();kit.under(g,v,ok(paper));[anim.keep,anim.old,anim.now].forEach(c=>g.drawImage(c,(v[0]-q[0])*anim.k,(v[1]-q[1])*anim.k,(v[2]-v[0])*anim.k,(v[3]-v[1])*anim.k,v[0],v[1],v[2]-v[0],v[3]-v[1]));for(let y=Math.floor(v[1]/LAY);y<=v[3]/LAY;y++)for(let x=Math.floor(v[0]/LAY);x<=v[2]/LAY;x++){const t=tile(x,y);if(t)kit.relief(g,x,y,ok(t),ok(low))}kit.lines(g,v);g.restore()}}
-   paths.forEach(marched);if(state.route)route(state.route.map(geo));
+   if(front)front.edges.forEach(e=>{if(e.v&&e.box[0]<c&&e.box[2]>a&&e.box[1]<d&&e.box[3]>b){g.globalAlpha=front.show;g.drawImage(e.v,e.box[0],e.box[1],e.box[2]-e.box[0],e.box[3]-e.box[1])}});g.globalAlpha=1;
+   paths.forEach(marched);if(state.route)route();
    g.setTransform(dpr,0,0,dpr,0,0);if(state.factions)state.banners.forEach(banner);paths.forEach(p=>{if(p.label){const[x,y]=scr(...p.end);name(p.label,x,y+22*UI,13,RED,1,'center')}});state.marks.forEach(mark);flush();
    const p=hero();if(p){const[x,y]=scr(...p);MapIcons.draw(g,'flag',x,y,{dpr,size:UI,color:RED,text:state.hero.flag,k:1.5,bare:true});g.fillStyle=RED;g.beginPath();g.arc(x,y,4,0,7);g.fill()}
    if(anim&&anim.tool){const T=anim.tool,e=T.kind==='eraser',[x,y]=scr(T.x,T.y),r=e?11:8;MapIcons.draw(g,T.kind,x+T.swing*r*.6+T.lift*8,y-T.swing*r-T.lift*14,{dpr,size:UI*(1+T.lift*.12),color:e?'':T.color})}}
   // long marches of the past: a red dashed line with an arrow, its name at the head
   const marched=({path,end,from})=>{g.lineCap='round';g.lineJoin='round';g.setLineDash([]);g.strokeStyle='#f0e2c0b0';g.lineWidth=8;g.stroke(path);g.strokeStyle=g.fillStyle=RED;g.lineWidth=4;g.setLineDash([15,10]);g.stroke(path);g.setLineDash([]);const a=Math.atan2(end[1]-from[1],end[0]-from[0]);g.beginPath();[[0,15],[2.5,15],[-2.5,15]].forEach(([t,r],i)=>{const v=[end[0]+Math.cos(a+t)*r,end[1]+Math.sin(a+t)*r];i?g.lineTo(...v):g.moveTo(...v)});g.fill();g.lineCap='butt'};
   const hero=()=>walk?walk.now:state.hero&&[X(state.hero.lon),Y(state.hero.lat)];
-  function route(q){g.strokeStyle=g.fillStyle=RED;g.lineCap='round';[[9,.3],[5.5,.75]].forEach(([k,a])=>{g.globalAlpha=a;g.lineWidth=k;g.beginPath();q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()});const e=q[q.length-1],f=q[Math.max(0,q.length-3)],a=Math.atan2(e[1]-f[1],e[0]-f[0]);g.globalAlpha=.8;g.beginPath();[[0,9],[2.4,13],[-2.4,13]].forEach(([t,r],i)=>{const v=[e[0]+Math.cos(a+t)*r,e[1]+Math.sin(a+t)*r];i?g.lineTo(...v):g.moveTo(...v)});g.fill();g.globalAlpha=1;g.lineCap='butt'}
+  let shaft=null;const route=()=>{const id=state.route+'|'+state.clash;if(!shaft||shaft.id!==id)shaft={id,o:MapPencil.arrow(state.route.map(geo),state.clash?7:4.6)};MapPencil.drawArrow(g,shaft.o,RED)};
   const place=m=>{const[x,y]=scr(X(m.lon),Y(m.lat)),c=m.callout||[0,0];return[x,y,x+c[0]*UI,y+c[1]*UI]};
   // an army's name by its commander's flag; gone once we hold the ground it stands on
   function banner(b){const[x,y]=scr(X(b.lon),Y(b.lat));if(x<-90||y<-60||x>w+90||y>h+90||state.owned.includes(grid.region([b.lon,b.lat])))return;const c=state.factions.colors[b.by];
@@ -1126,6 +1145,25 @@ const WorldMap=(()=>{
    if(st.target)loops(o=>o.area>16,on(i=>next[i]&&!mine[i]),span(next)).forEach(l=>out.push(MapPencil.ground(l,BLUE,'aim')));
    loops(o=>o.area>16,on(i=>mine[i]),span(mine)).forEach(l=>out.push(MapPencil.ground(l,RED,'own')));
    return{sheet:out}}
+  // The border between us and the target while an attack is in hand (state.clash). It comes and goes with a tap, so it is not part of the
+  // tiles: every edge is a small picture of its own, drawn once, one edge after the other, and laid over them.
+  function contact(dt){const id=state.clash&&state.target?state.owned+'|'+state.target:'';if(front&&front.id!==id){front.show-=dt/160;if(front.show>0)return true;front=null}if(!id)return false;
+   if(!front){const W=grid.W,H=grid.H,us=i=>state.owned.includes(R[i])&&R[i]!=='.',it=i=>state.target.includes(R[i])&&!us(i),on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&it(y*W+x),ours=(x,y)=>{const a=Math.floor(x/CELL),b=Math.floor(y/CELL);return a>=0&&b>=0&&a<W&&b<H&&us(b*W+a)},edges=[],k=scale();
+    loops(o=>o.area>16,on).flat().forEach(l=>{const n=l.length,q=l.map((p,i)=>{const a=l[(i+n-1)%n],b=l[(i+1)%n],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[...p,-(b[1]-a[1])/m,(b[0]-a[0])/m]}),t=q.map(([x,y,u,v])=>ours(x-u*14,y-v*14)||ours(x-u*24,y-v*24));
+     t.forEach((v,i)=>{if(!v&&t[(i+n-1)%n]&&t[(i+1)%n])t[i]=true});let s=t.indexOf(false),run=[];const end=()=>{if(run.length>1)edges.push(...MapPencil.clash(run,RED,BLUE));run=[]};
+     if(s<0){run=[...q,q[0]];end()}else for(let i=1;i<=n;i++){const j=(s+i)%n;if(t[j])run.push(q[j]);else end()}});
+    const sum=edges.reduce((a,l)=>a+l.length,0);front={id,show:1,at:0,sum,edges:edges.map(list=>{const m=20,B=MapPencil.boxOf(list.map(s=>s.at));B[0]-=m;B[1]-=m;B[2]+=m;B[3]+=m;return{list,box:B,done:0,bare:0,v:null}})}}
+   if(front.at>=front.sum)return false;
+   // the ground as it is without any border, to rub out with: paper, relief, roads and railways
+   const leaf=e=>{const B=e.box,k=scale(),v=document.createElement('canvas');v.width=Math.ceil((B[2]-B[0])*k);v.height=Math.ceil((B[3]-B[1])*k);const q=v.getContext('2d');q.setTransform(k,0,0,k,-B[0]*k,-B[1]*k);return[v,q]};
+   const open=e=>{const B=e.box,on=[];for(let y=Math.floor(B[1]/LAY);y<=B[3]/LAY;y++)for(let x=Math.floor(B[0]/LAY);x<=B[2]/LAY;x++)on.push([x,y,tile(x,y)]);if(!paper.over||on.some(t=>t[2]&&!t[2].over))return false;const[c,q]=leaf(e);kit.under(q,B,ok(paper));on.forEach(([x,y,t])=>{if(t)kit.relief(q,x,y,ok(t),ok(low))});kit.lines(q,B);[e.v,e.q]=leaf(e);e.clean=e.q.createPattern(c,'no-repeat');e.clean.setTransform(new DOMMatrix([1/scale(),0,0,1/scale(),B[0],B[1]]));e.q.lineCap=e.q.lineJoin='round';return true};
+   front.edges.forEach(e=>{const B=e.box;for(let y=Math.floor(B[1]/LAY);y<=B[3]/LAY;y++)for(let x=Math.floor(B[0]/LAY);x<=B[2]/LAY;x++)tile(x,y)});
+   let n=front.at+Math.max(1,front.sum*dt/700),before=0;for(const e of front.edges){const L=e.list.length;if(before>=n)break;if(e.done<L){if(!e.v&&!open(e)){n=before;break}
+     // the eraser goes a little ahead of the pencils
+     const to=Math.min(L,Math.ceil(n-before)),far=Math.min(L-1,to+2);e.q.strokeStyle=e.clean;e.q.globalAlpha=1;e.q.lineWidth=24;e.q.lineCap='round';e.q.beginPath();e.q.moveTo(...e.list[e.bare].at);for(let i=e.bare;i<=far;i++)e.q.lineTo(e.list[i].at[0]+.01,e.list[i].at[1]);e.q.stroke();e.bare=far;
+     for(let i=Math.max(0,e.done-3);i<to;i++)e.list[i].l.forEach(s=>{e.q.strokeStyle=MapPencil.grain(s.color);MapPencil.pen(e.q,s)});e.done=to}
+    before+=L}
+   front.at=Math.min(front.sum,n);return true}
   const touched=d=>new Set([...d.gone,...d.come].flatMap(({s})=>{const o=[],b=s.box;for(let y=Math.floor((b[1]-8)/LAY);y<=(b[3]+8)/LAY;y++)for(let x=Math.floor((b[0]-8)/LAY);x<=(b[2]+8)/LAY;x++)o.push(x+'_'+y);return o}));
   function recolour(n,d=MapPencil.diff(sheet,n.sheet)){touched(d).forEach(k=>{if(lay.has(k))dated.add(k)});jobs.clear();over=null;sheet=n.sheet;started=true;tell()}
   // Every change in line is a whole picture of who holds what, like a revision, not a list of strokes to add: what to rub out and what to
@@ -1198,7 +1236,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.0.7';
+const VERSION='v2.0.11';
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
 const rnd=()=>G.rand?G.rand():Math.random();
@@ -1802,9 +1840,11 @@ function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;con
 const BUILD_TOTAL={castle:[8000,8400,8850],necro:[7160,7550,7970],strong:[7990,8360,8750],dragon:[6780,7140,7450],dwarf:[7030,7430,7800],sylvan:[7030,7430,7800]};
 const TIER12_SHARE=0.32;
 // Why a building can't be built yet, or '' when it can.
+// What the comrade says when it stands: expansions are something one does, the staff office has levels, the rest are buildings.
+const builtLine=b=>b.hq?'{you}，根据地扩建好了！':b.spell&&b.lv>1?`{you}，参谋处升到${['','','二','三'][b.lv]}级了！`:`{you}，${b.n}建好了！`;
 function buildBlock(b){if(!S.built)return '';const L=allBuilds();
  if(b.hq){const need=L.filter(x=>x.tier===b.tier&&!x.hq&&!S.built[x.k]);return need.length?`需要先建成本级全部建筑（还差 ${need.map(x=>x.n).join('、')}）`:''}
- if(b.tier>=2&&!S.built['hq'+(b.tier-1)])return `需要先${HQ_N[b.tier-2]}`;
+ if(b.tier>=2&&!S.built['hq'+(b.tier-1)])return b.tier===2?'需要先扩建根据地':'需要先把根据地扩建两次';
  if(b.base&&!S.built[b.base])return `需要先建${L.find(x=>x.k===b.base).n}`;if(b.up&&!S.built[b.up])return `需要先建${L.find(x=>x.k===b.up).n}`;return ''}
 const hqBuilt=()=>S&&S.built?(S.built.hq1?1:0)+(S.built.hq2?1:0):0;
 let delArm=null,renameId=null;
@@ -2077,9 +2117,9 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  // cards that lie on each other keep everything in the part that shows (look.css)
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
-function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
+function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -2087,7 +2127,7 @@ function titleHTML(){
  <p>1924 年冬，广州的铁甲车队开往广宁，支援农民协会。你是林彪，要从广宁一路打到南京：在北伐全图上行军、经营根据地。每个部队、每道命令都是牌组里的一张牌，遇敌时把它们派上五条战线，击溃敌方将领。</p>
  <div class="banners">${['🚩','🪖','🔫','⛏️','📢','🎌'].map((c,i)=>`<span class="tok ${i===5?'boss':'town'}" style="width:52px;font-size:28px">${c}</span>`).join('')}</div>
  ${slots.length?`<div class="slots">${slots.map(x=>`<div class="slot-row"><div class="slot-n"><b>${esc(slotName(x))}</b><span class="small mute">${(i=>esc(i)+(x.t?(i?' · ':''):''))(slotInfo(load(true,x.id)))}${x.t?''+new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${driveHost()&&x.synced!=null&&x.t>x.synced?' · 未同步':''}</span></div><button class="pri" data-a="continue" data-i="${x.id}">继续</button><button data-a="slotRename" data-i="${x.id}">改名</button><button data-a="slotDel" data-i="${x.id}">${delArm===x.id?'确认删除':'删除'}</button></div>`).join('')}</div>`:''}
- ${driveHTML()}<div class="row" style="justify-content:center"><button class="${slots.length?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button>${muteBtn()}</div></div></section>`;
+ ${driveHTML()}<div class="row" style="justify-content:center"><button class="${slots.length?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button><button data-a="credits">致谢</button>${muteBtn()}</div></div></section>`;
 }
 function heroBoxes(f,cur,act){const hs=HEROES[f]||[];const c=cur||hs[0]&&hs[0].id;return `<h3>本章的主将</h3><p class="small mute">主将的战法不占手牌。</p><div class="fac">${hs.map(h=>`<button class="box ${c===h.id?'on':''}" data-a="${act}" data-i="${h.id}"><h3 class="brush" style="font-size:24px">${h.n}</h3><span class="small"><b>${h.sk.n}</b>：${h.sk.d}</span><span class="small mute">${skLimit(h.sk)}</span></button>`).join('')}</div>`}
 function factionBoxes(cur,act){
@@ -2098,15 +2138,22 @@ function factionHTML(){
  return `<section class="page"><h1 class="brush">选择你的阵营</h1><p class="mute">阵营决定你能在根据地建造的建筑和招募的部队。</p>
  ${factionBoxes(S.pick,'pickFac')}${S.pick?heroBoxes(S.pick,S.pickHero,'pickHero'):''}<div class="row"><button class="pri" data-a="startGame">以「${heroOf(S.pick,S.pickHero).n}」开始第一章</button><button data-a="toTitle">返回</button></div></section>`}
 function helpHTML(){return `<h3>玩法说明</h3>
-<p><b>章节与任务</b>：现在只有北伐一章。左侧任务栏显示主线目标；主线推进到最后一步，贺胜桥才能进攻。战斗失败会让本章失败（有新兵花名册时可以重新集结一次），之后从本章开头重来。地图上带“!”的人物有任务可接。</p>
-<p><b>大地图</b>：点格子显示路线，再点一次出发。地图分成一片片区域，每片区域有一支守军，走进还没拿下的区域就会开战。区域之间只有固定的入口，所以每场仗的友军由你从哪片区域进来决定。粮站一次性给银元。</p>
+<p><b>章节与调令</b>：现在只有第一章，从广宁打到南京，共十四仗，按调令依次打。打输了，本章就失败，从头重来；身上有新兵花名册时，可以用掉一份重新集结，接着打。</p>
+<p><b>大地图</b>：点一下地图预览路线，再点一次同一处出发；拖动地图可以看全国。红边以内是我们的地盘，可以随便走；蓝边是下一个战场，走进那里就开战；别处没有命令不能去。打完广宁，主城在肇庆启用，有火车站的地方可以坐车来回。粮站一次性给银元。</p>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失兵力的一半。</p>
-<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUPPLY}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；吴佩孚每回合开炮。</p>
+<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUPPLY}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
-<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出先挂成一个和战术同名的⏳状态，下回合开始时才生效；部队在那之前死了，身上的⏳状态就作废（学会望风而逃后，敌军身上的会转走），所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
+<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出先挂成一个和战术同名的⏳状态，下回合开始时才生效；部队在那之前死了，身上的⏳状态就作废（有望风而逃的部队在场时，敌军身上的会转走），所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
-<p class="small mute"><b>地图资料</b>：水系来自 OpenStreetMap 贡献者（ODbL），经 Overture Maps 整理；地形来自 AWS 的 Terrain Tiles（Mapzen、SRTM、GMTED2010、ETOPO1 等）和 Natural Earth；手写字体是霞鹜文楷（SIL OFL）。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
+// Sources the licences require the game to name (game/map/README.md), kept off the map itself. OSM allows a credits page in games.
+function creditsHTML(){const a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener" style="color:inherit">${t}</a>`;return `<h3>致谢</h3>
+<p><b>水系与行政区划</b>：© ${a('https://www.openstreetmap.org/copyright','OpenStreetMap')} 贡献者，经 Overture Maps 整理，按${a('https://opendatacommons.org/licenses/odbl/1-0/','开放数据库许可证（ODbL）')}使用。</p>
+<p><b>地形</b>：AWS 上的 Terrain Tiles（Mapzen），数据来自 SRTM、GMTED2010、ETOPO1 等，${a('https://github.com/tilezen/joerd/blob/master/docs/attribution.md','完整来源')}；另有 Natural Earth 的公有领域数据。</p>
+<p><b>字体</b>：地图上的手写字是${a('https://github.com/lxgw/LxgwWenKai','霞鹜文楷')}，按 SIL 开放字体许可证（OFL）使用。</p>
+<p><b>枪声</b>：剪自 OpenGameArt 上的 The Free Firearm Sound Library（CC0）。</p>
+<p><b>林彪肖像</b>：根据维基共享资源上的老照片刻成版画，摄影者不详。</p>
+<div class="row"><button data-a="closeModal">关闭</button></div>`}
 function dialogHTML(d){
  return `<h3 class="brush" style="font-size:26px">${esc(d.t)}</h3><div class="story" style="margin:10px 0">${(d.lines||[]).map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>
  ${d.extra?`<p class="quest side"><b>任务目标</b>${esc(d.extra)}</p>`:''}${d.reward?`<p class="quest"><b>获得奖励</b>${esc(d.reward)}</p>`:''}
@@ -2390,18 +2437,18 @@ function retreatFromZone(){const h=S.hero;if(!guardOf(h.x,h.y))return;const seen
   if(!guardOf(nx,ny)){h.x=nx;h.y=ny;reveal();toast(ally('{you}，咱们先退出这片地界，从长计议。'));return}q.push([nx,ny])}}}
 // The battle's ally offers their cards in their own voice and names the par once the estimate is in.
 // Senior officers of the 国民革命军 assign their troops to the player for this battle; militia and pickets come to help and take orders.
-const SENIOR=new Set(['唐生智','陈铭枢','张发奎','李宗仁']);
-const allyGive=(st,you)=>SENIOR.has(st.ally)?`这一仗我拨 ${st.cards.length} 张牌给${you}，都洗进${you}的牌库，归${you}指挥`:`我们带了 ${st.cards.length} 张牌来助阵，都洗进${you}的牌库，听${you}调遣`;
-function allyOffer(st,o){const you=(critic(o.name)||{}).you||youName();const e=EST[estKey(o)];
- return `${allyGive(st,you)}${st.en?`，每回合还给${you}添 ${st.en} 点粮草`:''}。仗打完，我再领他们回去。`+(parNow(o)!=null?`我们约好，${parNow(o)} 回合之内拿下此地。`:'')}
+const SENIOR=new Set(['唐生智','陈铭枢','张发奎','李宗仁','叶剑英','何应钦','周恩来','叶挺','第八军团长','程潜']);
+const allyGive=st=>SENIOR.has(st.ally)?`这一仗我拨 ${st.cards.length} 张牌给你，都洗进你的牌库，归你指挥`:`我们带了 ${st.cards.length} 张牌来助阵，都洗进你的牌库，听你调遣`;
+function allyOffer(st,o){const e=EST[estKey(o)];
+ return `${allyGive(st)}${st.en?`，每回合还给你添 ${st.en} 点粮草`:''}。仗打完，我再领他们回去。`+(parNow(o)!=null?`我们约好，${parNow(o)} 回合之内拿下此地。`:'')}
 // Pre-battle briefing, in character: who is on each side, why we fight here, and how (the ally's stratagems and cards).
 function battleBrief(o,st){const you=(critic(o.name)||{}).you||youName();const sp=st.ally||(st.lines[0]&&st.lines[0][0]!=='你'?st.lines[0][0]:'斥候');
  const en=encOf(o);const ids=en?en.seq.filter(x=>typeof x==='string'&&x[0]!=='!'):armyOf(o);const foes=[...new Set(ids.map(x=>MON[x]&&MON[x].n).filter(Boolean))];
- const who=`${you}，对面是${foeName(o)}${foes.length?`，手下有${foes.join('、')}`:''}。`+(st.ally?allyGive(st,you)+'。':'');
+ const who=`${you}，对面是${foeName(o)}${foes.length?`，手下有${foes.join('、')}`:''}。`+(st.ally?allyGive(st)+'。':'');
  const rx=allyRx(st);let how='';
  if(rx.length){const sts=new Set(rx.flatMap(k=>JI[k].in));
   const key=[...new Set(st.cards.filter(c=>{const d=CARDS[c]||CARDS[String(c).replace(/\+$/,'')];return d&&(d.give||[]).some(x=>sts.has(x))}).map(c=>(CARDS[c]||CARDS[String(c).replace(/\+$/,'')]).n))].slice(0,4);
-  how=`这一仗我带来${rx.length}个战术：${rx.map(k=>'「'+JI[k].n+'」').join('、')}。`+(key.length?`${key.join('、')}就是为此带来的。`:'')}
+  how=`这一仗我带来 ${rx.length} 个战术：${rx.map(k=>'「'+JI[k].n+'」').join('、')}。`+(key.length?`${key.join('、')}就是为此带来的。`:'')}
  else how=`先守住每条战线，再一线一线打穿，直取敌将。`;
  const par=parNow(o)!=null?`我们约好，${parNow(o)} 回合之内拿下此地。`:'';
  return {sp,who,how:how+par,rx}}
@@ -2901,9 +2948,9 @@ const CRIT={'天下无双':'约好 {p} 回合，{you}只用 {t} 回合便定了�
  '千古一帅':'{p} 回合的约定，{you} {t} 回合就收了兵。快了 {a} 回合，千古以来，未见如此主帅。',
  '惊天动地':'约好 {p} 回合，{you}只用 {t} 回合！提前 {a} 回合，这一仗惊天动地，敌军至今回不过神。',
  '震古烁今':'说好 {p} 回合，{you} {t} 回合就打完了。快出 {a} 回合，此战震古烁今。',
- '旷世奇功':'{p} 回合的仗，{you}只打了 {t} 回合，快了 {a} 回合。这是旷世奇功，末将要记进军史。',
+ '旷世奇功':'{p} 回合的仗，{you}只打了 {t} 回合，快了 {a} 回合。这是旷世奇功，要记进军史。',
  '前无古人':'约好 {p} 回合，{you}只用 {t} 回合！提前 {a} 回合，前无古人。',
- '冠绝古今':'{p} 回合的约定，{you}快了 {a} 回合，{t} 回合便收兵。冠绝古今，末将心服口服。',
+ '冠绝古今':'{p} 回合的约定，{you}快了 {a} 回合，{t} 回合便收兵。冠绝古今，叫人心服口服。',
  '用兵如神':'约好 {p} 回合，{you} {t} 回合就破了敌阵！快了 {a} 回合，用兵如神。',
  '盖世无双':'{you}只用 {t} 回合，比约定的 {p} 回合快了 {a} 回合，盖世无双！',
  '一骑当千':'约好 {p} 回合，{you} {t} 回合便杀穿敌阵，快了 {a} 回合。一骑当千，不过如此。',
@@ -2964,8 +3011,8 @@ function chapterHTML(){
 function endHTML(){
  const win=S.result==='win';
  return `<section class="title"><div><h1 class="brush">${win?'北伐告捷':'防线失守'}</h1>
- <p>${win?`贺胜桥一战，吴佩孚的主力全线溃败。林彪已是${rankOf(S.hero.lv)}，牌组 ${S.deck.length} 张。下一站，武昌。`:`${esc(ally('{you}，这一仗咱们败了。胜败乃兵家常事，重整旗鼓再来！'))}</p><p class="small">${S.lives>0?'':'新兵花名册已经用完，'}本章从${CH().short}开头重新挑战。`}</p>
- ${win?chapterCardHTML(S.ch):''}<div class="row" style="justify-content:center">${win?'':'<button class="pri" data-a="retryCh">重新挑战本章</button>'}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
+ <p>${win?`北伐军打进南京，第一章完成。林彪已是${rankOf(S.hero.lv)}，牌组 ${S.deck.length} 张。`:`${esc(ally('{you}，这一仗咱们败了。胜败乃兵家常事，重整旗鼓再来！'))}</p><p class="small">${S.lives>0?'':'新兵花名册已经用完，'}本章从${CH().short}开头重新挑战。`}</p>
+ ${win?`<div class="story">${CH().outro.map(([sp,tx])=>`<p><span class="speaker nb">${esc(sp==='你'&&heroName()?heroName():sp)}：</span>${esc(youT(tx))}</p>`).join('')}</div>${chapterCardHTML(S.ch)}`:''}<div class="row" style="justify-content:center">${win?'':'<button class="pri" data-a="retryCh">重新挑战本章</button>'}<button class="${win?'pri':''}" data-a="new">新游戏</button></div></div></section>`}
 
 
 /* ================= CODEX ================= */
@@ -3181,6 +3228,7 @@ const ACT={driveGo(){if(driveLive())driveSync();else driveConnect()},driveTake()
   if(S.screen==='map'&&S.pending&&S.pending.length){nextPending();return}
   render()},
  help(){const back=modal;modal=helpHTML;modal.back=back===menuHTML?back:null;render()},
+ credits(){const back=modal;modal=creditsHTML;modal.back=back===menuHTML?back:null;render()},
  codex(){const back=modal;modal=codexHTML;modal.back=back&&back!==codexHTML?back:null;render()},
  codexTab(el){codexTab=el.dataset.i;render()},codexFac(el){codexFac=el.dataset.i;render()},
  music(){toggleMusic();syncMusic();render()},
@@ -3208,7 +3256,7 @@ const ACT={driveGo(){if(driveLive())driveSync();else driveConnect()},driveTake()
  closeBg(el,e){if(e.target===el&&modal&&![levelHTML,rewardHTML,pickCardHTML,lvRemoveHTML].includes(modal)&&!modal.dlg)ACT.closeModal()},
  menu(){modal=menuHTML;render()},
  info(el){hideTip();const back=modal;modal=()=>infoHTML(el.dataset.i)+'<div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>';modal.back=back;render()},
- build(el){const k=el.dataset.i,b=allBuilds().find(x=>x.k===k);if(!b||S.gold<b.cost||S.built[k]||buildBlock(b))return;S.gold-=b.cost;S.built[k]=1;S.builtToday=true;sfx('build');toast(ally(`{you}，${b.n}已经建好了！`));render()},
+ build(el){const k=el.dataset.i,b=allBuilds().find(x=>x.k===k);if(!b||S.gold<b.cost||S.built[k]||buildBlock(b))return;S.gold-=b.cost;S.built[k]=1;S.builtToday=true;sfx('build');toast(ally(builtLine(b)));render()},
  buy(el){const c=el.dataset.i,b0=c.replace(/\+$/,''),pl=c!==b0,d=CARDS[b0];if(!d||!d.f||d.f!==S.faction||!S.built[cardB(b0)])return;if(pl&&!(UPG[b0]&&S.built[upB(b0)]))return;const pr=pl?plusPrice(b0):d.price;if(S.gold<pr)return;if(d.t==='unit'){if(!S.stock[b0])return;S.stock[b0]--}S.gold-=pr;S.deck.push(c);sfx('coin');toast(ally(CARDS[c].t==='unit'?`「${CARDS[c].n}」已经归入{you}麾下。`:`「${CARDS[c].n}」已经交到{you}手里。`));render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;{const g=guardOf(o.x,o.y);if(g){toast(`这个火车站在${g.name}一带，${foeName(g)}守着，打败他之后才能坐车过去。`,true);return}}S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast(ally('火车到站了，{you}。'));render()},
  heal(el){return;const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(+el.dataset.i,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`林彪的兵力恢复了 ${k} 点，花费 ${c} 银元。`);render()},
@@ -3274,7 +3322,7 @@ function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)retur
 // his fire at 林彪, par is the greedy player's expected turns, rhythm is the enemy's fixed beat (SKILL = his barrage on our units).
 const CH1_START=["rifle", "rifle", "porter", "porter", "mg", "mg", "sapper", "jiefang"];
 const CH1_BATTLES=[{"id": "guangning", "seq": ["tuan", "tuan", "tuan", "tuan"], "cmd": 16, "k": 2.844, "shot": 4.438, "par": 9, "cards": ["shoujun", "jihuo", "dig", "shell"], "rx": [], "once": 1}, {"id": "danshui", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 22, "k": 1.457, "shot": 4.438, "par": 12, "cards": ["shoujun", "jihuo", "vet", "vet", "dig", "dig"], "rx": ["r0"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "mianhu", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 36, "k": 0.763, "shot": 4.688, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "huizhou", "seq": ["tuan", "tuan", "yinf", "yinf"], "cmd": 39, "k": 0.994, "shot": 6.438, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig", "hmg", "dare"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "liling", "seq": ["tuan", "cav", "ginf", "cav", "tuan"], "cmd": 48, "k": 0.705, "shot": 6.188, "par": 11, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "dig", "dig", "hmg", "dare"], "rx": ["r0", "r1"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "pingjiang", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 53, "k": 0.879, "shot": 4.188, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "tingsi", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 53, "k": 0.763, "shot": 4.438, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hesheng", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 33, "k": 1.341, "shot": 4.125, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "chuan", "chuan", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hanyang", "seq": ["tuan", "cav", "inf", "cav", "tuan"], "cmd": 41, "k": 0.994, "shot": 4.688, "par": 12, "cards": ["shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hankou", "seq": ["tuan", "cav", "inf", "cav", "tuan", "cav"], "cmd": 51, "k": 1.341, "shot": 2.813, "par": 15, "cards": ["shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "wuchang", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 39, "k": 1.167, "shot": 4.188, "par": 13, "cards": ["shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanchang", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 51, "k": 1.225, "shot": 2.438, "par": 15, "cards": ["polit", "polit", "shoujun", "chengluan", "grenade", "grenade", "hmg", "dare"], "rx": ["dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "moling", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq"], "cmd": 53, "k": 0.763, "shot": 3.438, "par": 13, "cards": ["polit", "polit", "shoujun", "chengluan", "jihuo", "shell", "shell", "hmg", "dare"], "rx": ["r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanjing", "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq", "inf"], "cmd": 137, "k": 0.531, "shot": 1.438, "par": 21, "cards": ["polit", "polit", "shoujun", "chengluan", "jihuo", "vet", "vet", "hmg", "dare"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["mgq"], ["tuan", "tuan", "tuan", "tuan"], [], []]}, "phases": [{"at": 1, "seq": ["tuan", "mgq", "inf", "cav", "tuan", "mgq", "inf"]}, {"at": 0.66, "seq": ["cav", "mgq", "tuan", "inf", "cav", "mgq", "tuan", "inf"], "spawn": 1, "wipe": 0}, {"at": 0.33, "seq": ["tuan", "inf", "tuan", "inf", "cav", "mgq", "tuan", "inf"], "spawn": 1, "wipe": 4}]}];
-const WM={map:null,paint:false,el:null};
+const WM={map:null,paint:false,el:null,plan:null,attack:false};
 // What the placeholder objects on the map do, in the terms of the old grid map.
 const WM_TYPE={granary:'mine',peasants:'shrine',crate:'chest',recruit:'chest',hospital:'well',range:'altar'};
 const WM_INF={tuan:'tuan',yinf:'yinf',ginf:'ginf',inf:'inf'};
@@ -3288,8 +3336,9 @@ const WM_INF={tuan:'tuan',yinf:'yinf',ginf:'ginf',inf:'inf'};
   CMD_NAMES[name]=GameText.battle(b.id,'foe')});
  const last=C.battles[C.battles.length-1];
  Object.assign(CHAPTERS[0],{world:1,start:[0,0],main:[],side:[],
-  boss:{n:GameText.battle(last.id,'foe'),dmg:1,desc:'直鲁联军守南京。他的炮火打林彪的本部；兵力打到一半和三成时，他会换打法，全线反扑。'},
+  boss:{n:GameText.battle(last.id,'foe'),dmg:1,desc:'直鲁联军的前敌总指挥，守着南京。他用炮轰林彪的本部；兵力打到一半和三成时，他会换打法，全线反扑。'},
   intro:scene('intro').map(l=>[l.speaker==='hero'?'你':l.name,l.text]),
+  outro:scene('outro').map(l=>[l.speaker==='hero'?'你':l.name,l.text]),
   objs:()=>{let id=0;const out=[];
    C.battles.forEach((b,i)=>out.push({id:id++,type:'monster',key:b.id,name:GameText.place(b.id),wi:i,boss:i===C.battles.length-1?1:0,lon:b.lon,lat:b.lat,x:-9,y:-9}));
    out.push({id:id++,type:'town',key:'base',name:GameText.place(C.base.id),lon:C.base.lon,lat:C.base.lat,x:-9,y:-9});
@@ -3312,7 +3361,9 @@ function wmMarks(){const W=WM.state(),C=MAP_CH1,held=o=>W.owned.includes(WM.map.
   ...(wmBaseOpen()?C.stations.filter(held).map(s=>({kind:'station',lon:s.lon,lat:s.lat,callout:s.icon||[24,-8]})):[]),
   ...(wmBaseOpen()?[{kind:'base',label:GameText.get('map','base',{place:GameText.place(C.base.id)}),lon:C.base.lon,lat:C.base.lat}]:[]),
   ...C.battles.filter((s,i)=>i<=W.won).map((s,i)=>({kind:'site',id:s.id,label:GameText.place(s.id),flag:GameText.battle(s.id,'flag'),lon:s.lon,lat:s.lat,callout:s.callout,taken:i<W.won,next:i===W.won,note:GameText.fellOn(s.date)}))]}
-function wmShow(){const W=WM.state(),b=wmNext(),st={owned:W.owned,target:b?b.region:'',factions:wmLands(b),banners:GameText.banners(wmLands(b)),hero:{lon:W.pos[0],lat:W.pos[1],flag:'林'},marks:wmMarks()};
+// The border is drawn as armies in contact from the moment an attack is planned until it is won, lost or called off
+const wmClash=b=>{const P=wmPlan(),W=WM.state(),in_=q=>WM.map.grid.held[(c=>c[1]*WM.map.grid.W+c[0])(WM.map.grid.cell(q))]===b.region;return !!b&&(!!(P&&P.way.enters)||WM.attack||(!W.owned.includes(b.region)&&(in_(W.pos)||wmNear(W.pos,wmAt(b)))))};
+function wmShow(){const W=WM.state(),b=wmNext(),st={owned:W.owned,target:b?b.region:'',factions:wmLands(b),banners:GameText.banners(wmLands(b)),hero:{lon:W.pos[0],lat:W.pos[1],flag:'林'},marks:wmMarks(),route:wmPlan()?wmPlan().way.points:null,clash:wmClash(b)};
  if(WM.paint){WM.paint=false;WM.map.advance(st)}else WM.map.set(st)}
 // The canvas lives outside #app so that a redraw of #app never throws it away; it is hidden while not on the map.
 WM.sync=function(){if(typeof document==='undefined'||G.sim)return;const show=WM.on()&&S.screen==='map';document.body.classList.toggle('world',show);
@@ -3323,10 +3374,19 @@ WM.sync=function(){if(typeof document==='undefined'||G.sim)return;const show=WM.
   insets:()=>innerWidth<=700?[56,0,innerHeight*.38,0]:[56,320,0,0]});
  wmShow()};
 let wmBusy=false;
-async function wmTap({lon,lat,mark}){if(wmBusy||modal||busy||WM.map.marching)return;const W=WM.state(),b=wmNext(),to=mark?[mark.lon,mark.lat]:[lon,lat];
- const way=WM.map.grid.path(W.pos,to,{owned:W.owned,target:b?b.region:'',near:b&&wmAt(b)});
- if(!way){if(!wmNear(W.pos,to))toast(WM.map.grid.region(to)==='.'?'那里走不过去。':'未奉命令，不得擅自行动。');return}
- wmBusy=true;try{await WM.map.march(way.points)}finally{wmBusy=false}
+// As in Heroes of Might and Magic: the first tap shows the route, a second tap on the same place sets out (his words:
+// 单击预览路线，第二次点击才移动). A plan is good only for the place and the battle it was made for.
+const wmPlan=()=>{const P=WM.plan,W=WM.state();return P&&P.s===S&&P.from===String(W.pos)&&P.won===W.won?P:null};
+const wmWay=to=>{const W=WM.state(),b=wmNext();return WM.map.grid.path(W.pos,to,{owned:W.owned,target:b?b.region:'',near:b&&wmAt(b)})};
+const wmIdle=()=>!(wmBusy||modal||busy||!WM.map||WM.map.marching);
+function wmTap({lon,lat,mark}){if(!wmIdle())return;const W=WM.state(),to=mark?[mark.lon,mark.lat]:[lon,lat],P=wmPlan();
+ if(P){const px=q=>{const a=WM.map.screen(...q),b=WM.map.screen(lon,lat);return Math.hypot(a[0]-b[0],a[1]-b[1])};
+  if(mark?String(to)===String(P.to):Math.min(px(P.to),px(P.way.points[P.way.points.length-1]))<24)return wmMarch(P.way)}
+ const way=wmWay(to);WM.plan=way?{s:S,from:String(W.pos),won:W.won,to,way,label:way.enters?GameText.place(wmNext().id):mark&&mark.label||''}:null;
+ if(!way&&!wmNear(W.pos,to))toast(WM.map.grid.region(to)==='.'?'那里走不过去。':'未奉命令，不得擅自行动。');
+ if(way||P)render()}
+async function wmMarch(way){if(!wmIdle())return;const W=WM.state();WM.attack=!!way.enters;if(WM.plan||WM.attack){WM.plan=null;render()}
+ wmBusy=true;try{await WM.map.march(way.points)}finally{wmBusy=false;WM.attack=false}
  W.pos=way.points[way.points.length-1];save();
  if(way.enters){const o=S.objs.find(o=>o.wi===W.won);if(o){preBattle(o);return}}
  const o=S.objs.find(o=>o.kind&&!wmUsed(o)&&wmNear(W.pos,wmAt(o)));
@@ -3348,14 +3408,15 @@ function wmPlaces(){if(!WM.map)return [];const W=WM.state(),b=wmNext(),reach=o=>
  if(wmBaseOpen())out.push({lon:MAP_CH1.base.lon,lat:MAP_CH1.base.lat,label:GameText.place(MAP_CH1.base.id)+'（根据地）'});
  S.objs.filter(o=>o.kind&&!wmUsed(o)&&reach(o)).forEach(o=>out.push({lon:o.lon,lat:o.lat,label:o.name}));return out}
 const wmPlacesHTML=()=>{const P=wmPlaces();return P.length?`<details class="box wplaces"><summary><b>去往地点</b><span class="small mute">（也可以直接点地图）</span></summary><div class="row" style="margin-top:6px;flex-wrap:wrap">${P.map((o,i)=>`<button data-a="wmGo" data-i="${i}">${esc(o.label)}</button>`).join('')}</div></details>`:''};
-WM.html=function(){const h=S.hero,W=WM.state(),b=wmNext(),od=wmOrder(),need=lvNeed(h.cl||0);
+WM.html=function(){const h=S.hero,W=WM.state(),b=wmNext(),od=wmOrder(),need=lvNeed(h.cl||0),pl=wmPlan();
  const spots=wmBaseOpen()&&WM.map?[MAP_CH1.base,...MAP_CH1.stations.filter(s=>W.owned.includes(WM.map.grid.region(wmAt(s))))]:[];
  const here=WM.map?spots.find(s=>wmNear(W.pos,wmAt(s))):null;
  return `<div class="top"><h2 class="brush">${CH().name}</h2><span class="stat">${FAC().n}</span>
  <span class="stat">银元 <b>${S.gold}</b></span>
  <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
  <div class="wside">
-  <div class="box"><h3>${od?'调令：'+esc(GameText.order(od.id).title):'第一章'}</h3>${b?`<p class="small">目标：第 ${W.won+1} 场，<b>${esc(GameText.place(b.id))}</b>（${esc(GameText.battle(b.id,'foe'))}）</p><p class="small mute">点地图上的地点就会走过去；走进下一场的地点就开战。</p><div class="row"><button data-a="wmGoal">看目标</button><button data-a="wmMe">回到自己</button></div>`:'<p class="small">第一章打完了。</p>'}</div>
+  ${pl?`<div class="box"><h3>${pl.label?'去'+esc(pl.label):'行军路线'}</h3><p class="small">约 ${Math.max(1,Math.round(WM.map.grid.km(pl.way.points)))} 公里${pl.way.enters?'，到了就开战':''}。再点一次目的地出发。</p><div class="row"><button class="pri" data-a="wmStart">出发</button><button data-a="wmCancel">取消</button></div></div>`:''}
+  <div class="box"><h3>${od?'调令：'+esc(GameText.order(od.id).title):'第一章'}</h3>${b?`<p class="small">目标：第 ${W.won+1} 场，<b>${esc(GameText.place(b.id))}</b>（${esc(GameText.battle(b.id,'foe'))}）</p><p class="small mute">点一下地图预览路线，再点一次同一处出发；走进下一场的地点就开战。</p><div class="row"><button data-a="wmGoal">看目标</button><button data-a="wmMe">回到自己</button></div>`:'<p class="small">第一章打完了。</p>'}</div>
   <div class="box"><h3>${esc(heroName()||'主将')} · ${rankOf(h.lv)}</h3>
    <div class="small">兵力 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">经验 ${h.xp}/${need}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
@@ -3364,13 +3425,12 @@ WM.html=function(){const h=S.hero,W=WM.state(),b=wmNext(),od=wmOrder(),need=lvNe
    ${here?`<p class="small" style="margin-top:6px">坐车去：</p><div class="row">${spots.filter(s=>s!==here).map(s=>`<button data-a="wmRide" data-id="${s.id}">${esc(GameText.place(s.id))}</button>`).join('')}</div>`:''}</div>
   ${wmPlacesHTML()}
   <div class="box"><h3>日志</h3><div class="log mlog">${MLOG.length?MLOG.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="mute">还没有发生什么。</div>'}</div></div>
-  <p class="small mute wcred">地图数据：OpenStreetMap 贡献者（ODbL，经 Overture Maps）、Terrain Tiles on AWS、Natural Earth；字体：霞鹜文楷（SIL OFL）。</p>
  </div>`};
-Object.assign(ACT,{wmGo(el){const o=wmPlaces()[+el.dataset.i];if(o)wmTap({lon:o.lon,lat:o.lat,mark:{lon:o.lon,lat:o.lat}})},wmGoal(){const b=wmNext();if(b&&WM.map)WM.map.lookAt(...wmAt(b),true)},wmMe(){if(WM.map)WM.map.lookAt(...WM.state().pos,true)},
+Object.assign(ACT,{wmGo(el){const o=wmPlaces()[+el.dataset.i];if(!o||!wmIdle())return;const way=wmWay([o.lon,o.lat]);if(way)wmMarch(way)},wmStart(){const P=wmPlan();if(P)wmMarch(P.way)},wmCancel(){WM.plan=null;render()},wmGoal(){const b=wmNext();if(b&&WM.map)WM.map.lookAt(...wmAt(b),true)},wmMe(){if(WM.map)WM.map.lookAt(...WM.state().pos,true)},
  wmRide(el){const s=[MAP_CH1.base,...MAP_CH1.stations].find(x=>x.id===el.dataset.id);if(!s)return;WM.state().pos=wmAt(s);WM.map.lookAt(...wmAt(s));save();render()}});
 // The class must be right before #app is drawn and measured (the battle field is scaled to fit #app), so it is set first.
 {const r1=render;render=function(){if(typeof document!=='undefined'&&!G.sim)document.body.classList.toggle('world',WM.on()&&S.screen==='map');r1();WM.sync()}}
-Object.assign(G,{WM,wmTap,preBattle,winBattle});
+Object.assign(G,{WM,wmTap,wmMarch,preBattle,winBattle});
 {const r0=render;render=function(){r0();aimLunge()}}
 render();driveLoadLib();
 }
