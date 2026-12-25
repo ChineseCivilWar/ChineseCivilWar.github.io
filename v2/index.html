@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.3.2</title>
+<title>中国内战 v2.3.3</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1341,7 +1341,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.3.2';
+const VERSION='v2.3.3';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1899,6 +1899,8 @@ const SPI=(cls,inner)=>`<i class="st ${cls||''}">${inner}</i>`;
 const FRAME={play:'play',in:'enter',atk:'atk',aura:'aura'};
 const EFZ={J:'林彪捷报',pos:'所在格子工事',zc:'所在格子侦察',li:'自己立功',hd:'自己隐蔽',dong:'自己动员',laneLi:'本战线我方部队各立功'};
 const ATKZ={ya:'目标压制',ku:'目标溃乱',bw:'目标混乱',dy:'目标动摇',sideDy:'两侧战线的前排敌军各动摇'};
+// The glyph of what a command is played on: the same one leads the compact card's row and the full text.
+const SPG=t=>t==='lane'?SYMG.L:t==='enemy'?SYMG.T:t==='cell'?SYMG.cell:SYMG.S;
 const SPZ={cell:'我方一个格子',enemy:'一个前排敌军',allyUnit:'一个我方部队',lane:'一条有我方部队的战线'};
 const effG=k=>k==='laneLi'?SYMG.A+SYMG.li:k==='sideDy'?SYMG.side+SYMG.dy:SYMG[k];
 // Spell cards that spend 捷报 or 抗命. Each needs its resource and one more condition on its target, so it joins the
@@ -1932,7 +1934,7 @@ function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
  if(c.enter)Object.keys(c.enter).forEach(k=>out.push({fr:'in',zh:`上场时：${ZG(effG(k),true)}${EFZ[k]} +${c.enter[k]}`,sym:SPI('',effG(k)+'<b>'+c.enter[k]+'</b>')}));
  if(c.enterAct){const A=ACTS[c.enterAct];const z=`${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;out.push({fr:'in',zh:'上场时：'+z,sym:SPI('',SYMG[A.use]+SYMG.to+'⏱️'+A.sym)})}
  if(c.onAtk)Object.keys(c.onAtk).forEach(k=>out.push({fr:'atk',zh:`攻击时：${ZG(effG(k),true)}${ATKZ[k]} +${c.onAtk[k]}`,sym:SPI('',SYMG.T)+SPI('',effG(k)+'<b>'+c.onAtk[k]+'</b>')}));
- if(c.sp)Object.keys(c.sp).forEach(k=>out.push({fr:'play',zh:SPZ[c.tgt]+`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`,sym:SPI('',c.tgt==='lane'?SYMG.L:c.tgt==='enemy'?SYMG.T:SYMG.S)+SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')}));
+ if(c.sp)Object.keys(c.sp).forEach(k=>out.push({fr:'play',zh:ZG(SPG(c.tgt),true)+SPZ[c.tgt]+`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`,sym:SPI('',SPG(c.tgt))+SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')}));
  if(c.burst){const b=c.burst;out.push({fr:'play',zh:`选一个前排敌军：打掉它全部的${ZG(SYMG[b.st],true)}${ST[b.st].n}，每层减员 ${b.mul}${b.leave?`；它所在战线${ZG(SYMG[b.leave],true)}${ST[b.leave].n}加上层数的一半`:''}`,sym:SPI('',SYMG.T)+SPI('',SYMG[b.st]+SYMG.to+SYMG.loss+'<b>×'+b.mul+'</b>')})}
  if(c.conv){const v=c.conv;out.push({fr:'play',zh:`选一个前排敌军：拿走它全部的${ZG(SYMG[v.from],true)}${ST[v.from].n}，本战线我方每个部队${ZG(SYMG[v.to],true)}${ST[v.to].n}加上同样的层数`,sym:SPI('',SYMG.T)+SPI('',SYMG[v.from]+SYMG.to+SYMG[v.to])})}
  if(c.scale)out.push({zh:`在场时：所在格子每有 1 层${ZG(SYMG[c.scale],true)}${ST[c.scale].n}，攻击 +1`,sym:SPI('',SYMG[c.scale]+SYMG.to+'⚔️')});
@@ -2286,7 +2288,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.3.2','修正自动战斗把近战部队放在自己部队后面：后排的近战部队打不到敌人，现在旁边还有空着的前排时先放前排；远程部队先放空着的后排。'],['v2.3.1','打出「总攻」后本回合立刻结束，手里没出的牌照常弃掉，所以「总攻」要留到最后出；原来打出「总攻」的那一回合不再洗入新「总攻」的规定取消了。战术每触发一次，就洗进一张新的「扩大战果」，不再记在已有的那张上。新的中立命令牌「战地电话」：1 补给，抽 4 张牌，打下醴陵以后才会遇到。战斗中查看我方部队时，同时列出它所在格子的工事和侦察；空着但有工事或侦察的格子也能点开查看。各场的敌军和敌将兵力按新规则重新校准。'],['v2.3.0','战术触发后不再等到下回合自动生效，而是把产出记在一张同名的命令牌「战术名·扩大战果」上，洗进牌库；这一场里已经有这张牌时，就记在那张牌上。这张牌不花补给，抽到打出时，记下的状态才落下；记给的部队已经不在场时，那一份作废。打出「扩大战果」后，这张牌离开本场，并洗入一张「战术名·总攻」：它要花很多补给，只打敌方将领的卫队、不打敌军部队，按场上这个战术的状态怎么摆计算减员，不会用掉状态；打一次就离开本场，下次打出同一个战术的「扩大战果」时再洗入一张，打出「总攻」的那一回合不会。指挥员喊这两种牌时会带上牌名。百科里多了「战术」一栏。各场的敌军和敌将兵力按新规则重新校准。'],['v2.2.34','剧情窗口都看完以后，大地图才开始改画。'],
+const CHANGELOG=[['v2.3.3','命令牌的符号和文字对上了：打在格子上的命令（如构筑工事）用格子的符号📍，不再用表示我方部队的小红旗；完整说明的开头也印出同一个符号。'],['v2.3.2','修正自动战斗把近战部队放在自己部队后面：后排的近战部队打不到敌人，现在旁边还有空着的前排时先放前排；远程部队先放空着的后排。'],['v2.3.1','打出「总攻」后本回合立刻结束，手里没出的牌照常弃掉，所以「总攻」要留到最后出；原来打出「总攻」的那一回合不再洗入新「总攻」的规定取消了。战术每触发一次，就洗进一张新的「扩大战果」，不再记在已有的那张上。新的中立命令牌「战地电话」：1 补给，抽 4 张牌，打下醴陵以后才会遇到。战斗中查看我方部队时，同时列出它所在格子的工事和侦察；空着但有工事或侦察的格子也能点开查看。各场的敌军和敌将兵力按新规则重新校准。'],['v2.3.0','战术触发后不再等到下回合自动生效，而是把产出记在一张同名的命令牌「战术名·扩大战果」上，洗进牌库；这一场里已经有这张牌时，就记在那张牌上。这张牌不花补给，抽到打出时，记下的状态才落下；记给的部队已经不在场时，那一份作废。打出「扩大战果」后，这张牌离开本场，并洗入一张「战术名·总攻」：它要花很多补给，只打敌方将领的卫队、不打敌军部队，按场上这个战术的状态怎么摆计算减员，不会用掉状态；打一次就离开本场，下次打出同一个战术的「扩大战果」时再洗入一张，打出「总攻」的那一回合不会。指挥员喊这两种牌时会带上牌名。百科里多了「战术」一栏。各场的敌军和敌将兵力按新规则重新校准。'],['v2.2.34','剧情窗口都看完以后，大地图才开始改画。'],
 ['v2.2.33','修正 Windows 上 Chrome 和 Edge 玩到一半崩溃（STATUS_BREAKPOINT）：浏览器在回收一种会变色的字体时出错，现在不再用这个功能。'],
 ['v2.2.32','改了两句介绍叶挺的台词，不再暗示林彪原先不认识他。'],
 ['v2.2.30','棉湖战后的伤亡改由旁白以点名的方式说出。'],
