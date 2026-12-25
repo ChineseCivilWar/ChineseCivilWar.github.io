@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.3.1</title>
+<title>中国内战 v2.3.2</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1341,7 +1341,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.3.1';
+const VERSION='v2.3.2';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2286,7 +2286,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.3.1','打出「总攻」后本回合立刻结束，手里没出的牌照常弃掉，所以「总攻」要留到最后出；原来打出「总攻」的那一回合不再洗入新「总攻」的规定取消了。战术每触发一次，就洗进一张新的「扩大战果」，不再记在已有的那张上。新的中立命令牌「战地电话」：1 补给，抽 4 张牌，打下醴陵以后才会遇到。战斗中查看我方部队时，同时列出它所在格子的工事和侦察；空着但有工事或侦察的格子也能点开查看。各场的敌军和敌将兵力按新规则重新校准。'],['v2.3.0','战术触发后不再等到下回合自动生效，而是把产出记在一张同名的命令牌「战术名·扩大战果」上，洗进牌库；这一场里已经有这张牌时，就记在那张牌上。这张牌不花补给，抽到打出时，记下的状态才落下；记给的部队已经不在场时，那一份作废。打出「扩大战果」后，这张牌离开本场，并洗入一张「战术名·总攻」：它要花很多补给，只打敌方将领的卫队、不打敌军部队，按场上这个战术的状态怎么摆计算减员，不会用掉状态；打一次就离开本场，下次打出同一个战术的「扩大战果」时再洗入一张，打出「总攻」的那一回合不会。指挥员喊这两种牌时会带上牌名。百科里多了「战术」一栏。各场的敌军和敌将兵力按新规则重新校准。'],['v2.2.34','剧情窗口都看完以后，大地图才开始改画。'],
+const CHANGELOG=[['v2.3.2','修正自动战斗把近战部队放在自己部队后面：后排的近战部队打不到敌人，现在旁边还有空着的前排时先放前排；远程部队先放空着的后排。'],['v2.3.1','打出「总攻」后本回合立刻结束，手里没出的牌照常弃掉，所以「总攻」要留到最后出；原来打出「总攻」的那一回合不再洗入新「总攻」的规定取消了。战术每触发一次，就洗进一张新的「扩大战果」，不再记在已有的那张上。新的中立命令牌「战地电话」：1 补给，抽 4 张牌，打下醴陵以后才会遇到。战斗中查看我方部队时，同时列出它所在格子的工事和侦察；空着但有工事或侦察的格子也能点开查看。各场的敌军和敌将兵力按新规则重新校准。'],['v2.3.0','战术触发后不再等到下回合自动生效，而是把产出记在一张同名的命令牌「战术名·扩大战果」上，洗进牌库；这一场里已经有这张牌时，就记在那张牌上。这张牌不花补给，抽到打出时，记下的状态才落下；记给的部队已经不在场时，那一份作废。打出「扩大战果」后，这张牌离开本场，并洗入一张「战术名·总攻」：它要花很多补给，只打敌方将领的卫队、不打敌军部队，按场上这个战术的状态怎么摆计算减员，不会用掉状态；打一次就离开本场，下次打出同一个战术的「扩大战果」时再洗入一张，打出「总攻」的那一回合不会。指挥员喊这两种牌时会带上牌名。百科里多了「战术」一栏。各场的敌军和敌将兵力按新规则重新校准。'],['v2.2.34','剧情窗口都看完以后，大地图才开始改画。'],
 ['v2.2.33','修正 Windows 上 Chrome 和 Edge 玩到一半崩溃（STATUS_BREAKPOINT）：浏览器在回收一种会变色的字体时出错，现在不再用这个功能。'],
 ['v2.2.32','改了两句介绍叶挺的台词，不再暗示林彪原先不认识他。'],
 ['v2.2.30','棉湖战后的伤亡改由旁白以点名的方式说出。'],
@@ -3119,7 +3119,8 @@ function simTurn(one){const B=S.battle;
    if(c.fin){if(finDmg(B,c.fin)>=B.cmd.hp){playZg(i);done=true;break}continue}
    if(zw!=null&&B.en-costOf(i)<costOf(zw))continue;
    if(c.act){const ts=[0,1,2,3,4,5,6,7,8,9].filter(t=>!actWhy(c,t)).sort((x,y)=>c.act==='zhanshou'?stN(B.e[y],'ya')-stN(B.e[x],'ya'):c.act==='guwu'?laneUs(LN(y)).length-laneUs(LN(x)).length:0);if(!ts.length)continue;playAct(i,ts[0]);done=true;break}
-   if(c.t==='unit'){const Ls=[0,1,2,3,4].filter(laneFree).sort((a,b)=>((B.e[b]?2:0)+(B.e[b+5]?1:0)-laneUs(b).length*2)-((B.e[a]?2:0)+(B.e[a+5]?1:0)-laneUs(a).length*2));if(!Ls.length)continue;if(c.enterAct){const ok=Ls.filter(L=>{const back=c.rng==='r'||c.rng==='f';const at=back?(B.p[L+5]?L:L+5):(B.p[L]?L+5:L);return c.enterAct!=='zhanshou'||!actWhy({act:c.enterAct},L)});if(ok.length)Ls.unshift(ok[0])}{const L=Ls[0];const back=c.rng==='r'||c.rng==='f';placeUnit(i,back?(B.p[L+5]?L:L+5):(B.p[L]?L+5:L))}done=true;break}
+   if(c.t==='unit'){const back0=c.rng==='r'||c.rng==='f',own=L=>back0?!B.p[L+5]:!B.p[L];// a melee unit behind one of ours cannot attack, so a free front cell comes first (ranged: a free back cell)
+ const Ls=[0,1,2,3,4].filter(laneFree).sort((a,b)=>(own(b)-own(a))*10+((B.e[b]?2:0)+(B.e[b+5]?1:0)-laneUs(b).length*2)-((B.e[a]?2:0)+(B.e[a+5]?1:0)-laneUs(a).length*2));if(!Ls.length)continue;if(c.enterAct){const ok=Ls.filter(L=>{const back=c.rng==='r'||c.rng==='f';const at=back?(B.p[L+5]?L:L+5):(B.p[L]?L+5:L);return c.enterAct!=='zhanshou'||!actWhy({act:c.enterAct},L)});if(ok.length)Ls.unshift(ok[0])}{const L=Ls[0];const back=c.rng==='r'||c.rng==='f';placeUnit(i,back?(B.p[L+5]?L:L+5):(B.p[L]?L+5:L))}done=true;break}
    if(c.tgt==='enemy'){const es=[0,1,2,3,4].filter(k=>B.e[k]).sort((a,b)=>debuffCount(B.e[b])-debuffCount(B.e[a]));if(!es.length)continue;playSpell(i,es[0]);done=true;break}
    if(c.tgt==='allyUnit'){const ps=[0,1,2,3,4,5,6,7,8,9].filter(k=>B.p[k]).sort((a,b)=>effAtk(B.p[b])-effAtk(B.p[a]));if(!ps.length)continue;playSpell(i,ps[0]);done=true;break}
    if(c.tgt==='cell'){const ps=[0,1,2,3,4].filter(k=>B.p[k]&&(B.e[k]||B.e[k+5])).concat([0,1,2,3,4].filter(k=>B.p[k]));if(!ps.length)continue;playSpell(i,ps[0]);done=true;break}
