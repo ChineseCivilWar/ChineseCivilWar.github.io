@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.4.51</title>
+<title>中国内战 v2.4.52</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1437,7 +1437,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.4.51';
+const VERSION='v2.4.52';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2034,7 +2034,7 @@ const CHAPTERS=[
  "AAAA#L##SSSSXXXX",
  "AAAALL##SSSSXXXX",
  "AAAA#L##SSSSXXXX"],
- boss:{n:'吴佩孚',dmg:1,desc:'直系军阀，坐镇贺胜桥。每回合对林彪开炮，从 1 点起每五回合 +1；督战队站得很稳。'},
+ boss:{n:'吴佩孚',dmg:1,desc:'直系军阀，坐镇贺胜桥。每回合对林彪开炮；督战队站得很稳。'},
  objs:()=>mk([
   [1,10,'town',{name:'安仁'}],
   [14,1,'castle',{key:'boss',name:'贺胜桥',boss:1}],
@@ -2590,7 +2590,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.4.51','重新洗牌有代价了：牌库用完、弃牌堆洗回牌库时，林彪的本部「疲惫」+1。每层疲惫使敌军每次打到林彪的本部（敌将放冷枪、开炮，或从没有我方部队的战线打过来）多减员 1。只在本场战斗里有，日志里写明现在几层。'],['v2.4.50','命令牌「整风运动」留下的下回合状态改叫「整风」，牌名还是整风运动。'],['v2.4.49','敌军的民团大队这类先进后排的近战部队，下面不再写「下回合开始攻击」，改写「走到前排才攻击」：它们本来就要等前排空出、顶上来以后才打。我方近战部队放在后排时也这样写。'],['v2.4.48','修正：自动战斗不会再把集火、乘乱这类牌打在没有对应状态的敌军身上，也不会因为一张出不了的牌停下来。'],['v2.4.47','地图：湘西的黔军不再是一块飞地，和贵州连在一起。打下一个战区，只得到防守方的地盘。'],['v2.4.46','小地图上的鼠标改回印章光标；日志不再单独记对话的标题（比如只有「挑夫」两个字的一行），只记办成了什么。'],['v2.4.45','各场重新校准：敌军规模（兵力）和敌方将领的本部兵力按新的强弱、工事消耗重新算过，总攻的减员比例也重算了。'],['v2.4.44','小地图上的鼠标改为步枪光标。'],['v2.4.43','北伐的对白从头到尾重写：少用旁白，谁帮谁、谁打谁都由在场的人说出来。'],['v2.4.42','北伐出发时，广州到韶关、韶关到郴州的路上有了粮站和挑夫，引着往北走。'],['v2.4.41','两段路上的任务换成真事：沙鱼涌的罢工工人纠察队，和领村的农民。其余路上任务的对白压缩了。北伐前的会议上，冯玉祥的国民军不再说成军阀。'],['v2.4.40','送枪到广州的任务改了对白和名字，不再像是要玩家交出自己的牌。'],['v2.4.39','缴枪这一场的对白删去两句，更简单。'],['v2.4.38','缴枪之后廖乾五的两句话改得更明白。'],['v2.4.37','手令和来信改用钢笔字，和电报一样。'],['v2.4.36','进根据地就是建造图：每个建筑是一枚火柴盒贴画，图案和它的牌一样，底色不同；没建成的是素色。点一下就进它的页面，在那里建造、招募、操练。敌军放冷枪时，也像齐射一样弹出字来。'],['v2.4.35','每个建筑只有一页：普通版和升级版的牌并排摆着，招募哪一种、把牌组里的操练成升级版，都在这一页上办。还没有升级版的建筑，也能先看到牌升级以后是什么样。'],['v2.4.34','敌军强弱调整：民团、步兵是弱兵，打不坏工事；骑兵队和几支民团编成的民团大队是中等敌军，大刀队、炮兵连是强敌。会打坏工事的敌军带「破垒」：破垒 1 每打中一次让那一格的工事少 1 层，破垒 2 少 2 层。先进后排的敌军带「后排」。醴陵到汀泗桥每轮来一支民团大队，贺胜桥、汉阳是骑兵队，汉口起是大刀队；秣陵关开头来一支炮兵连，南京每隔一轮来一支。各场还没有重新校准。'],['v2.4.33','开场的对白先指向农民协会，再由那里的人带去四会。地图上有人找你的地方，旁边打上棕色的「！」。'],['v2.4.32','教育科移到扩建根据地之后；建造图的连线和能不能建造用的是同一份规则，要先打完哪一仗也写在图上。精锐建筑便宜了一点。政府的旗插在广州城里，林彪到了广州就站在城南。地图上互相重叠的旗子、地名和图标都挪开了。'],['v2.4.31','敌军分强弱：民团是弱兵；各地步兵、骑兵队是中等，一下就能打散我方的步兵班这样的小部队；大刀队、炮兵连是强敌，一下能打散我方大部分部队，打中站在工事上的部队时那一格的工事减 2 层，先进后排，前排空出才顶上来。炮兵连的炮击连带打两侧战线的我方部队。东征只有弱兵和中等的敌军；汉口起每场有大刀队，秣陵关起有炮兵连（代替机枪队）。敌军的规模（兵力）各场不同，攻击按强弱固定。这一版各场还没有重新校准，会比较难。'],['v2.4.30','打赢以后，胜利号声一停就响起大地图的音乐，不用等到领取战利品。'],['v2.4.29','工事被打会消耗：敌军每打中站在工事上的部队一次（包括反击），那一格的工事就少 1 层。隐蔽不会被打掉。'],['v2.4.28','人物第一次被提到时，就看得出他是哪一边的、听谁的。'],['v2.4.27','对白里加上称呼和上下级之间的命令，谁听谁的、谁是谁的人更清楚。'],['v2.4.26','电报改用钢笔字，上面的四位电码也是手抄的。'],['v2.4.25','电报写在电报纸上，字更大，每个字上面是它的四位电码。'],['v2.4.24','「手牌上限」改叫「补牌数」：它只管每回合开始时补到几张，回合中途抽的牌不受它限制。'],['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
+const CHANGELOG=[['v2.4.52','敌将的冷枪不再随回合数变大：每一场固定打几点（战斗界面上写着），整场不变；定为 0 的一场不放冷枪。南京敌将开炮也一样，每回合固定。'],['v2.4.51','重新洗牌有代价了：牌库用完、弃牌堆洗回牌库时，林彪的本部「疲惫」+1。每层疲惫使敌军每次打到林彪的本部（敌将放冷枪、开炮，或从没有我方部队的战线打过来）多减员 1。只在本场战斗里有，日志里写明现在几层。'],['v2.4.50','命令牌「整风运动」留下的下回合状态改叫「整风」，牌名还是整风运动。'],['v2.4.49','敌军的民团大队这类先进后排的近战部队，下面不再写「下回合开始攻击」，改写「走到前排才攻击」：它们本来就要等前排空出、顶上来以后才打。我方近战部队放在后排时也这样写。'],['v2.4.48','修正：自动战斗不会再把集火、乘乱这类牌打在没有对应状态的敌军身上，也不会因为一张出不了的牌停下来。'],['v2.4.47','地图：湘西的黔军不再是一块飞地，和贵州连在一起。打下一个战区，只得到防守方的地盘。'],['v2.4.46','小地图上的鼠标改回印章光标；日志不再单独记对话的标题（比如只有「挑夫」两个字的一行），只记办成了什么。'],['v2.4.45','各场重新校准：敌军规模（兵力）和敌方将领的本部兵力按新的强弱、工事消耗重新算过，总攻的减员比例也重算了。'],['v2.4.44','小地图上的鼠标改为步枪光标。'],['v2.4.43','北伐的对白从头到尾重写：少用旁白，谁帮谁、谁打谁都由在场的人说出来。'],['v2.4.42','北伐出发时，广州到韶关、韶关到郴州的路上有了粮站和挑夫，引着往北走。'],['v2.4.41','两段路上的任务换成真事：沙鱼涌的罢工工人纠察队，和领村的农民。其余路上任务的对白压缩了。北伐前的会议上，冯玉祥的国民军不再说成军阀。'],['v2.4.40','送枪到广州的任务改了对白和名字，不再像是要玩家交出自己的牌。'],['v2.4.39','缴枪这一场的对白删去两句，更简单。'],['v2.4.38','缴枪之后廖乾五的两句话改得更明白。'],['v2.4.37','手令和来信改用钢笔字，和电报一样。'],['v2.4.36','进根据地就是建造图：每个建筑是一枚火柴盒贴画，图案和它的牌一样，底色不同；没建成的是素色。点一下就进它的页面，在那里建造、招募、操练。敌军放冷枪时，也像齐射一样弹出字来。'],['v2.4.35','每个建筑只有一页：普通版和升级版的牌并排摆着，招募哪一种、把牌组里的操练成升级版，都在这一页上办。还没有升级版的建筑，也能先看到牌升级以后是什么样。'],['v2.4.34','敌军强弱调整：民团、步兵是弱兵，打不坏工事；骑兵队和几支民团编成的民团大队是中等敌军，大刀队、炮兵连是强敌。会打坏工事的敌军带「破垒」：破垒 1 每打中一次让那一格的工事少 1 层，破垒 2 少 2 层。先进后排的敌军带「后排」。醴陵到汀泗桥每轮来一支民团大队，贺胜桥、汉阳是骑兵队，汉口起是大刀队；秣陵关开头来一支炮兵连，南京每隔一轮来一支。各场还没有重新校准。'],['v2.4.33','开场的对白先指向农民协会，再由那里的人带去四会。地图上有人找你的地方，旁边打上棕色的「！」。'],['v2.4.32','教育科移到扩建根据地之后；建造图的连线和能不能建造用的是同一份规则，要先打完哪一仗也写在图上。精锐建筑便宜了一点。政府的旗插在广州城里，林彪到了广州就站在城南。地图上互相重叠的旗子、地名和图标都挪开了。'],['v2.4.31','敌军分强弱：民团是弱兵；各地步兵、骑兵队是中等，一下就能打散我方的步兵班这样的小部队；大刀队、炮兵连是强敌，一下能打散我方大部分部队，打中站在工事上的部队时那一格的工事减 2 层，先进后排，前排空出才顶上来。炮兵连的炮击连带打两侧战线的我方部队。东征只有弱兵和中等的敌军；汉口起每场有大刀队，秣陵关起有炮兵连（代替机枪队）。敌军的规模（兵力）各场不同，攻击按强弱固定。这一版各场还没有重新校准，会比较难。'],['v2.4.30','打赢以后，胜利号声一停就响起大地图的音乐，不用等到领取战利品。'],['v2.4.29','工事被打会消耗：敌军每打中站在工事上的部队一次（包括反击），那一格的工事就少 1 层。隐蔽不会被打掉。'],['v2.4.28','人物第一次被提到时，就看得出他是哪一边的、听谁的。'],['v2.4.27','对白里加上称呼和上下级之间的命令，谁听谁的、谁是谁的人更清楚。'],['v2.4.26','电报改用钢笔字，上面的四位电码也是手抄的。'],['v2.4.25','电报写在电报纸上，字更大，每个字上面是它的四位电码。'],['v2.4.24','「手牌上限」改叫「补牌数」：它只管每回合开始时补到几张，回合中途抽的牌不受它限制。'],['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
 ['v2.4.4','「总攻」牌有了「待命」：回合结束时不弃，留在手里，等补给够了再打；手里还有这张「总攻」时，同一个战术的「扩大战果」不会再洗入一张。「总攻」打掉敌方将领的份额相应调低，各场敌方将领的兵力也调低了，仗打得更短。'],['v2.4.3','地图上我方的地盘插上了自己的旗：先是孙中山的革命政府，1925 年 7 月起是国民政府。'],
 ['v2.4.2','广宁的炮楼要到来信之后，地图上才算打下。鼠标光标换成版画样式：能点的东西是手，查看说明是问号，选目标是准星，等待是沙漏。'],
 ['v2.4.1','更多部队会送补给：解放战士班、工兵排、宣传队、主力连、主力营在场时每回合补给 +1（后勤 1），兵力相应低一些，和炊事班、挑夫队一样。命令牌「穿插令」改名「穿插」。东征的淡水、棉湖、惠州三仗，敌方会派出民团大队：几支民团编成一支，攻击高、兵力厚，先进后排，前排空出才顶上来；敌军按少量弱兵、一支强兵、成批弱兵轮流上来。各场敌军和敌将兵力重新校准，总攻的减员比例也重算了。'],['v2.4.0','「总攻」更贵也更狠：每张都要 6 点补给，比不带后勤部队时一回合的补给多 1 点，所以要先让炊事班、挑夫队这样的后勤部队上场才打得出。减员改按敌方将领满员兵力算：得数每有 1，打掉他满员兵力的几分之一（牌上写着几分之一），场面摆好时一两张就能逼近斩杀线。打出后，算到得数的每一处都会留下一层状态，正好是别的战术的「总攻」要算的：火力封锁留下压制，依托阵地留下溃乱，敌退我进留下立功，缴获留下工事。参谋处拆成一张命令牌一个建筑：工程科（构筑工事）、教育科（整风运动）、敌工科（政治攻势）、联络科（分化瓦解）、组织科（火线入党）、作战科（穿插令）；打完第一次用到这张牌的那一仗以后才能建，扩编以后可以直接领取和操练升级版。旧存档里建好的参谋处，同一级的这些科都算建好。精锐建筑便宜了一些，再扩建根据地贵了。南京最后阶段的全线反扑，我方每个部队减员从 4 改为 2。各场敌将的兵力按每场打出一两次总攻重新校准，战斗会比原来长一些。'],['v2.3.22','淡水一仗照史料重写：蔡光举攻城前的信。'],
@@ -3118,7 +3118,7 @@ function startBattle(o){
   e:Array(10).fill(null),p:Array(10).fill(null),ln:Array.from({length:10},()=>({st:{},d:{}})),seq:en.seq.slice(),seqI:0,spawn:en.spawn||2,once:!!en.once,
   draw:shuffle([...S.deck,...(st.cards||[]).map(c=>ALLY+c)]),allyCards:[...(st.cards||[])],allyRx:allyRx(st),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,
   tactic:'none',pend:[],ext:{},fired:{},maxChain:0,hpStart:S.hero.hp,played:0,units:0,spells:0,sig:{unit:0,spell:0}};
- B.k=en.k||1;B.shotMul=en.shot||1;B.rhythm=en.rhythm||null;B.phases=en.phases||null;if(en.par)B.par=en.par;
+ B.k=en.k||1;B.shotMul=en.shot??1;B.rhythm=en.rhythm||null;B.phases=en.phases||null;if(en.par)B.par=en.par;
  if(st.ally)S.lastAllyO=o.id;if(B.par==null&&parNow(o)!=null)B.par=parNow(o);S.battle=B;S.screen='battle';sel=null;
  if(!G.sim)B.allyRx.forEach(k=>see('rx',k));
  sfx(o.boss?'boss':'battle');if(o.boss)log(`${CH().boss.n}：${CH().boss.desc}`);
@@ -3316,8 +3316,10 @@ function checkEnd(){const B=S.battle;if(B.over)return true;
  if(S.hero.hp<=0){B.over='lose';busy=true;setTimeout(loseBattle,G.fast?0:600);return true}
  return false}
 // Ordinary commanders fire at 林彪 every second turn; the boss fires at 林彪 and every unit of ours each turn.
-const shotDmg=B=>Math.max(1,Math.round((1+Math.floor(B.turn/5))*(B.shotMul||1)));
-function bossDmg(B){return Math.max(1,Math.round((CH().boss.dmg+Math.floor(B.turn/5))*(B.shotMul||1)))}
+// The commander's fire is fixed per fight: the calibrated shot (B.shotMul, the encounter's shot), rounded; 0 fires nothing. It does not
+// grow with the turn (his words, Dec 24 2026: 不要搞逐轮放大。应该固定).
+const shotDmg=B=>Math.max(0,Math.round(B.shotMul??1));
+function bossDmg(B){return Math.max(0,Math.round(CH().boss.dmg*(B.shotMul??1)))}
 // One attack's animation: whoever carries a gun fires from where it stands (FX draws the fire and the hit), blades lunge at
 // the target; the target is marked.
 async function anim(a,t,side){if(G.sim)return;const B=S.battle;unAnim();a.lunge=kindOf(a)!=='blade'?'shoot lk-'+kindOf(a):side==='p'?'up':'down';B.lungeAt=Date.now();if(t)t.tgt=1;else if(side==='p')B.cmd.tgt=1;else B.heroTgt=1;unitSfx(a);render();fxAttack(a,t,side);await sleep(260)}
@@ -3344,8 +3346,8 @@ async function endTurn(){
  unAnim();
  if(checkEnd())return;
  // enemy attacks: each front enemy hits our front unit in its lane, or 林彪 if the lane is empty
- if(B.boss){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);await cmdFire('heavy');const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
- else if(B.turn%2===0){castBanner(B,'💥','敌军放冷枪');await cmdFire('rifle');const hd=hitHero(B,shotDmg(B));log(`敌军放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
+ if(B.boss&&bossDmg(B)>0){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);await cmdFire('heavy');const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
+ else if(!B.boss&&B.turn%2===0&&shotDmg(B)>0){castBanner(B,'💥','敌军放冷枪');await cmdFire('rifle');const hd=hitHero(B,shotDmg(B));log(`敌军放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
  for(let L=0;L<5&&!B.over;L++)for(const ei of [L,L+5]){const e=B.e[ei];if(!e||e.hp<=0||e.sick||B.over)continue;const r=RNG(e);if(!hitsFrom(e,ei))continue;const raw=effAtk(e),ui=tgtIdx(B.p,L,r),u=ui>=0?B.p[ui]:null;await anim(e,u,'e');if(B.over)return;
   if(stN(e,'bw'))[L-1,L+1].forEach(x=>{const ne=x>=0&&x<5?B.e[x]:null;if(ne&&ne!==e&&ne.hp>0){hurt(ne,stN(e,'bw'));log(`混乱：第 ${L+1} 线的${e.n}误伤第 ${x+1} 线的${ne.n}，${stN(e,'bw')} 点。`)}});
   aoeHit(B,e,L,raw,r);
@@ -3409,7 +3411,7 @@ function battleHTML(){
  <div class="bwrap"><div class="bmain"><div class="field${B.shakeAt&&Date.now()-B.shakeAt<600?' shake':''}">${(()=>{const c=B.combo;if(!c||Date.now()-c.at>2200)return '';return `<div class="combobanner" style="animation-delay:-${Date.now()-c.at}ms;font-size:${Math.round(Math.min(46,16+5*c.n.length+(c.max||0)*0.4))}px">${comboTitle(c.n.slice(0,6))}</div>`})()}${castFxHTML(B)}<div class="fz">
   <div data-k="cmd" class="cmd foecmd ${fxOn(C.fx,C.fxAt)?'hit':''} ${C.tgt?'tgtd':''}" data-a="insp" data-i="cmd" role="button" tabindex="0"><span class="tok boss pic art-cmd" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 本部兵力 ${Math.max(0,C.hp)}/${C.max}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}${pendChips(x=>x[0]==="K"||x[0]==="cmd")}</span>${popsHTML(C)}</div>
-   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:`<br>冷枪：${B.turn%2===0?'本回合':'下回合'}结束时对林彪 ${shotDmg(B)} 点`}</div></div>
+   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?(bossDmg(B)?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:''):shotDmg(B)?`<br>冷枪：${B.turn%2===0?'本回合':'下回合'}结束时对林彪 ${shotDmg(B)} 点`:''}</div></div>
   ${rowHTML(B.e,1,1,slot)}${rowHTML(B.e,0,1,slot)}
   <div class="mid"><span></span><span>${mid}</span><span></span></div>
   ${rowHTML(B.p,0,0,slot)}${rowHTML(B.p,1,0,slot)}
