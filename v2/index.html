@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.3.6</title>
+<title>中国内战 v2.3.7</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1342,7 +1342,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.3.6';
+const VERSION='v2.3.7';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1682,7 +1682,6 @@ Object.assign(JI,{
  weidian:{n:'围点打援',kind:'trunk',in:['ya','dy'],outs:['K']},
  dituiwo:{n:'敌退我进',kind:'trunk',kill:1,in:['pos','ku'],outs:['K','pos']},
  jiaohuo:{n:'缴获',kind:'trunk',kill:1,in:['ku'],outs:['sup']},
- wangfeng:{n:'望风而逃',kind:'aura',in:[],outs:[]},
 });
 // Board effects (auras) of our units, as data: a unit card names its aura (aura:<k>, a JI entry of kind aura for its name),
 // and while one such unit is on the board the rules below hold. Generic code reads them (auraN, killFoe, auraMiss, lapseOn,
@@ -1696,7 +1695,9 @@ Object.assign(JI,{
 //         enemy commander next turn; the remainder is kept in B[rem] for the next breakthrough
 //  lapse  an effect written for an enemy that is gone (a next-turn status, a share of a 扩大战果) lands on the nearest enemy;
 //         a next-turn status with no enemy left gives every rest.div stacks as 1 rest.st to the enemy commander
-const AURA={wangfeng:{g:'flee',sts:FOE_ST,death:{div:2,rest:{st:'K',div:2}},miss:{st:'K',div:2,rem:'kRem'},lapse:{rest:{st:'K',div:2}}}};
+// 望风而逃 is no 战术 (his words, Dec 24 2026: 我以为我已经说了很多次要删掉这个战术，改成卡片): it is the on-board ability of
+// cards that carry aura:'wangfeng' (红军宣传队), read here by the death, breakthrough and lapse code.
+const AURA={wangfeng:{n:'望风而逃',g:'flee',sts:FOE_ST,death:{div:2,rest:{st:'K',div:2}},miss:{st:'K',div:2,rem:'kRem'},lapse:{rest:{st:'K',div:2}}}};
 const auraN=(B,k)=>B?[...new Set(B.p.filter(Boolean))].filter(u=>(CARDS[u.cid||u.id]||{}).aura===k).length:0;
 const lapseOn=B=>Object.keys(AURA).find(k=>AURA[k].lapse&&auraN(B,k)>0);
 // Every 战术 reads like a card ability: one frame for when it fires (攻击时 / 消灭目标时 / 敌军被消灭时), the
@@ -1720,8 +1721,8 @@ const HT={a:tg(SYMG.S,'攻击者'),t:tg(SYMG.T,'目标'),L:tg(SYMG.cell,'攻击�
 const extT=J=>tg(SYMG.ext,`「${J.n}·${EXT_N}」`),inT=['；这张牌洗入牌库'];
 // The text of an aura, read off AURA: the clause on the unit card, and the rows of its JI entry (codex, battle legend).
 const partW=d=>d===2?'一半':`${d} 分之一`,partC=d=>d===2?'½':`/${d}`,divW=d=>d===2?'减半':`除以 ${d}`;
-function auraClause(k){const A=AURA[k];return mkCl('aura',['在场时：',tg(SYMG[A.g],JI[k].n),`。敌军被消灭时，它的${A.sts.map(x=>ST[x].n).join('、')}传给场上最近的敌军；场上每有一个这样的部队，传过去的多${partW(A.death.div)}`])}
-function auraRows(k){const A=AURA[k],D=A.death,M=A.miss,n=JI[k].n;const fs=A.sts.flatMap((x,i)=>[i?'、':'',BR,tSt(x)]);
+function auraClause(k){const A=AURA[k];return mkCl('aura',['在场时：',tg(SYMG[A.g],A.n),`。敌军被消灭时，它的${A.sts.map(x=>ST[x].n).join('、')}传给场上最近的敌军；场上每有一个这样的部队，传过去的多${partW(A.death.div)}`])}
+function auraRows(k){const A=AURA[k],D=A.death,M=A.miss,n=A.n;const fs=A.sts.flatMap((x,i)=>[i?'、':'',BR,tSt(x)]);
  return [mkCl('aura',['它身上的',...fs,'，',BR,tg(SYMG.to),BR,tg(SYMG.near,'最近的敌军'),'加上同样的状态，层数',{c:'×',z:'乘以'},tg(SYMG[A.g],`场上有${n}的部队数`),{c:`<b>${partC(D.div)}</b>`,z:`再${divW(D.div)}`},'（四舍五入，至少 1 层）；还没生效的下回合状态原样转过去，在下回合开始时转给那时最近的敌军（先找前排，战线离它最近的；一样近时取左边的；前排没有敌军才找后排）。场上没有别的敌军时，这些状态合计每',BR,{c:`｜${D.rest.div}`,z:` ${D.rest.div}`},' 层，',BR,tg(SYMG.to),BR,'敌方将领',tSt(D.rest.st),tn(1)],['敌军被',tg(SYMG.kill,'消灭'),'时']),
   mkCl('aura',['攻击本该给目标的',...fs,'合计每',BR,{c:`｜${M.div}`,z:` ${M.div}`},' 层，',BR,tg(SYMG.to),BR,'敌方将领',tg(SYMG.next,`「${n}」`),{z:'+1'},'（下回合每层变成 1 层',tSt(M.st),{c:'<b>1</b>'},'）'],['我方部队突破打到',tg(SYMG.cmd,'敌方将领'),'时'])]}
 // rows: {fr, when (the trigger's words), zh (the effect), sym, toks}; html false gives the words alone.
@@ -1898,7 +1899,7 @@ const CHAPTERS=[
  outro:[['旁白','贺胜桥一战，吴佩孚的主力全线溃败。他亲手处决退兵的军官，也挡不住溃逃的部队。'],['你','下一站，武昌。']],
  main:[
   {k:'talk',npc:'farmer',t:'拜访农民协会',d:'到根据地北边，和农民协会会长谈谈。',reward:{relicKey:'phoenix'},done:[['农民协会会长','乡亲们凑了一批新兵，花名册交给你。部队打散了，还能靠他们重新集结一次。'],['农民协会会长','渌田和攸县的敌军天天抓夫抢粮，求{you}先打掉他们！']]},
-  {k:'defeat',targets:['lutian','youxian'],t:'解放渌田、攸县',d:'消灭根据地附近渌田和攸县的敌军。',reward:{gold:150,rx:'wangfeng'},done:[['农民协会会长','好！乡亲们都看见了：北洋兵一见身边的人倒下，自己就先慌了，压着的、乱了的、吓破胆的，全往旁边的队伍里挤。'],['你','那就打倒一个，让他的慌乱传给下一个。'],['农民协会会长','往北翻过山口就是醴陵，那里的守军最硬。'],['农民协会会长','党代表在山那边等你。']]},
+  {k:'defeat',targets:['lutian','youxian'],t:'解放渌田、攸县',d:'消灭根据地附近渌田和攸县的敌军。',reward:{gold:150},done:[['农民协会会长','好！乡亲们都看见了：北洋兵一见身边的人倒下，自己就先慌了，压着的、乱了的、吓破胆的，全往旁边的队伍里挤。'],['你','那就打倒一个，让他的慌乱传给下一个。'],['农民协会会长','往北翻过山口就是醴陵，那里的守军最硬。'],['农民协会会长','党代表在山那边等你。']]},
   {k:'talk',npc:'rep',t:'会见党代表',d:'拿下醴陵、浏阳，到西北角找党代表。',reward:{gold:100,xp:12},done:[['党代表','平江守着汨罗江上唯一的桥，过江只能先打平江。'],['党代表','过了平江是汀泗桥，再经通城就到贺胜桥，吴佩孚亲自坐镇。']]},
   {k:'defeat',targets:['pingjiang','tingsi'],t:'攻克平江、汀泗桥',d:'过桥拿下平江，再攻下东边的汀泗桥。',reward:{gold:200,maxHp:5},done:[['旁白','汀泗桥天险被独立团夜袭拿下。北洋军退守贺胜桥。']]},
   {k:'boss',t:'击溃吴佩孚',d:'经通城攻入东北角的贺胜桥，击溃吴佩孚。'},
@@ -2394,7 +2395,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.3.6','「集火」让敌军部队减员，改用自己的符号 💔；🩸 只表示敌方将领的卫队减员。符号说明列出卡牌上用到的全部符号，一个符号只有一个意思。「望风而逃」的战术说明改正：传给最近敌军的层数随场上望风而逃部队的数目变化。部队攻击留下的 ⏱️ 下回合状态都标出是哪支部队留下的。战术牌、抽牌、敌军三个符号换成和其他符号同一套画法。'],['v2.3.5','卡牌缩略图的符号和完整说明的文字改由同一份描述生成，两边的符号一一对应：完整说明里每个符号都印在它的词前面，缩略图里的符号在完整说明里都找得到。战术的说明也一样。'],['v2.3.4','大地图上一块地只画一方的颜色：交锋时不再有几方的边线叠在一起；打广宁不再顺带占走八属联军的一角。'],
+const CHANGELOG=[['v2.3.7','望风而逃不再出现在战术里：百科的战术一栏和战术说明都去掉了它；它只是红军宣传队这类牌在场时的能力，写在牌上。'],['v2.3.6','「集火」让敌军部队减员，改用自己的符号 💔；🩸 只表示敌方将领的卫队减员。符号说明列出卡牌上用到的全部符号，一个符号只有一个意思。「望风而逃」的战术说明改正：传给最近敌军的层数随场上望风而逃部队的数目变化。部队攻击留下的 ⏱️ 下回合状态都标出是哪支部队留下的。战术牌、抽牌、敌军三个符号换成和其他符号同一套画法。'],['v2.3.5','卡牌缩略图的符号和完整说明的文字改由同一份描述生成，两边的符号一一对应：完整说明里每个符号都印在它的词前面，缩略图里的符号在完整说明里都找得到。战术的说明也一样。'],['v2.3.4','大地图上一块地只画一方的颜色：交锋时不再有几方的边线叠在一起；打广宁不再顺带占走八属联军的一角。'],
 ['v2.3.3','命令牌的符号和文字对上了：打在格子上的命令（如构筑工事）用格子的符号📍，不再用表示我方部队的小红旗；完整说明的开头也印出同一个符号。'],['v2.3.2','修正自动战斗把近战部队放在自己部队后面：后排的近战部队打不到敌人，现在旁边还有空着的前排时先放前排；远程部队先放空着的后排。'],['v2.3.1','打出「总攻」后本回合立刻结束，手里没出的牌照常弃掉，所以「总攻」要留到最后出；原来打出「总攻」的那一回合不再洗入新「总攻」的规定取消了。战术每触发一次，就洗进一张新的「扩大战果」，不再记在已有的那张上。新的中立命令牌「战地电话」：1 补给，抽 4 张牌，打下醴陵以后才会遇到。战斗中查看我方部队时，同时列出它所在格子的工事和侦察；空着但有工事或侦察的格子也能点开查看。各场的敌军和敌将兵力按新规则重新校准。'],['v2.3.0','战术触发后不再等到下回合自动生效，而是把产出记在一张同名的命令牌「战术名·扩大战果」上，洗进牌库；这一场里已经有这张牌时，就记在那张牌上。这张牌不花补给，抽到打出时，记下的状态才落下；记给的部队已经不在场时，那一份作废。打出「扩大战果」后，这张牌离开本场，并洗入一张「战术名·总攻」：它要花很多补给，只打敌方将领的卫队、不打敌军部队，按场上这个战术的状态怎么摆计算减员，不会用掉状态；打一次就离开本场，下次打出同一个战术的「扩大战果」时再洗入一张，打出「总攻」的那一回合不会。指挥员喊这两种牌时会带上牌名。百科里多了「战术」一栏。各场的敌军和敌将兵力按新规则重新校准。'],['v2.2.34','剧情窗口都看完以后，大地图才开始改画。'],
 ['v2.2.33','修正 Windows 上 Chrome 和 Edge 玩到一半崩溃（STATUS_BREAKPOINT）：浏览器在回收一种会变色的字体时出错，现在不再用这个功能。'],
 ['v2.2.32','改了两句介绍叶挺的台词，不再暗示林彪原先不认识他。'],
@@ -2693,13 +2694,13 @@ function lvRemoveHTML(){const cnt=countDeck();
 const STORY={
  '渌田':{cards:[],lines:[['农民协会会长','赣军唐福山部守在渌田，枪多，人不多。'],['你','独立团自己就能拿下。']]},
  '攸县':{ally:'唐生智',cards:['vet','vet','mortar','mortar','shell','shell','nongjun','nongjun'],rx:['r0','r1'],lines:[['唐生智','{you}，刘志陆手下的粤军谢文炳部占着攸县，第八军被他缠住了。'],['唐生智','我的老兵能先立功，炮击能压住敌人。立功加上工事，敌人就会被火力封锁；工事加上压制，他们就会溃乱。工事得靠你的工兵。']]},
- '醴陵':{ally:'陈铭枢',cards:['dare','dare','plain','plain','leaflet','leaflet','mortar'],rx:['r0','r1','r2','r3','wangfeng'],lines:[['陈铭枢','唐福山的赣军从江西开过来守醴陵，是这一路最硬的一块。'],['陈铭枢','敢死队冲上去，敌人一乱就收不住。被压制又溃乱的敌人跑不出包围，打死一个，他身上的乱子就传给下一个。']]},
- '浏阳':{ally:'农民自卫军',cards:['nongjun','nongjun','nongjun','leaflet','leaflet','plain'],rx:['r4','r5','r6','r7','wangfeng'],lines:[['农军队长','浏阳的骑兵抢了三个村子。'],['农军队长','我们的梭镖戳不死人，可能让他们心慌。心慌又混乱的骑兵，正好给你的人立功。']]},
+ '醴陵':{ally:'陈铭枢',cards:['dare','dare','plain','plain','leaflet','leaflet','mortar'],rx:['r0','r1','r2','r3'],lines:[['陈铭枢','唐福山的赣军从江西开过来守醴陵，是这一路最硬的一块。'],['陈铭枢','敢死队冲上去，敌人一乱就收不住。被压制又溃乱的敌人跑不出包围，打死一个，他身上的乱子就传给下一个。']]},
+ '浏阳':{ally:'农民自卫军',cards:['nongjun','nongjun','nongjun','leaflet','leaflet','plain'],rx:['r4','r5','r6','r7'],lines:[['农军队长','浏阳的骑兵抢了三个村子。'],['农军队长','我们的梭镖戳不死人，可能让他们心慌。心慌又混乱的骑兵，正好给你的人立功。']]},
  '平江':{ally:'张发奎',cards:['hmg','hmg','vet','vet','shell','shell','plain','dong'],rx:['r0','r1','r2','r3','zhuiji','baojie'],lines:[['张发奎','平江守着汨罗江上唯一的桥，陆沄在城里修了三道工事。'],['张发奎','打得越顺，捷报越多；捷报配上工事，一次整风运动就能让全线立功。']]},
- '通城':{ally:'工人纠察队',cards:['nongjun','nongjun','mortar','mortar','plain','plain'],rx:['r4','r5','r6','r7','jiaohuo','wangfeng'],lines:[['纠察队长','通城的湘军王献臣部囤了一仓库的子弹。'],['纠察队长','打垮溃乱的敌人，他们的东西就是我们的补给。']]},
+ '通城':{ally:'工人纠察队',cards:['nongjun','nongjun','mortar','mortar','plain','plain'],rx:['r4','r5','r6','r7','jiaohuo'],lines:[['纠察队长','通城的湘军王献臣部囤了一仓库的子弹。'],['纠察队长','打垮溃乱的敌人，他们的东西就是我们的补给。']]},
  '汀泗桥':{ally:'张发奎',cards:['dare','dare','hmg','mortar','mortar','leaflet','leaflet','shell','fenh'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','weidian'],lines:[['张发奎','汀泗桥三面是水，宋大霈在桥头架满了机枪。'],['张发奎','把他们压住、打乱、吓住，敌将就压不住手下；再派人穿插过去，一刀砍到他的指挥部。']]},
  '咸宁':{ally:'李宗仁',cards:['vet','vet','hmg','hmg','shell','plain','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','dituiwo','baojie'],lines:[['李宗仁','北洋军的残部往咸宁收拢，铁甲车在铁路上掩护他们。铁甲车皮厚，可它离不开铁路。'],['李宗仁','咬住他们，打垮一个就往前追一段。第七军的重机枪给你压阵。']]},
- '贺胜桥':{ally:'李宗仁',cards:['dare','dare','hmg','hmg','shell','shell','mortar','leaflet','plain','dong','zgong','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','wangfeng','zhuiji','weidian'],lines:[['李宗仁','吴佩孚亲自上了贺胜桥，督战队在后面架着大刀。'],['李宗仁','他的兵心里都在打鼓。捷报一到，政治攻势就能让他们抗命；抗命越多，斩首越狠。']]},
+ '贺胜桥':{ally:'李宗仁',cards:['dare','dare','hmg','hmg','shell','shell','mortar','leaflet','plain','dong','zgong','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','zhuiji','weidian'],lines:[['李宗仁','吴佩孚亲自上了贺胜桥，督战队在后面架着大刀。'],['李宗仁','他的兵心里都在打鼓。捷报一到，政治攻势就能让他们抗命；抗命越多，斩首越狠。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
 const CMD_NAMES={'渌田':'赣军唐福山部','攸县':'粤军谢文炳部','醴陵':'赣军唐福山部','浏阳':'浏阳守军','平江':'北洋守将陆沄','通城':'湘军王献臣','汀泗桥':'北洋军宋大霈','咸宁':'北洋军残部','贺胜桥':'吴佩孚'};
@@ -2925,14 +2926,14 @@ function playSpell(i,t){const B=S.battle;if(isSkill(B.hand[i]))return useSkillOn
 
 // ---------- death and the end ----------
 function killFoe(B,i){const u=B.e[i];B.e.forEach((x,k)=>{if(x===u)B.e[k]=null});scOf(B).kills++;log(`第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}被消灭。`);
- Object.keys(AURA).forEach(k=>{const A=AURA[k],D=A.death,m=auraN(B,k);if(!D||!m)return;const nx=nearestFoe(B,LN(i)),nm=JI[k].n;let rest=0;const moved=[];
+ Object.keys(AURA).forEach(k=>{const A=AURA[k],D=A.death,m=auraN(B,k);if(!D||!m)return;const nx=nearestFoe(B,LN(i)),nm=AURA[k].n;let rest=0;const moved=[];
   A.sts.forEach(s=>{let n=stN(u,s);if(!n)return;n=Math.max(1,Math.round(n*m/D.div));if(nx){addSt(nx,s,n,u.d[s]);moved.push(`${ST[s].n} ${n}`)}else rest+=n});
   if(moved.length){B.fired[k]=(B.fired[k]||0)+1;log(`${nm}：${moved.join('、')}传给第 ${LN(B.e.indexOf(nx))+1} 线的${nx.n}。`)}
   const r=Math.floor(rest/D.rest.div);if(r){addSt(B.cmd,D.rest.st,r,1);log(`${nm}：场上没有敌军，${B.cmd.n}的${ST[D.rest.st].n} +${r}。`)}})}
 // An attack that breaks through: of the statuses it would have put on its target (miss: [status, n]), every div stacks make one
 // next-turn status on the enemy commander while an aura with miss is on the board.
 function auraMiss(B,miss){Object.keys(AURA).forEach(k=>{const A=AURA[k],M=A.miss;if(!M||!auraN(B,k))return;const sum=miss.filter(([s])=>A.sts.includes(s)).reduce((a,[,n])=>a+n,0);if(!sum)return;
- B[M.rem]=(B[M.rem]||0)+sum;const n=Math.floor(B[M.rem]/M.div);B[M.rem]-=n*M.div;if(n){B.pend.push([M.st,null,n,0,JI[k].n]);log(`${JI[k].n}：${B.cmd.n}的${ST[M.st].n}将 +${n}（下回合）。`)}})}
+ B[M.rem]=(B[M.rem]||0)+sum;const n=Math.floor(B[M.rem]/M.div);B[M.rem]-=n*M.div;if(n){B.pend.push([M.st,null,n,0,AURA[k].n]);log(`${AURA[k].n}：${B.cmd.n}的${ST[M.st].n}将 +${n}（下回合）。`)}})}
 function cleanup(noEnd){const B=S.battle;
  for(let i=0;i<10;i++){const u=B.e[i];if(u&&u.hp<=0)killFoe(B,i)}
  for(let i=0;i<10;i++){const u=B.p[i];if(u&&u.hp<=0){B.p[i]=null;scOf(B).lost++;log(`第 ${LN(i)+1} 线的${u.n}被打散，撤下去整补，这张牌进入弃牌堆。`);B.disc.push(u.cid)}}
