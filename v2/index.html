@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.2.18</title>
+<title>中国内战 v2.2.22</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -13,7 +13,7 @@
 --grass:#a9c07a;--forest:#5f8a4a;--water:#5d9ac4;--mount:#9a8a78;--fog:#3a2f22}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--t-print);overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:40px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:0;padding:8px 14px;min-height:40px}
 button:hover:not(:disabled){border-color:var(--gold)}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
@@ -24,21 +24,21 @@ h1,h2,h3{margin:0;line-height:1.1}
 .mute{color:var(--mute)}
 .small{font-size:14px}
 /* title */
-.title{min-height:88vh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#c23b2e55,transparent 60%),linear-gradient(#2a1d10,#15110c);color:#efe4cc;border-radius:16px;padding:32px 16px}
+.title{min-height:88vh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 30%,#c23b2e55,transparent 60%),linear-gradient(#2a1d10,#15110c);color:#efe4cc;padding:32px 16px}
 .title h1{font-size:clamp(56px,12vw,120px);color:#f2c14e;text-shadow:0 4px 0 #6b1a12}
 .title p{max-width:560px;margin:12px auto 24px;color:#d9c9a8}
 .banners{display:flex;gap:10px;justify-content:center;margin:18px 0}
 /* layout */
 .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .top h2{font-size:28px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.stat{background:var(--panel);border:1px solid var(--line);padding:4px 12px;font-size:14px;white-space:nowrap}
 .stat b{color:var(--red)}
-.mapscroll{overflow:auto;border-radius:10px}
+.mapscroll{overflow:auto}
 .mapwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
 @media(max-width:860px){.mapwrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.map{width:640px}.map .t{font-size:20px}}
-.map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));border:3px solid #5a4126;border-radius:10px;overflow:hidden;aspect-ratio:16/12;user-select:none;background:var(--fog)}
-.t{position:relative;border:0;border-radius:0;padding:0;min-height:0;display:grid;place-items:center;font-size:clamp(11px,2.2vw,22px);font-weight:900;background:var(--grass);box-shadow:inset 0 0 0 .5px #0002}
+.map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));border:3px solid #5a4126;overflow:hidden;aspect-ratio:16/12;user-select:none;background:var(--fog)}
+.t{position:relative;border:0;padding:0;min-height:0;display:grid;place-items:center;font-size:clamp(11px,2.2vw,22px);font-weight:900;background:var(--grass);box-shadow:inset 0 0 0 .5px #0002}
 .t.f{background:radial-gradient(circle at 35% 35%,#ffffff18 0 18%,transparent 20%),radial-gradient(circle at 70% 65%,#00000022 0 20%,transparent 22%),var(--forest)}
 .t.w{background:repeating-linear-gradient(160deg,#ffffff22 0 2px,transparent 2px 9px),var(--water);cursor:default}
 .t.m{background:linear-gradient(135deg,transparent 45%,#ffffff33 46% 50%,transparent 51%),var(--mount);cursor:default}
@@ -47,48 +47,48 @@ h1,h2,h3{margin:0;line-height:1.1}
 .t.path::after{content:"";position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
 .t.path.far::after{background:var(--red)}
 .t.dest{outline:3px solid #fff;outline-offset:-3px}
-.tok{width:82%;aspect-ratio:1;border-radius:50% 50% 45% 45%;display:grid;place-items:center;color:#fff;line-height:1;box-shadow:0 2px 0 #0005;position:relative}
+.tok{width:82%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;line-height:1;box-shadow:0 2px 0 #0005;position:relative}
 .tok.hero{background:radial-gradient(circle at 35% 30%,#ffe9a3,#c98a10);color:#5a2a00;border:2px solid #fff;z-index:2}
 .tok.mon{background:#8e2a20;border:2px solid #3a0d08}
 .tok.boss{background:#2b1640;border:2px solid #e0a526;color:#f2c14e}
-.tok.town{background:#2d6aa8;border:2px solid #f2c14e;border-radius:6px}
-.tok.mine{background:#6b5a3a;border:2px solid #e0a526;border-radius:6px}
+.tok.town{background:#2d6aa8;border:2px solid #f2c14e;border-radius:0}
+.tok.mine{background:#6b5a3a;border:2px solid #e0a526;border-radius:0}
 .tok.mine.own{background:#2d6aa8}
-.tok.chest{background:#e0a526;color:#5a2a00;border-radius:6px;width:62%}
-.tok.shrine{background:#5b3d8c;border-radius:6px}
+.tok.chest{background:#e0a526;color:#5a2a00;border-radius:0;width:62%}
+.tok.shrine{background:#5b3d8c;border-radius:0}
 .tok.well{background:#2a8a8a;border-radius:50%}
-.tok.altar{background:#8c3d6b;border-radius:6px}
-.tok .n{position:absolute;right:-4px;bottom:-4px;font-size:.5em;background:#000;color:#fff;border-radius:6px;padding:1px 3px}
+.tok.altar{background:#8c3d6b;border-radius:0}
+.tok .n{position:absolute;right:-4px;bottom:-4px;font-size:.5em;background:#000;color:#fff;border-radius:0;padding:1px 3px}
 .side{display:flex;flex-direction:column;gap:10px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box{background:var(--panel);border:1px solid var(--line);padding:12px}
 .box h3{font-size:17px;margin-bottom:6px}
-.bar{height:10px;border-radius:5px;background:#0003;overflow:hidden}
+.bar{height:10px;background:#0003;overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--red)}
 .bar.g>i{background:var(--gold)}
 .bar.b>i{background:var(--blue)}
 /* cards */
 .cards{display:flex;gap:8px;flex-wrap:wrap}
-.card{width:118px;min-height:166px;border-radius:10px;border:2px solid #5a4126;background:linear-gradient(#fbf4e2,#eadbb8);color:#2a1d10;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;position:relative;font-size:12px;line-height:1.3}
+.card{width:118px;min-height:166px;border:2px solid #5a4126;background:linear-gradient(#fbf4e2,#eadbb8);color:#2a1d10;padding:6px;display:flex;flex-direction:column;gap:3px;text-align:left;position:relative;font-size:12px;line-height:1.3}
 .card.spell{background:linear-gradient(#ece3fb,#cdbbe8);border-color:#4a3570}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 8px 16px #0005}
 .card.cant{filter:grayscale(.7);opacity:.6}
 .card .cost{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;border:2px solid #fff}
 .card .nm{font-weight:900;font-size:14px;text-align:center;margin-top:4px}
-.card .art{height:52px;display:grid;place-items:center;font-size:36px;font-weight:900;border-radius:6px;background:#5a412622;color:#5a2a00}
+.card .art{height:52px;display:grid;place-items:center;font-size:36px;font-weight:900;border-radius:0;background:#5a412622;color:#5a2a00}
 .card.spell .art{background:#4a357022;color:#3b2070}
 .card .kw{font-size:11px;color:#7a2a1a;font-weight:700}
 .card .ah{display:flex;justify-content:space-between;font-weight:900;font-size:15px;margin-top:auto}
 .card .ah span:first-child{color:#a0301f}.card .ah span:last-child{color:#2f6a2a}
 .card .price{font-size:12px;text-align:center;font-weight:700;color:#7a5200}
 /* battle */
-.field{display:grid;gap:10px;background:linear-gradient(var(--forest),var(--grass));border:3px solid #5a4126;border-radius:14px;padding:12px}
-.cmd{display:flex;gap:12px;align-items:center;background:#0006;color:#fff;border-radius:10px;padding:8px 12px;cursor:default;border:2px solid transparent;text-align:left;width:100%}
+.field{display:grid;gap:10px;background:linear-gradient(var(--forest),var(--grass));border:3px solid #5a4126;padding:12px}
+.cmd{display:flex;gap:12px;align-items:center;background:#0006;color:#fff;padding:8px 12px;cursor:default;border:2px solid transparent;text-align:left;width:100%}
 .cmd.tg{border-color:var(--gold);cursor:pointer;animation:pulse 1s infinite}
 .cmd .bar{flex:1}
 .lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.slot{min-height:118px;border-radius:10px;border:2px dashed #ffffff55;background:#0002;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;color:#fff;position:relative}
+.slot{min-height:118px;border:2px dashed #ffffff55;background:#0002;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;color:#fff;position:relative}
 .slot.tg{border:2px solid var(--gold);background:#e0a52633;cursor:pointer;animation:pulse 1s infinite}
-.cr{width:100%;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fbf4e2;color:#2a1d10;border:2px solid #2d6aa8}
+.cr{width:100%;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fbf4e2;color:#2a1d10;border:2px solid #2d6aa8}
 .cr.e{border-color:#8e2a20;background:#f3dccf}
 .cr .ch{font-size:30px;font-weight:900;line-height:1.1}
 .cr .nm{font-size:12px;font-weight:700;text-align:center}
@@ -99,7 +99,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .cr.sick .ch::after{content:"z";font-size:12px;vertical-align:super;color:#2d6aa8}
 .cr.hit{animation:hit .35s}
 .cr.atk{transform:scale(1.08);box-shadow:0 0 0 3px var(--gold)}
-.dmg{position:absolute;top:4px;right:6px;color:#fff;background:var(--red);border-radius:6px;padding:0 5px;font-weight:900;font-size:14px;animation:rise .8s forwards}
+.dmg{position:absolute;top:4px;right:6px;color:#fff;background:var(--red);padding:0 5px;font-weight:900;font-size:14px;animation:rise .8s forwards}
 .dmg.heal{background:var(--green)}
 .mid{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;gap:8px;flex-wrap:wrap}
 .hand{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:14px;min-height:190px}
@@ -107,7 +107,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .energy{display:flex;gap:4px}
 .energy i{width:18px;height:18px;border-radius:50%;background:#0003;border:2px solid var(--blue)}
 .energy i.on{background:var(--blue)}
-.log{max-height:150px;overflow:auto;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.log{max-height:150px;overflow:auto;font-size:14px;background:var(--panel);border:1px solid var(--line);padding:8px}
 .log div{border-bottom:1px dotted var(--line);padding:2px 0}
 .bwrap{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
 @media(max-width:860px){.bwrap{grid-template-columns:minmax(0,1fr)}.cr .kw{display:none}.cr .nm{font-size:11px}.lanes{gap:4px}.field{padding:8px}.slot{min-height:96px}.cr .ch{font-size:22px}.card{width:100px;min-height:150px}.card .art{height:40px;font-size:28px}}
@@ -121,7 +121,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .blds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .bld{display:flex;flex-direction:column;gap:6px}
 .bld.done{border-color:var(--green)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1d10;color:#efe4cc;padding:10px 16px;border-radius:10px;z-index:20;max-width:90vw;box-shadow:0 6px 20px #0006}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1d10;color:#efe4cc;padding:10px 16px;z-index:20;max-width:90vw;box-shadow:0 6px 20px #0006}
 /* Written by game/type/build.py from game/type/type.json. Do not edit. */
 @font-face{font-family:"T brush";src:url(static/fonts/brush.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"T fangsong";src:url(static/map/font.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -153,7 +153,7 @@ h1,h2,h3{margin:0;line-height:1.1}
 .tok.npc{background:#e8dcc0;color:#2a1d10;border:2px solid #2d6aa8;border-radius:50%}
 .tok.npc.q::after{content:"!";position:absolute;top:-8px;right:-6px;background:#e0a526;color:#2a1d10;border-radius:50%;width:1em;height:1em;display:grid;place-items:center;font-size:.6em;border:1px solid #2a1d10}
 .tok.item{background:#f2c14e;color:#5a2a00;border-radius:50%;width:60%;box-shadow:0 0 8px #f2c14e}
-.tok.obel{background:#4a5a7a;border-radius:4px 4px 0 0;width:50%}
+.tok.obel{background:#4a5a7a;border-radius:0;width:50%}
 .tok.obel.on{background:#7ab8ff;color:#08203a;box-shadow:0 0 10px #7ab8ff}
 .tok.boss.seal{box-shadow:0 0 0 3px #7a4ab8,0 0 12px #7a4ab8}
 .quest{border-left:4px solid var(--gold);padding-left:8px;margin:6px 0}
@@ -163,24 +163,24 @@ h1,h2,h3{margin:0;line-height:1.1}
 .fac .box{display:flex;flex-direction:column;gap:8px;text-align:left}
 .fac .box.on{border:3px solid var(--gold)}
 .fac .units{display:flex;gap:4px;flex-wrap:wrap}
-.fac .units span{width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:#5a412622;font-weight:900;font-size:20px}
+.fac .units span{width:34px;height:34px;display:grid;place-items:center;background:#5a412622;font-weight:900;font-size:20px}
 .story{white-space:pre-line;line-height:1.8}
 .speaker{font-weight:700;color:var(--red)}
-.page{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.page{background:var(--panel);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
 .page h1{font-size:clamp(34px,6vw,52px)}
 .mutebtn{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.card .abt{font-size:11px;line-height:1.3;color:#3b2a10;background:#e0a52622;border-radius:4px;padding:2px 3px}
+.card .abt{font-size:11px;line-height:1.3;color:#3b2a10;background:#e0a52622;padding:2px 3px}
 .card .abt b{color:#7a2a1a}
 .card{min-height:190px}
 .tok.portal{background:radial-gradient(circle,#e8d4ff 0 15%,#8a5ad8 40%,#3a1a6a 75%);border-radius:50%;border:2px solid #c9a8ff;color:#fff;box-shadow:0 0 10px #a77cff}
 .tok.portal.exit{background:radial-gradient(circle,#ddd 0 15%,#777 45%,#333 80%);border-color:#bbb;box-shadow:none}
 .card .cbt{background:#2d6aa822}.card .cbt b{color:#2d6aa8}
-.tacpick{background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.tacpick{background:var(--panel);border:2px solid var(--gold);padding:12px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
 .tacpick .box{display:flex;flex-direction:column;gap:4px}
 .burnbtn{min-height:32px;padding:4px 10px;background:var(--red);color:#fff;border-color:var(--red);font-size:13px;margin-left:6px}
 .tok.portal:not(.two):not(.exit){background:radial-gradient(circle,#d4f4ff 0 15%,#3aa0c8 40%,#0f3a5a 75%);border-color:#9fe0ff;box-shadow:0 0 10px #5ac8ff}
 .chips{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:2px}
-.chip{font-size:11px;line-height:1;padding:2px 3px;border-radius:4px;font-weight:700;color:#fff}
+.chip{font-size:11px;line-height:1;padding:2px 3px;font-weight:700;color:#fff}
 .chip.g{background:#2f6a2a}.chip.b{background:#8e2a20}
 .cmd .chips{justify-content:flex-start}
 .card .abt.sp{background:none;padding:0;font-size:12px}
@@ -188,21 +188,21 @@ h1,h2,h3{margin:0;line-height:1.1}
 .ver{color:#f2c14e;font-size:14px;margin:4px 0 0!important;letter-spacing:1px}
 .title button:not(.pri){color:var(--ink)}
 .tok.mon.elite{border-color:#f2c14e;box-shadow:0 0 0 2px #f2c14e,0 2px 0 #0005}
-.tok.gate{background:#3a2f22;color:#f2c14e;border:2px solid #f2c14e;border-radius:4px}
+.tok.gate{background:#3a2f22;color:#f2c14e;border:2px solid #f2c14e;border-radius:0}
 .rar{display:block;font-size:10px;font-weight:700;margin-top:1px}
 .rar.rR{color:#2d6aa8}.rar.rE{color:#7a3ab8}.rar.rL{color:#c98a10}
-.card .tagl{font-size:10.5px;line-height:1.25;color:#4a3a1a;background:#5a412614;border-radius:4px;padding:1px 3px}
+.card .tagl{font-size:10.5px;line-height:1.25;color:#4a3a1a;background:#5a412614;padding:1px 3px}
 .card .tagl b{color:#7a2a1a}
 .card.spell .tagl b{color:#3b2070}
 .tok{position:relative}
 .tok .edot{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 2px #000}
-.inspbox{background:#1c140cdd;color:#f3e6c8;border:1px solid #c9a24a;border-radius:8px;padding:8px 10px;margin:8px 0;cursor:pointer;line-height:1.45}
+.inspbox{background:#1c140cdd;color:#f3e6c8;border:1px solid #c9a24a;padding:8px 10px;margin:8px 0;cursor:pointer;line-height:1.45}
 .inspbox .mute{color:#c8b48a}
 .insphint{margin:6px 0}
 .slot.insp{outline:2px dashed #e8c45a;outline-offset:-2px}
 .slot[data-a=insp],.cmd[data-a=insp]{cursor:pointer}
 .est{margin:4px 0 8px}
-.etac{background:#4a1f1acc;color:#f6e3c6;border:1px solid #d9723a;border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.45}
+.etac{background:#4a1f1acc;color:#f6e3c6;border:1px solid #d9723a;padding:6px 10px;margin:6px 0;line-height:1.45}
 p.etac{background:#f3dcc4;color:#4a1f1a}
 .card .syn{font-size:11px;color:#2f6a2a;font-weight:700;text-align:center}
 .card .syn.none{color:#5a3e22;font-weight:400}
@@ -215,7 +215,7 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .cmd.hit{animation:hit .35s}
 .dmg{font-size:22px!important;font-weight:900;animation:rise .9s ease-out forwards}
 .lanes{position:relative;margin:3px 0}
-.lanes .rowlbl{position:absolute;left:-2px;top:-9px;font-size:10px;color:#ffffffaa;z-index:2;background:#0004;border-radius:4px;padding:0 4px}
+.lanes .rowlbl{position:absolute;left:-2px;top:-9px;font-size:10px;color:#ffffffaa;z-index:2;background:#0004;padding:0 4px}
 .lanes.backrow .slot{min-height:92px;background:#0003}
 .lanes.backrow .slot.back{border-style:dotted}
 @media(max-width:860px){.lanes.backrow .slot{min-height:78px}}
@@ -233,7 +233,7 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .cr{position:relative}
 .cmd{position:relative}
 .pops{position:absolute;left:0;right:0;top:-6px;display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:5}
-.pop{font-size:13px;font-weight:900;padding:1px 6px;border-radius:8px;background:#000c;color:#fff;opacity:0;animation:popup 1.3s ease-out forwards;white-space:nowrap}
+.pop{font-size:13px;font-weight:900;padding:1px 6px;background:#000c;color:#fff;opacity:0;animation:popup 1.3s ease-out forwards;white-space:nowrap}
 @keyframes popup{0%{opacity:0;transform:translateY(8px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 .pop-burn{color:#ffb347}.pop-poison{color:#9be36b}.pop-frozen{color:#9fe0ff}.pop-shield,.pop-guard{color:#d8e4f0}.pop-insp,.pop-str{color:#ffd75e}.pop-holy{color:#fffbe0}.pop-curse,.pop-fear{color:#d6a8ff}.pop-mark{color:#ff8a80}.pop-sunder{color:#ffb0a0}.pop-weak{color:#c8c8c8}.pop-rage{color:#ff6a5a}.pop-regen{color:#8af0b0}
 .cr.st-burn::after,.cmd.st-burn::after{content:'';position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 10px 2px #ff7a1a inset,0 0 8px #ff7a1a;animation:flick .6s infinite alternate}
@@ -259,7 +259,7 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .codexlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:8px}
 .codexlist .box{padding:8px 10px}
 .codextabs{flex-wrap:wrap;gap:6px;margin:8px 0}
-.cr .intent{display:block;font-size:11px;font-weight:700;color:#fff;background:#7a1a12;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .intent{display:block;font-size:11px;font-weight:700;color:#fff;background:#7a1a12;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tacfit{color:#7a2a1a!important;font-weight:600}
 :root{--redt:#a0301f;--greent:#2f6a2a}
 .stat b,.speaker{color:var(--redt)}
@@ -315,7 +315,7 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:860px){
  #app>.top{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-bottom:6px}
  #app>.top>*{flex:none}
- #app>.top>[data-a=menu]{position:sticky;right:0;margin-left:auto}
+ #app>.top>[data-a=menu]{position:sticky;left:0;z-index:1}
  #app>.top h2{font-size:20px}
  .bmain>.hand{max-height:40%}
 }
@@ -354,14 +354,14 @@ html,body{height:100%;overflow:hidden}
 /* Tiles controlled by a wild monster */
 .map .t.zone{background-image:repeating-linear-gradient(45deg,#c0392b22 0 6px,transparent 6px 12px)}
 /* Battlefield surfaces */
-.slot .sfb{position:absolute;right:3px;bottom:2px;font-size:11px;line-height:1.2;padding:0 4px;border-radius:6px;background:#000a;color:#fff;pointer-events:none}
+.slot .sfb{position:absolute;right:3px;bottom:2px;font-size:11px;line-height:1.2;padding:0 4px;background:#000a;color:#fff;pointer-events:none}
 .slot.sf-water{background:linear-gradient(#2d6aa855,#2d6aa833)!important}
 .slot.sf-oil{background:linear-gradient(#3a2a1066,#1a120866)!important}
 .slot.sf-swamp{background:linear-gradient(#5a7a2a66,#3a4a1a66)!important}
 .slot.sf-ice{background:linear-gradient(#cfe8ff66,#9cc8f066)!important}
 .slot.sf-fire{background:linear-gradient(#e0522666,#b0301066)!important}
 button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
-.card .allytag{position:absolute;top:2px;right:4px;font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#1f5fa8;color:#fff;font-weight:700;z-index:2}
+.card .allytag{position:absolute;top:2px;right:4px;font-size:10px;line-height:1.3;padding:0 4px;background:#1f5fa8;color:#fff;font-weight:700;z-index:2}
 .ah .m{font-weight:700}
 /* Short landscape screens (phones turned sideways): side panel goes to the right so the battlefield keeps its height and all four rows show. */
 @media(max-height:500px) and (orientation:landscape){
@@ -390,7 +390,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cr.sick .ch::after,.cr.st-frozen .ch::after{content:"💤";font-size:13px;vertical-align:super;margin-left:1px;color:inherit}
 /* Enemy commander casting: a banner over the battlefield and a glow on the commander bar. */
 .field{position:relative}
-.castfx{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#1a0f2ee6;color:#f3e8ff;border:2px solid #b07cff;border-radius:14px;padding:10px 22px;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:0 0 24px #b07cffaa;animation:castfx 1.8s ease-out forwards}
+.castfx{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;background:#1a0f2ee6;color:#f3e8ff;border:2px solid #b07cff;padding:10px 22px;font-size:22px;font-weight:700;white-space:nowrap;box-shadow:0 0 24px #b07cffaa;animation:castfx 1.8s ease-out forwards}
 .castfx .ic{font-size:30px;margin-right:8px;vertical-align:middle}
 @keyframes castfx{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0}}
 .cmd.casting{box-shadow:0 0 0 3px #b07cff,0 0 22px #b07cffcc;animation:castglow .6s ease-in-out 3 alternate}
@@ -429,10 +429,10 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 @keyframes fieldshake{0%,100%{transform:none}15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
 /* Combo banner: names the status reactions / surface chains that just fired */
 .field{position:relative}
-.combobanner{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-size:22px;font-weight:900;color:#fff4c2;padding:6px 18px;border-radius:14px;background:linear-gradient(90deg,#6a1b9ae8,#c62828e8,#ef6c00e8);box-shadow:0 0 18px 4px #ffb30088;white-space:nowrap;text-shadow:0 1px 2px #000;animation:combob 2.2s ease-out forwards}
+.combobanner{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);z-index:20;pointer-events:none;font-size:22px;font-weight:900;color:#fff4c2;padding:6px 18px;background:linear-gradient(90deg,#6a1b9ae8,#c62828e8,#ef6c00e8);box-shadow:0 0 18px 4px #ffb30088;white-space:nowrap;text-shadow:0 1px 2px #000;animation:combob 2.2s ease-out forwards}
 @keyframes combob{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%)}}
 /* Conditional discount: card shows it is cheaper now; qualifying targets glow */
-.price.disc{background:#1b5e20;color:#e8ffe8;font-weight:800;border-radius:6px;padding:0 4px}
+.price.disc{background:#1b5e20;color:#e8ffe8;font-weight:800;padding:0 4px}
 .cr.discnow .cost{background:#2e7d32!important;color:#fff!important;box-shadow:0 0 0 2px #a5d6a7,0 0 10px #66bb6a}
 .cr.discnow{box-shadow:0 0 0 2px #66bb6a,0 0 12px #66bb6a88}
 .slot.rfok{box-shadow:0 0 0 3px #66bb6a,0 0 16px #66bb6a;border-color:#66bb6a!important}
@@ -445,10 +445,10 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .castfx{top:34%!important}
 /* Save slots on the title screen */
 .slots{display:flex;flex-direction:column;gap:6px;margin:12px auto;max-width:560px;text-align:left}
-.slot-row{display:flex;align-items:center;gap:6px;background:#0006;border:1px solid #ffffff22;border-radius:10px;padding:6px 8px}
+.slot-row{display:flex;align-items:center;gap:6px;background:#0006;border:1px solid #ffffff22;padding:6px 8px}
 .slot-n{flex:1;display:flex;flex-direction:column;min-width:0}
 .slot-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:8px;border:1px solid #999;background:#fff;color:#222}
+.slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:0;border:1px solid #999;background:#fff;color:#222}
 .slot-n .small{color:#e6dccb!important}
 
 .card .allytag{right:6px}
@@ -459,7 +459,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card .sym i{font-style:normal}
 .st,.sy{font-style:normal}
 .sy{font-family:"T signs",sans-serif;font-size:1.25em;margin-right:3px;vertical-align:-.1em}.legend>span:has(>.sy){display:inline-block;margin:2px 13px 2px 0}
-.card .sym .st{display:inline-flex;align-items:center;font-size:13px;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;padding:0 1px;border-radius:5px;color:#2a1c08}
+.card .sym .st{display:inline-flex;align-items:center;font-size:13px;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;padding:0 1px;color:#2a1c08}
 .card .sym .st b{font-size:10px;font-family:sans-serif;font-weight:700;margin-left:1px;color:#2a1c08}
 .card .sym .tr{background:#3b2a10;border-radius:50%;width:18px;height:18px;justify-content:center;font-size:11px}
 .card .sym .tg{border:1.5px solid #4a3a1a55;padding:0 2px}
@@ -482,7 +482,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
 .cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
 .cardtipfloat .tipcard .sym{display:none}
-.cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;border-radius:8px;padding:5px 7px;margin-top:4px;font-size:14px;line-height:1.35}
+.cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;padding:5px 7px;margin-top:4px;font-size:14px;line-height:1.35}
 /* Hand cards are dragged, never text-selected (iPadOS starts a selection on a slow touch drag otherwise). They pan only when the hand overflows and scrolls. */
 .bmain>.hand .card,.bmain>.hand .skillcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bmain>.hand .card[data-a=card],.bmain>.hand .skillcard{touch-action:none}
@@ -499,9 +499,9 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card.spell .sym .tr{border-color:#3b2070}
 .castfx .ic{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#fdf6e3;font-size:26px}
 @media(max-width:860px){.castfx .ic{width:30px;height:30px;font-size:18px}}
-.drvtxt{background:#fdf6e3;color:#2a1c08;border-radius:6px;padding:2px 8px}
+.drvtxt{background:#fdf6e3;color:#2a1c08;padding:2px 8px}
 /* Aura (while on the field) rows and sentences share one gold frame, in symbols and in text. */
-.card .sym .sr.aura,.zaura{background:#f6d77a55;border:1.5px solid #c08a10;border-radius:6px}
+.card .sym .sr.aura,.zaura{background:#f6d77a55;border:1.5px solid #c08a10}
 .card .sym .sr.aura{padding:0 3px}
 .zaura{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .zg{font-style:normal;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
@@ -510,7 +510,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .sym .mx{font-size:10px}
 /* Full view of a field unit / commander / cell, floating beside it on hover or while a card is dragged over it. */
 .fieldtipfloat{position:fixed;z-index:81;pointer-events:none;width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
-.fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:8px 10px;font-size:14px}
+.fieldtipfloat .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;padding:8px 10px;font-size:14px}
 /* Status chips and ground badges on the field: glyphs on a light background. */
 .chip{color:#2a1c08;background:#fdf6e3!important;border:1.5px solid;font-size:11px}
 .chip.g{border-color:#2f6a2a}.chip.b{border-color:#8e2a20}
@@ -520,8 +520,8 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .cardmodal{display:flex;justify-content:center}
 .cardmodal .tipcard{width:min(360px,92vw);min-height:0;cursor:default}
 .cardmodal .tipcard .sym{display:none}
-.fieldmodal .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;border-radius:10px;padding:10px 12px;max-width:420px}
-.card .sym .sr.enter,.zenter{background:#9fd0f055;border:1.5px solid #2a6ab0;border-radius:6px}
+.fieldmodal .inspbox{margin:0;background:#fdf6e3;color:#2a1c08;border:2px solid #c08a10;padding:10px 12px;max-width:420px}
+.card .sym .sr.enter,.zenter{background:#9fd0f055;border:1.5px solid #2a6ab0}
 .card .sym .sr.enter{padding:0 3px}
 .zenter{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 /* How a card is obtained sits quietly at the bottom of the full card. */
@@ -532,21 +532,21 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .fieldmodal{display:flex;justify-content:center}
 
 /* Timing frames: one colour per timing, the same in symbol rows and in sentences. */
-.card .sym .sr.atk,.zatk{background:#f2a09a44;border:1.5px solid #b0302a;border-radius:6px}
-.card .sym .sr.post,.zpost{background:#f2a09a44;border:1.5px dashed #b0302a;border-radius:6px}
-.card .sym .sr.turn,.zturn{background:#a8dca055;border:1.5px solid #2f7a2a;border-radius:6px}
-.card .sym .sr.ctr,.zctr{background:#f5c08a55;border:1.5px solid #c0601a;border-radius:6px}
-.card .sym .sr.hit,.zhit{background:#c8c8e855;border:1.5px solid #5a5aa0;border-radius:6px}
-.card .sym .sr.awk,.zawk{background:#d8b8f055;border:1.5px solid #7a3ab0;border-radius:6px}
+.card .sym .sr.atk,.zatk{background:#f2a09a44;border:1.5px solid #b0302a}
+.card .sym .sr.post,.zpost{background:#f2a09a44;border:1.5px dashed #b0302a}
+.card .sym .sr.turn,.zturn{background:#a8dca055;border:1.5px solid #2f7a2a}
+.card .sym .sr.ctr,.zctr{background:#f5c08a55;border:1.5px solid #c0601a}
+.card .sym .sr.hit,.zhit{background:#c8c8e855;border:1.5px solid #5a5aa0}
+.card .sym .sr.awk,.zawk{background:#d8b8f055;border:1.5px solid #7a3ab0}
 .card .sym .sr.atk,.card .sym .sr.post,.card .sym .sr.turn,.card .sym .sr.ctr,.card .sym .sr.hit,.card .sym .sr.awk{padding:0 3px}
 .zatk,.zpost,.zturn,.zctr,.zhit,.zawk{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 /* Each clause of the full text is its own block, so the timing frames never overlap. */
-.zl{display:block;margin:2px 0;padding:1px 4px;border-radius:6px}
+.zl{display:block;margin:2px 0;padding:1px 4px}
 .zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk{display:block;padding:1px 4px}
 /* Fewer frames: targets and conditions are plain glyphs; a timing is a soft background tint only, in symbols and in text alike. */
 .card .sym .tg,.card .sym .cd,.card .sym .kwg{border:none!important;background:none!important;padding:0}
 .card .sym .sr.aura,.card .sym .sr.enter,.card .sym .sr.atk,.card .sym .sr.post,.card .sym .sr.turn,.card .sym .sr.ctr,.card .sym .sr.hit,.card .sym .sr.awk,
-.zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk,.zaura,.zenter,.zatk,.zpost,.zturn,.zctr,.zhit,.zawk{border:none!important;border-radius:6px}
+.zl.zaura,.zl.zenter,.zl.zatk,.zl.zpost,.zl.zturn,.zl.zctr,.zl.zhit,.zl.zawk,.zaura,.zenter,.zatk,.zpost,.zturn,.zctr,.zhit,.zawk{border:none!important}
 .card .sym .sr.aura,.zaura{background:#f2d27a88!important}
 .card .sym .sr.enter,.zenter{background:#a9d2f088!important}
 .card .sym .sr.atk,.zatk{background:#f3aaa488!important}
@@ -559,7 +559,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* How the card is obtained (faction / 中立 / 任务) and 盟友 share the top-right corner. */
 .card .origin{position:absolute;top:2px;right:4px;display:flex;gap:3px;z-index:2;align-items:center}
 .card .origin .allytag{position:static}
-.card .origin .ogt{font-size:10px;line-height:1.3;padding:0 4px;border-radius:6px;background:#fdf6e3;color:#5a2a1a;border:1px solid #c0a070}
+.card .origin .ogt{font-size:10px;line-height:1.3;padding:0 4px;background:#fdf6e3;color:#5a2a1a;border:1px solid #c0a070}
 .card .origin .ogt b{font-weight:700;color:inherit}
 .bmain>.hand .card .origin .ogt{display:none}
 /* Every emoji gets a thin white outline so it never melts into its background. */
@@ -578,7 +578,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 /* the commander's name block never collapses to one character per line */
 .fz>.cmd>div:first-of-type{min-width:9em}
 .fz>.cmd>.small{min-width:0;flex:1 1 12em}
-.scbest{margin-top:6px;padding:4px 8px;border-radius:6px;background:rgba(200,150,40,.15)}
+.scbest{margin-top:6px;padding:4px 8px;background:rgba(200,150,40,.15)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Short landscape screens (phones on their side): smaller chrome so the battlefield gets the room. */
 @media (max-height:500px) and (orientation:landscape){
@@ -591,18 +591,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .codexcards{display:flex!important;flex-wrap:wrap;gap:10px;justify-content:center}.codexcards .tipcard{width:min(260px,92vw);max-width:260px;flex:0 0 auto;min-height:0;cursor:default}
 .codexcards .tipcard .sym{display:none}
 
-.ichips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.ichip{cursor:pointer;background:#f6eedb;border-radius:6px;padding:0 4px;font-size:15px;line-height:22px;color:#2a1c0c}.ichip b{font-size:12px;margin-left:2px}
+.ichips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.ichip{cursor:pointer;background:#f6eedb;padding:0 4px;font-size:15px;line-height:22px;color:#2a1c0c}.ichip b{font-size:12px;margin-left:2px}
 
 .bmain>.hand>.card+.card{margin-left:var(--ov,4px)}.bmain>.hand>.card{position:relative;transition:transform .12s}.bmain>.hand>.card:hover,.bmain>.hand>.card.sel{z-index:5;transform:translateY(-6px)}.bmain>.hand{overflow-x:visible!important}
 .topchips{display:inline-flex}.top .ichip{background:#f6eedb;color:#2a1c0c}
 
-.ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96;border-radius:6px 6px 6px 0}
+.ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96}
 .ichiplbl{align-self:center;margin-left:4px;color:#eef4fa}
-.top>[data-a=menu]{margin-left:auto}
+.top>[data-a=menu]{font-size:21px!important;line-height:1;min-width:46px;min-height:44px!important}
 
 .dagwrap{overflow-x:auto;padding:4px 0 8px}.dag{position:relative}.dag svg{position:absolute;left:0;top:0;overflow:visible}
 .dagl{fill:none;stroke:#b9a582;stroke-width:1.5}.dagl.on{stroke:#4f8a4a;stroke-width:2}
-.dagn{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4px 8px;border-radius:8px;border:1.5px solid #b9a582;background:#f6eedb;color:#2a1c0c;text-align:left;font-size:13px;line-height:1.25;cursor:pointer}
+.dagn{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4px 8px;border:1.5px solid #b9a582;background:#f6eedb;color:#2a1c0c;text-align:left;font-size:13px;line-height:1.25;cursor:pointer}
 .dagn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.dagn span{font-size:11px;color:#6b5a40}
 .dagn.done{background:#e3f0dc;border-color:#4f8a4a}.dagn.can{border-color:#c8902c;box-shadow:0 0 0 2px #f1d79a}.dagn.lock{opacity:.6}.dagn.sel{outline:2px solid #2b5c8a}
 .map .t{position:relative}
@@ -612,12 +612,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cr.cont{opacity:.85;border-style:dashed}
 .slot{position:relative}.cellst{position:absolute;left:2px;bottom:2px;z-index:4;pointer-events:none}
 .stickbar{position:sticky;bottom:-12px;margin:10px -12px -12px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line);z-index:2}
-.jsym{display:block;margin-top:2px}.jsym .sr{display:inline-flex;flex-wrap:wrap;gap:2px;padding:1px 4px;border-radius:6px}
+.jsym{display:block;margin-top:2px}.jsym .sr{display:inline-flex;flex-wrap:wrap;gap:2px;padding:1px 4px}
 .chip.pend{opacity:.85;border-style:dashed!important}
 /* Chapter 1 on the big map (v2.0): the map canvas sits behind #app, which keeps only its top bar and side panel clickable. */
 body.world #app{position:relative;z-index:1;pointer-events:none;max-width:none;height:100vh;height:100dvh}
-body.world #app>.top,body.world #app>.wside,body.world #app>.modal{pointer-events:auto}
-body.world #app>.top{background:rgba(236,220,188,.94);border-radius:6px;padding:4px 8px}
+body.world #app>.top>*,body.world #app>.wside,body.world #app>.modal{pointer-events:auto}
+/* the name of the chapter stands on the map itself, as a title printed on it; the map can be dragged by it */
+body.world #app>.top{padding:4px 8px}body.world #app>.top>h2{pointer-events:none}
 .wmwrap{position:fixed;inset:0;z-index:0}
 .wmc{width:100%;height:100%;display:block;touch-action:none}
 .wmmini{position:fixed;left:12px;bottom:12px;width:150px;border:1px solid #8a6a40;background:#e9d6b0}
@@ -627,9 +628,11 @@ body.world #app>.top{background:rgba(236,220,188,.94);border-radius:6px;padding:
 @media (max-width:700px){.wside{left:8px;right:8px;top:auto;height:36vh;width:auto}.wmmini{bottom:auto;top:64px;width:110px}}
 
 /* Written by game/print/signs.py. Do not edit. */
-@font-face{font-family:"T signs";src:url(static/fonts/signs.woff2) format("woff2");unicode-range:U+200D,U+2194,U+2195,U+23F1,U+2694,U+274C,U+27A1,U+FE0E,U+FE0F,U+1F300,U+1F33E,U+1F33F,U+1F396,U+1F3AF,U+1F3C3,U+1F3F3,U+1F3F4,U+1F465,U+1F4A3,U+1F4A5,U+1F4C9,U+1F4CD,U+1F4DC,U+1F4EF,U+1F4F0,U+1F52D,U+1F682,U+1F6A9,U+1F6E9,U+1F9F1,U+1F9FA,U+1FA78,U+1FA96}
+@font-face{font-family:"T signs";src:url(static/fonts/signs.woff2) format("woff2");unicode-range:U+200D,U+2194,U+2195,U+23F1,U+2694,U+274C,U+27A1,U+FE0E,U+FE0F,U+1F300,U+1F33E,U+1F33F,U+1F396,U+1F3AF,U+1F3C3,U+1F3F3,U+1F3F4,U+1F465,U+1F4A3,U+1F4A5,U+1F4C9,U+1F4CD,U+1F4DC,U+1F4EF,U+1F4F0,U+1F52D,U+1F682,U+1F6A9,U+1F6E9,U+1F9F1,U+1F9FA,U+1FA78,U+1FA96,U+1FA99}
 /* Written by game/print/stamp.py. Do not edit. */
 :root{--stamp-red:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%2796%27%3E%3Cpath fill=%27%23b5281a%27 fill-rule=%27evenodd%27 d=%27M16.0 3.0L22.0 3.3L28.0 3.5L34.0 3.8L40.0 3.2L46.0 3.7L52.0 3.1L58.0 2.4L64.0 2.3L70.0 3.1L76.0 3.5L82.0 4.0L88.0 3.3L94.0 4.0L100.0 4.0L106.0 4.0L112.0 4.0L118.0 3.9L124.0 4.0L130.0 4.0L136.0 3.5L142.0 2.9L148.0 3.1L154.0 3.5L160.0 4.0L166.0 3.6L172.0 3.7L178.0 3.3L184.0 3.0L196.1 3.9L197.0 16.0L197.3 22.0L197.1 28.0L197.3 34.0L197.3 40.0L197.0 46.0L197.1 52.0L197.1 58.0L196.6 64.0L196.8 70.0L197.0 76.0L196.4 92.3L184.0 93.0L178.0 92.9L172.0 92.3L166.0 92.3L160.0 93.1L154.0 92.2L148.0 92.1L142.0 92.4L136.0 92.1L130.0 92.0L124.0 92.2L118.0 92.0L112.0 92.3L106.0 92.3L100.0 92.6L94.0 92.9L88.0 93.7L82.0 92.9L76.0 93.5L70.0 93.7L64.0 93.1L58.0 93.5L52.0 93.4L46.0 93.3L40.0 93.7L34.0 92.8L28.0 93.2L22.0 92.9L16.0 93.0L2.6 92.4L3.0 76.0L2.7 70.0L2.8 64.0L2.4 58.0L2.4 52.0L3.1 46.0L2.7 40.0L3.2 34.0L2.8 28.0L2.7 22.0L3.0 16.0L3.8 3.8ZM16.0 9.0L22.0 8.7L28.0 8.6L34.0 8.0L40.0 8.1L46.0 8.2L52.0 8.0L58.0 8.0L64.0 8.0L70.0 8.0L76.0 8.0L82.0 8.0L88.0 8.0L94.0 8.0L100.0 8.6L106.0 8.0L112.0 8.7L118.0 9.0L124.0 8.4L130.0 8.5L136.0 8.3L142.0 8.1L148.0 8.0L154.0 8.3L160.0 8.8L166.0 8.0L172.0 8.3L178.0 8.8L184.0 9.0L190.3 8.9L191.0 16.0L191.2 22.0L191.7 28.0L191.6 34.0L191.9 40.0L191.1 46.0L191.7 52.0L191.2 58.0L190.6 64.0L190.7 70.0L191.0 76.0L190.8 87.1L184.0 87.0L178.0 87.3L172.0 87.5L166.0 87.7L160.0 87.0L154.0 86.4L148.0 87.0L142.0 86.4L136.0 86.0L130.0 86.0L124.0 86.0L118.0 86.0L112.0 86.8L106.0 87.2L100.0 87.3L94.0 87.6L88.0 88.0L82.0 87.3L76.0 87.1L70.0 86.3L64.0 86.1L58.0 86.0L52.0 86.0L46.0 86.8L40.0 87.4L34.0 86.6L28.0 86.8L22.0 86.7L16.0 87.0L9.3 86.9L9.0 76.0L9.3 70.0L9.2 64.0L8.8 58.0L9.6 52.0L9.5 46.0L10.0 40.0L9.2 34.0L9.5 28.0L9.3 22.0L9.0 16.0L8.6 9.3ZM188.0 7.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM169.9 92.0l1.1 -1.1 1.1 1.1 -1.1 1.1zM82.9 89.8l0.5 -0.5 0.5 0.5 -0.5 0.5zM3.5 45.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM193.4 57.8l1.0 -1.0 1.0 1.0 -1.0 1.0zM3.4 16.0l0.6 -0.6 0.6 0.6 -0.6 0.6zM3.7 9.3l0.8 -0.8 0.8 0.8 -0.8 0.8zM5.7 3.1l1.1 -1.1 1.1 1.1 -1.1 1.1zM195.9 75.7l0.9 -0.9 0.9 0.9 -0.9 0.9zM21.6 89.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM5.0 84.4l0.5 -0.5 0.5 0.5 -0.5 0.5zM9.1 6.9l1.1 -1.1 1.1 1.1 -1.1 1.1zM59.1 7.8l1.1 -1.1 1.1 1.1 -1.1 1.1zM7.8 89.0l0.9 -0.9 0.9 0.9 -0.9 0.9zM2.2 43.8l1.2 -1.2 1.2 1.2 -1.2 1.2zM196.2 65.2l0.6 -0.6 0.6 0.6 -0.6 0.6zM4.5 7.2l0.5 -0.5 0.5 0.5 -0.5 0.5zM108.6 7.3l0.6 -0.6 0.6 0.6 -0.6 0.6zM24.9 87.6l0.8 -0.8 0.8 0.8 -0.8 0.8zM180.0 89.6l1.0 -1.0 1.0 1.0 -1.0 1.0zM46.1 89.1l0.9 -0.9 0.9 0.9 -0.9 0.9zM61.5 90.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM4.1 12.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM127.4 91.5l0.8 -0.8 0.8 0.8 -0.8 0.8zM194.6 92.2l0.7 -0.7 0.7 0.7 -0.7 0.7zM58.1 4.7l0.8 -0.8 0.8 0.8 -0.8 0.8zM193.2 12.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM98.6 7.2l1.0 -1.0 1.0 1.0 -1.0 1.0zM96.3 87.2l0.9 -0.9 0.9 0.9 -0.9 0.9zM79.6 88.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM7.0 38.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM139.8 6.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM48.6 91.7l1.2 -1.2 1.2 1.2 -1.2 1.2zM4.9 84.1l0.5 -0.5 0.5 0.5 -0.5 0.5z%27/%3E%3C/svg%3E");--stamp-ink:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%2796%27%3E%3Cpath fill=%27%234a4038%27 fill-rule=%27evenodd%27 d=%27M16.0 3.0L22.0 3.3L28.0 3.5L34.0 3.8L40.0 3.2L46.0 3.7L52.0 3.1L58.0 2.4L64.0 2.3L70.0 3.1L76.0 3.5L82.0 4.0L88.0 3.3L94.0 4.0L100.0 4.0L106.0 4.0L112.0 4.0L118.0 3.9L124.0 4.0L130.0 4.0L136.0 3.5L142.0 2.9L148.0 3.1L154.0 3.5L160.0 4.0L166.0 3.6L172.0 3.7L178.0 3.3L184.0 3.0L196.1 3.9L197.0 16.0L197.3 22.0L197.1 28.0L197.3 34.0L197.3 40.0L197.0 46.0L197.1 52.0L197.1 58.0L196.6 64.0L196.8 70.0L197.0 76.0L196.4 92.3L184.0 93.0L178.0 92.9L172.0 92.3L166.0 92.3L160.0 93.1L154.0 92.2L148.0 92.1L142.0 92.4L136.0 92.1L130.0 92.0L124.0 92.2L118.0 92.0L112.0 92.3L106.0 92.3L100.0 92.6L94.0 92.9L88.0 93.7L82.0 92.9L76.0 93.5L70.0 93.7L64.0 93.1L58.0 93.5L52.0 93.4L46.0 93.3L40.0 93.7L34.0 92.8L28.0 93.2L22.0 92.9L16.0 93.0L2.6 92.4L3.0 76.0L2.7 70.0L2.8 64.0L2.4 58.0L2.4 52.0L3.1 46.0L2.7 40.0L3.2 34.0L2.8 28.0L2.7 22.0L3.0 16.0L3.8 3.8ZM16.0 9.0L22.0 8.7L28.0 8.6L34.0 8.0L40.0 8.1L46.0 8.2L52.0 8.0L58.0 8.0L64.0 8.0L70.0 8.0L76.0 8.0L82.0 8.0L88.0 8.0L94.0 8.0L100.0 8.6L106.0 8.0L112.0 8.7L118.0 9.0L124.0 8.4L130.0 8.5L136.0 8.3L142.0 8.1L148.0 8.0L154.0 8.3L160.0 8.8L166.0 8.0L172.0 8.3L178.0 8.8L184.0 9.0L190.3 8.9L191.0 16.0L191.2 22.0L191.7 28.0L191.6 34.0L191.9 40.0L191.1 46.0L191.7 52.0L191.2 58.0L190.6 64.0L190.7 70.0L191.0 76.0L190.8 87.1L184.0 87.0L178.0 87.3L172.0 87.5L166.0 87.7L160.0 87.0L154.0 86.4L148.0 87.0L142.0 86.4L136.0 86.0L130.0 86.0L124.0 86.0L118.0 86.0L112.0 86.8L106.0 87.2L100.0 87.3L94.0 87.6L88.0 88.0L82.0 87.3L76.0 87.1L70.0 86.3L64.0 86.1L58.0 86.0L52.0 86.0L46.0 86.8L40.0 87.4L34.0 86.6L28.0 86.8L22.0 86.7L16.0 87.0L9.3 86.9L9.0 76.0L9.3 70.0L9.2 64.0L8.8 58.0L9.6 52.0L9.5 46.0L10.0 40.0L9.2 34.0L9.5 28.0L9.3 22.0L9.0 16.0L8.6 9.3ZM188.0 7.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM169.9 92.0l1.1 -1.1 1.1 1.1 -1.1 1.1zM82.9 89.8l0.5 -0.5 0.5 0.5 -0.5 0.5zM3.5 45.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM193.4 57.8l1.0 -1.0 1.0 1.0 -1.0 1.0zM3.4 16.0l0.6 -0.6 0.6 0.6 -0.6 0.6zM3.7 9.3l0.8 -0.8 0.8 0.8 -0.8 0.8zM5.7 3.1l1.1 -1.1 1.1 1.1 -1.1 1.1zM195.9 75.7l0.9 -0.9 0.9 0.9 -0.9 0.9zM21.6 89.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM5.0 84.4l0.5 -0.5 0.5 0.5 -0.5 0.5zM9.1 6.9l1.1 -1.1 1.1 1.1 -1.1 1.1zM59.1 7.8l1.1 -1.1 1.1 1.1 -1.1 1.1zM7.8 89.0l0.9 -0.9 0.9 0.9 -0.9 0.9zM2.2 43.8l1.2 -1.2 1.2 1.2 -1.2 1.2zM196.2 65.2l0.6 -0.6 0.6 0.6 -0.6 0.6zM4.5 7.2l0.5 -0.5 0.5 0.5 -0.5 0.5zM108.6 7.3l0.6 -0.6 0.6 0.6 -0.6 0.6zM24.9 87.6l0.8 -0.8 0.8 0.8 -0.8 0.8zM180.0 89.6l1.0 -1.0 1.0 1.0 -1.0 1.0zM46.1 89.1l0.9 -0.9 0.9 0.9 -0.9 0.9zM61.5 90.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM4.1 12.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM127.4 91.5l0.8 -0.8 0.8 0.8 -0.8 0.8zM194.6 92.2l0.7 -0.7 0.7 0.7 -0.7 0.7zM58.1 4.7l0.8 -0.8 0.8 0.8 -0.8 0.8zM193.2 12.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM98.6 7.2l1.0 -1.0 1.0 1.0 -1.0 1.0zM96.3 87.2l0.9 -0.9 0.9 0.9 -0.9 0.9zM79.6 88.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM7.0 38.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM139.8 6.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM48.6 91.7l1.2 -1.2 1.2 1.2 -1.2 1.2zM4.9 84.1l0.5 -0.5 0.5 0.5 -0.5 0.5z%27/%3E%3C/svg%3E");--form-box:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Cfilter id=%27a%27 x=%27-20%25%27 y=%27-20%25%27 width=%27140%25%27 height=%27140%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.14%27 numOctaves=%273%27 seed=%273%27/%3E%3CfeDisplacementMap in=%27SourceGraphic%27 scale=%273%27/%3E%3C/filter%3E%3Cfilter id=%27b%27 x=%27-20%25%27 y=%27-20%25%27 width=%27140%25%27 height=%27140%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.2%27 numOctaves=%272%27 seed=%274%27/%3E%3CfeDisplacementMap in=%27SourceGraphic%27 scale=%277%27/%3E%3CfeGaussianBlur stdDeviation=%271.1%27/%3E%3C/filter%3E%3Cpath fill=%27%233a3028%27 stroke=%27%233a3028%27 stroke-width=%272%27 opacity=%27.28%27 filter=%27url(%23b)%27 fill-rule=%27evenodd%27 d=%27M8 8H40V40H8ZM11.4 11.4V36.6H36.6V11.4Z%27/%3E%3Cpath fill=%27%233a3028%27 filter=%27url(%23a)%27 fill-rule=%27evenodd%27 d=%27M8 8H40V40H8ZM11.4 11.4V36.6H36.6V11.4Z%27/%3E%3C/svg%3E");--form-tick:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 62 62%27%3E%3Cfilter id=%27a%27 x=%27-20%25%27 y=%27-20%25%27 width=%27140%25%27 height=%27140%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.14%27 numOctaves=%273%27 seed=%278%27/%3E%3CfeDisplacementMap in=%27SourceGraphic%27 scale=%273%27/%3E%3C/filter%3E%3Cfilter id=%27b%27 x=%27-20%25%27 y=%27-20%25%27 width=%27140%25%27 height=%27140%25%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.2%27 numOctaves=%272%27 seed=%279%27/%3E%3CfeDisplacementMap in=%27SourceGraphic%27 scale=%277%27/%3E%3CfeGaussianBlur stdDeviation=%271.1%27/%3E%3C/filter%3E%3Cpath fill=%27%23b5281a%27 stroke=%27%23b5281a%27 stroke-width=%273%27 opacity=%27.28%27 filter=%27url(%23b)%27 fill-rule=%27evenodd%27 d=%27M6 31C9 28 12 27 14 29C17 33 20 39 23 45C31 27 42 13 58 3C59 5 58 6 56 8C44 20 34 35 27 53C25 56 21 56 19 53C15 45 11 38 6 34Z%27/%3E%3Cpath fill=%27%23b5281a%27 filter=%27url(%23a)%27 fill-rule=%27evenodd%27 d=%27M6 31C9 28 12 27 14 29C17 33 20 39 23 45C31 27 42 13 58 3C59 5 58 6 56 8C44 20 34 35 27 53C25 56 21 56 19 53C15 45 11 38 6 34Z%27/%3E%3C/svg%3E");--form-row:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%2712%27%3E%3Cpath fill=%27%233a3028%27 opacity=%27.22%27 d=%27M0.0 4.0L3.0 4.0L6.0 3.7L9.0 3.8L12.0 4.1L15.0 4.6L18.0 4.4L21.0 4.7L24.0 4.9L27.0 4.8L30.0 4.9L33.0 4.7L36.0 4.6L39.0 4.1L42.0 4.4L45.0 4.3L48.0 2.4L51.0 2.1L54.0 4.4L57.0 4.5L60.0 4.8L63.0 4.9L66.0 4.9L69.0 4.9L72.0 4.2L75.0 3.7L78.0 4.2L81.0 3.6L84.0 1.7L87.0 3.9L90.0 3.9L93.0 4.0L96.0 3.5L99.0 3.8L102.0 4.3L105.0 4.3L108.0 4.1L111.0 4.3L114.0 4.4L117.0 4.0L120.0 4.5L123.0 4.3L126.0 4.3L129.0 4.4L132.0 4.0L135.0 3.6L138.0 4.1L141.0 4.1L144.0 4.1L147.0 4.3L150.0 4.5L153.0 4.5L156.0 4.0L159.0 4.0L162.0 3.7L165.0 3.9L168.0 3.5L171.0 3.4L174.0 4.0L177.0 4.2L180.0 3.9L183.0 3.9L186.0 3.9L189.0 3.5L192.0 3.3L195.0 3.7L198.0 4.3L201.0 1.4L204.0 3.9L207.0 3.5L210.0 3.8L213.0 3.9L216.0 1.2L219.0 3.4L222.0 3.6L225.0 3.7L228.0 4.1L231.0 4.5L234.0 4.5L237.0 4.4L240.0 4.1L243.0 3.7L246.0 3.2L249.0 3.3L252.0 3.1L255.0 3.6L258.0 4.2L261.0 4.0L264.0 4.3L267.0 1.7L270.0 3.8L273.0 4.4L276.0 4.4L279.0 1.4L282.0 4.1L285.0 3.6L288.0 3.3L291.0 3.5L294.0 3.5L297.0 4.0L300.0 0.9L303.0 3.4L306.0 1.9L309.0 3.6L312.0 3.6L315.0 3.4L318.0 3.4L321.0 3.5L324.0 3.9L327.0 3.6L330.0 3.2L333.0 3.3L336.0 1.1L339.0 3.1L342.0 3.1L345.0 3.5L348.0 3.9L351.0 4.0L354.0 4.2L357.0 1.5L360.0 4.1L363.0 3.6L366.0 2.0L369.0 3.7L372.0 3.9L375.0 4.2L378.0 4.5L381.0 4.8L384.0 4.3L387.0 4.3L390.0 4.5L393.0 3.9L396.0 3.6L399.0 1.9L402.0 3.9L405.0 4.2L408.0 3.9L411.0 4.1L414.0 4.2L417.0 4.1L420.0 4.0L420.0 8.0L417.0 8.5L414.0 7.7L411.0 7.8L408.0 8.3L405.0 8.3L402.0 8.3L399.0 8.2L396.0 8.0L393.0 9.7L390.0 7.6L387.0 7.2L384.0 7.3L381.0 7.2L378.0 7.4L375.0 7.6L372.0 8.1L369.0 7.8L366.0 7.7L363.0 7.6L360.0 8.0L357.0 7.4L354.0 7.3L351.0 7.3L348.0 7.8L345.0 7.8L342.0 7.7L339.0 8.2L336.0 8.5L333.0 8.9L330.0 8.9L327.0 8.7L324.0 8.9L321.0 10.1L318.0 8.5L315.0 8.5L312.0 8.9L309.0 8.6L306.0 8.8L303.0 8.6L300.0 8.6L297.0 8.1L294.0 7.7L291.0 8.1L288.0 8.4L285.0 8.0L282.0 8.1L279.0 7.8L276.0 7.8L273.0 7.7L270.0 7.8L267.0 7.2L264.0 7.5L261.0 7.8L258.0 8.3L255.0 8.4L252.0 8.1L249.0 7.5L246.0 8.0L243.0 8.6L240.0 8.1L237.0 8.0L234.0 8.2L231.0 8.2L228.0 8.0L225.0 7.7L222.0 7.1L219.0 7.1L216.0 7.1L213.0 7.4L210.0 7.4L207.0 7.7L204.0 7.1L201.0 7.3L198.0 7.7L195.0 8.3L192.0 8.2L189.0 7.7L186.0 8.2L183.0 8.6L180.0 11.1L177.0 8.5L174.0 9.9L171.0 7.9L168.0 8.3L165.0 8.4L162.0 7.8L159.0 7.2L156.0 7.2L153.0 7.7L150.0 9.6L147.0 7.7L144.0 7.5L141.0 7.8L138.0 8.3L135.0 8.3L132.0 8.1L129.0 10.6L126.0 8.2L123.0 8.1L120.0 8.0L117.0 8.3L114.0 8.9L111.0 8.7L108.0 8.6L105.0 8.4L102.0 8.2L99.0 10.5L96.0 8.2L93.0 8.2L90.0 8.4L87.0 8.3L84.0 8.3L81.0 8.2L78.0 8.4L75.0 10.4L72.0 8.6L69.0 8.3L66.0 8.6L63.0 10.6L60.0 8.3L57.0 8.1L54.0 7.9L51.0 7.3L48.0 7.5L45.0 7.9L42.0 8.2L39.0 8.6L36.0 10.9L33.0 8.5L30.0 8.0L27.0 7.8L24.0 7.4L21.0 7.8L18.0 7.7L15.0 7.9L12.0 8.0L9.0 7.8L6.0 8.0L3.0 8.1L0.0 8.0Z%27/%3E%3Cpath fill=%27%233a3028%27 d=%27M0.0 5.3L3.0 5.3L6.0 5.1L9.0 5.2L12.0 5.5L15.0 5.4L18.0 5.7L21.0 5.7L24.0 4.5L27.0 5.7L30.0 5.6L33.0 5.3L36.0 5.4L39.0 5.2L42.0 5.2L45.0 5.3L48.0 5.1L51.0 5.0L54.0 4.9L57.0 5.2L60.0 5.2L63.0 5.4L66.0 5.6L69.0 5.3L72.0 5.1L75.0 4.9L78.0 4.8L81.0 3.6L84.0 4.9L87.0 5.1L90.0 4.5L93.0 5.2L96.0 5.0L99.0 4.9L102.0 4.8L105.0 5.1L108.0 4.9L111.0 5.0L114.0 4.8L117.0 4.9L120.0 4.8L123.0 4.8L126.0 4.8L129.0 4.8L132.0 5.1L135.0 5.1L138.0 5.2L141.0 4.4L144.0 5.1L147.0 4.9L150.0 4.8L153.0 4.8L156.0 4.8L159.0 5.1L162.0 4.9L165.0 5.2L168.0 5.4L171.0 5.7L174.0 5.5L177.0 5.7L180.0 5.5L183.0 4.0L186.0 5.7L189.0 5.5L192.0 4.1L195.0 5.8L198.0 5.8L201.0 5.6L204.0 5.3L207.0 5.1L210.0 5.0L213.0 4.9L216.0 4.8L219.0 4.8L222.0 4.9L225.0 4.8L228.0 5.0L231.0 5.2L234.0 5.1L237.0 5.2L240.0 5.0L243.0 5.3L246.0 5.5L249.0 4.4L252.0 5.4L255.0 5.3L258.0 5.5L261.0 4.3L264.0 5.5L267.0 5.2L270.0 5.1L273.0 5.0L276.0 5.0L279.0 3.7L282.0 5.0L285.0 5.1L288.0 5.2L291.0 5.0L294.0 4.8L297.0 5.2L300.0 5.4L303.0 4.6L306.0 5.5L309.0 5.6L312.0 5.3L315.0 4.3L318.0 5.1L321.0 4.9L324.0 5.2L327.0 5.2L330.0 5.2L333.0 5.3L336.0 5.1L339.0 5.1L342.0 4.2L345.0 4.9L348.0 5.2L351.0 5.2L354.0 5.1L357.0 5.3L360.0 5.0L363.0 5.3L366.0 5.3L369.0 5.3L372.0 5.3L375.0 5.3L378.0 5.5L381.0 5.7L384.0 5.8L387.0 4.6L390.0 4.2L393.0 5.2L396.0 5.3L399.0 5.5L402.0 5.2L405.0 5.3L408.0 5.3L411.0 5.5L414.0 4.7L417.0 5.4L420.0 5.3L420.0 6.7L417.0 6.7L414.0 6.7L411.0 6.7L408.0 6.5L405.0 6.4L402.0 6.5L399.0 6.3L396.0 6.2L393.0 6.2L390.0 7.9L387.0 6.5L384.0 6.5L381.0 6.7L378.0 6.4L375.0 6.6L372.0 6.9L369.0 7.0L366.0 6.8L363.0 6.9L360.0 6.7L357.0 6.9L354.0 6.6L351.0 6.4L348.0 6.3L345.0 6.4L342.0 6.6L339.0 6.6L336.0 6.6L333.0 6.5L330.0 6.4L327.0 6.6L324.0 6.6L321.0 6.5L318.0 6.7L315.0 6.4L312.0 6.6L309.0 6.5L306.0 6.6L303.0 6.7L300.0 6.4L297.0 6.6L294.0 6.8L291.0 6.6L288.0 6.9L285.0 7.0L282.0 8.0L279.0 6.8L276.0 6.6L273.0 6.5L270.0 6.8L267.0 6.6L264.0 6.2L261.0 6.2L258.0 6.2L255.0 6.4L252.0 6.7L249.0 6.5L246.0 7.5L243.0 6.5L240.0 6.3L237.0 6.3L234.0 6.4L231.0 6.3L228.0 6.2L225.0 6.3L222.0 6.2L219.0 6.3L216.0 6.2L213.0 6.4L210.0 6.6L207.0 6.7L204.0 6.9L201.0 6.9L198.0 6.7L195.0 6.8L192.0 7.8L189.0 7.0L186.0 7.0L183.0 7.6L180.0 6.8L177.0 7.1L174.0 8.2L171.0 7.2L168.0 7.0L165.0 6.8L162.0 6.5L159.0 6.6L156.0 6.5L153.0 6.5L150.0 6.6L147.0 6.7L144.0 6.7L141.0 6.9L138.0 7.2L135.0 7.0L132.0 7.2L129.0 7.0L126.0 6.8L123.0 7.8L120.0 6.7L117.0 7.0L114.0 6.8L111.0 6.7L108.0 6.6L105.0 6.8L102.0 6.5L99.0 6.8L96.0 6.5L93.0 6.2L90.0 6.2L87.0 6.3L84.0 6.3L81.0 6.5L78.0 6.5L75.0 6.5L72.0 6.7L69.0 6.8L66.0 7.0L63.0 7.0L60.0 6.9L57.0 6.8L54.0 7.0L51.0 7.1L48.0 7.0L45.0 6.8L42.0 6.8L39.0 6.8L36.0 7.0L33.0 6.7L30.0 6.8L27.0 6.9L24.0 7.8L21.0 6.8L18.0 6.5L15.0 6.4L12.0 6.5L9.0 6.7L6.0 6.6L3.0 6.7L0.0 6.7Z%27/%3E%3C/svg%3E");--form-col:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%27420%27%3E%3Cpath fill=%27%233a3028%27 opacity=%27.22%27 d=%27M4.0 0.0L3.9 3.0L3.8 6.0L3.9 9.0L3.6 12.0L3.6 15.0L3.5 18.0L3.4 21.0L3.9 24.0L4.1 27.0L3.7 30.0L4.0 33.0L4.3 36.0L4.6 39.0L4.1 42.0L3.8 45.0L4.0 48.0L4.0 51.0L4.1 54.0L3.9 57.0L3.4 60.0L3.3 63.0L3.2 66.0L3.3 69.0L3.7 72.0L3.7 75.0L4.1 78.0L4.6 81.0L4.7 84.0L4.8 87.0L2.0 90.0L4.6 93.0L4.2 96.0L4.6 99.0L4.4 102.0L4.8 105.0L4.2 108.0L4.7 111.0L4.9 114.0L4.9 117.0L4.4 120.0L4.0 123.0L3.9 126.0L4.1 129.0L3.7 132.0L2.1 135.0L3.7 138.0L2.4 141.0L4.0 144.0L4.0 147.0L1.4 150.0L3.5 153.0L4.1 156.0L4.1 159.0L2.2 162.0L4.6 165.0L4.1 168.0L3.9 171.0L4.0 174.0L3.8 177.0L3.9 180.0L3.5 183.0L4.1 186.0L3.9 189.0L3.8 192.0L3.5 195.0L1.7 198.0L3.4 201.0L3.5 204.0L4.1 207.0L4.3 210.0L4.6 213.0L4.3 216.0L4.5 219.0L4.5 222.0L2.4 225.0L4.1 228.0L4.1 231.0L4.3 234.0L4.7 237.0L4.4 240.0L4.1 243.0L3.9 246.0L2.4 249.0L4.5 252.0L4.8 255.0L4.4 258.0L2.0 261.0L4.7 264.0L4.6 267.0L4.5 270.0L1.7 273.0L4.6 276.0L4.9 279.0L4.8 282.0L4.7 285.0L4.2 288.0L2.6 291.0L4.2 294.0L3.7 297.0L4.0 300.0L4.3 303.0L4.7 306.0L4.1 309.0L4.1 312.0L1.8 315.0L3.7 318.0L4.2 321.0L4.2 324.0L3.8 327.0L3.4 330.0L4.0 333.0L4.2 336.0L4.0 339.0L4.2 342.0L4.2 345.0L3.8 348.0L3.4 351.0L4.0 354.0L3.7 357.0L3.3 360.0L3.9 363.0L3.4 366.0L3.4 369.0L3.3 372.0L3.3 375.0L3.7 378.0L4.2 381.0L4.7 384.0L4.3 387.0L4.6 390.0L4.9 393.0L4.7 396.0L2.1 399.0L4.4 402.0L4.1 405.0L4.2 408.0L3.8 411.0L3.9 414.0L3.9 417.0L4.0 420.0L8.0 420.0L8.8 417.0L8.4 414.0L8.4 411.0L8.1 408.0L7.8 405.0L8.4 402.0L8.1 399.0L7.5 396.0L7.8 393.0L8.1 390.0L7.8 387.0L8.3 384.0L8.0 381.0L8.2 378.0L8.3 375.0L7.9 372.0L7.2 369.0L7.1 366.0L7.4 363.0L7.2 360.0L7.1 357.0L7.1 354.0L7.4 351.0L7.7 348.0L7.9 345.0L7.8 342.0L11.0 339.0L8.8 336.0L8.4 333.0L8.6 330.0L8.6 327.0L8.5 324.0L8.5 321.0L8.7 318.0L8.5 315.0L8.6 312.0L11.1 309.0L8.7 306.0L8.3 303.0L8.3 300.0L8.9 297.0L8.4 294.0L8.3 291.0L8.5 288.0L8.1 285.0L11.1 282.0L8.1 279.0L8.7 276.0L10.8 273.0L8.3 270.0L8.0 267.0L10.0 264.0L7.6 261.0L7.4 258.0L7.9 255.0L7.8 252.0L7.2 249.0L7.2 246.0L7.3 243.0L7.4 240.0L7.8 237.0L7.6 234.0L8.0 231.0L7.6 228.0L8.0 225.0L7.6 222.0L7.4 219.0L7.1 216.0L7.1 213.0L7.5 210.0L7.5 207.0L7.9 204.0L7.7 201.0L7.7 198.0L8.0 195.0L8.0 192.0L8.1 189.0L8.3 186.0L8.2 183.0L7.6 180.0L8.1 177.0L7.9 174.0L8.1 171.0L7.9 168.0L8.0 165.0L7.6 162.0L10.5 159.0L8.1 156.0L7.5 153.0L7.7 150.0L10.4 147.0L7.8 144.0L8.3 141.0L8.6 138.0L8.9 135.0L8.8 132.0L8.4 129.0L8.8 126.0L8.5 123.0L8.0 120.0L8.3 117.0L8.1 114.0L8.0 111.0L7.7 108.0L7.1 105.0L7.1 102.0L7.5 99.0L8.0 96.0L8.2 93.0L8.6 90.0L8.3 87.0L7.8 84.0L7.7 81.0L7.5 78.0L7.8 75.0L7.4 72.0L7.5 69.0L8.0 66.0L8.3 63.0L8.0 60.0L7.8 57.0L8.2 54.0L8.2 51.0L8.7 48.0L8.4 45.0L8.2 42.0L8.9 39.0L8.9 36.0L8.7 33.0L8.4 30.0L8.0 27.0L7.5 24.0L7.7 21.0L7.1 18.0L7.4 15.0L7.5 12.0L7.9 9.0L7.7 6.0L7.9 3.0L8.0 0.0Z%27/%3E%3Cpath fill=%27%233a3028%27 d=%27M5.3 0.0L5.0 3.0L5.2 6.0L5.1 9.0L5.0 12.0L5.0 15.0L5.1 18.0L5.3 21.0L5.5 24.0L5.7 27.0L5.8 30.0L5.8 33.0L5.8 36.0L5.6 39.0L5.4 42.0L5.5 45.0L5.2 48.0L5.3 51.0L5.2 54.0L5.0 57.0L4.9 60.0L4.8 63.0L4.8 66.0L5.2 69.0L5.1 72.0L4.9 75.0L5.0 78.0L5.2 81.0L4.5 84.0L5.2 87.0L5.0 90.0L4.9 93.0L5.1 96.0L5.1 99.0L5.1 102.0L5.0 105.0L4.8 108.0L4.8 111.0L5.0 114.0L4.9 117.0L5.1 120.0L5.1 123.0L5.3 126.0L5.4 129.0L5.1 132.0L5.3 135.0L5.3 138.0L5.0 141.0L5.2 144.0L4.1 147.0L5.2 150.0L5.3 153.0L3.9 156.0L4.9 159.0L5.0 162.0L4.8 165.0L4.9 168.0L4.8 171.0L4.8 174.0L4.8 177.0L5.1 180.0L5.1 183.0L5.0 186.0L5.3 189.0L5.3 192.0L5.2 195.0L5.3 198.0L4.5 201.0L5.0 204.0L5.2 207.0L5.2 210.0L5.5 213.0L5.2 216.0L5.4 219.0L5.5 222.0L5.6 225.0L5.5 228.0L5.6 231.0L5.4 234.0L5.2 237.0L5.0 240.0L4.9 243.0L4.8 246.0L4.1 249.0L4.9 252.0L5.1 255.0L5.1 258.0L5.1 261.0L5.4 264.0L5.6 267.0L5.4 270.0L5.7 273.0L5.5 276.0L5.6 279.0L5.3 282.0L4.1 285.0L5.5 288.0L5.5 291.0L5.6 294.0L5.6 297.0L5.7 300.0L5.7 303.0L5.4 306.0L5.5 309.0L5.3 312.0L5.4 315.0L5.2 318.0L5.2 321.0L5.0 324.0L5.1 327.0L5.4 330.0L5.2 333.0L5.4 336.0L5.3 339.0L5.4 342.0L5.6 345.0L5.5 348.0L5.3 351.0L5.1 354.0L5.2 357.0L5.3 360.0L5.6 363.0L5.6 366.0L5.6 369.0L5.7 372.0L5.7 375.0L5.4 378.0L5.2 381.0L5.0 384.0L5.3 387.0L5.0 390.0L5.2 393.0L5.4 396.0L5.5 399.0L5.4 402.0L5.4 405.0L5.2 408.0L5.4 411.0L5.3 414.0L5.3 417.0L5.3 420.0L6.7 420.0L6.7 417.0L6.8 414.0L6.9 411.0L7.2 408.0L7.2 405.0L7.2 402.0L7.2 399.0L7.0 396.0L6.8 393.0L7.8 390.0L6.8 387.0L6.8 384.0L6.7 381.0L6.7 378.0L6.7 375.0L6.4 372.0L6.6 369.0L6.2 366.0L6.4 363.0L6.6 360.0L6.4 357.0L6.6 354.0L6.6 351.0L6.9 348.0L6.6 345.0L6.8 342.0L7.0 339.0L6.7 336.0L6.6 333.0L6.9 330.0L6.6 327.0L6.4 324.0L6.4 321.0L6.7 318.0L6.6 315.0L6.7 312.0L6.6 309.0L6.3 306.0L6.2 303.0L6.3 300.0L6.4 297.0L6.2 294.0L6.2 291.0L6.2 288.0L6.4 285.0L6.6 282.0L6.3 279.0L6.5 276.0L6.4 273.0L6.5 270.0L6.8 267.0L6.8 264.0L6.9 261.0L6.7 258.0L6.8 255.0L6.9 252.0L6.9 249.0L6.8 246.0L7.0 243.0L7.1 240.0L8.0 237.0L7.1 234.0L8.2 231.0L6.9 228.0L6.8 225.0L7.6 222.0L6.9 219.0L6.7 216.0L6.5 213.0L6.6 210.0L6.3 207.0L6.5 204.0L7.8 201.0L6.5 198.0L6.5 195.0L7.4 192.0L6.7 189.0L7.0 186.0L8.4 183.0L7.1 180.0L7.0 177.0L6.9 174.0L6.7 171.0L6.7 168.0L6.7 165.0L6.5 162.0L6.5 159.0L6.2 156.0L6.3 153.0L6.2 150.0L6.2 147.0L6.4 144.0L6.6 141.0L6.7 138.0L7.0 135.0L6.9 132.0L7.0 129.0L6.9 126.0L6.7 123.0L6.6 120.0L6.6 117.0L6.3 114.0L6.3 111.0L6.3 108.0L6.6 105.0L6.8 102.0L7.2 99.0L7.0 96.0L6.8 93.0L6.9 90.0L7.0 87.0L6.8 84.0L6.9 81.0L6.9 78.0L6.8 75.0L6.7 72.0L6.8 69.0L6.8 66.0L6.6 63.0L6.6 60.0L6.8 57.0L7.0 54.0L8.0 51.0L6.7 48.0L6.8 45.0L6.7 42.0L6.6 39.0L6.9 36.0L7.0 33.0L6.8 30.0L6.8 27.0L6.6 24.0L6.4 21.0L6.5 18.0L6.7 15.0L6.6 12.0L6.5 9.0L6.7 6.0L6.7 3.0L6.7 0.0Z%27/%3E%3C/svg%3E");--form-edge:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%27128%27%3E%3Cpath fill=%27%233a3028%27 opacity=%27.22%27 d=%27M16.0 1.3L19.0 1.3L22.0 1.0L25.0 1.2L28.0 1.0L31.0 0.6L34.0 0.3L37.1 0.8L40.1 1.3L43.1 1.0L46.1 1.0L49.1 1.1L52.1 0.9L55.1 0.8L58.1 0.7L61.1 0.4L64.1 0.9L67.1 1.1L70.1 1.6L73.1 1.5L76.2 1.1L79.2 0.7L82.2 -1.2L85.2 0.3L88.2 0.7L91.2 -1.1L94.2 0.9L97.2 1.3L100.2 1.4L103.2 1.5L106.2 0.9L109.2 0.4L112.2 0.3L115.3 0.3L118.3 0.6L121.3 1.1L124.3 0.8L127.3 1.1L130.3 0.7L133.3 0.5L136.3 1.2L139.3 0.8L142.3 0.4L145.3 0.6L148.3 0.8L151.3 1.2L154.4 1.3L157.4 -1.6L160.4 0.6L163.4 1.0L166.4 0.8L169.4 0.6L172.4 1.1L175.4 1.6L178.4 1.4L181.4 1.8L184.4 -1.4L187.4 1.5L190.4 1.8L193.5 1.9L196.5 1.9L199.5 1.5L202.5 1.5L205.5 1.4L208.5 1.6L211.5 1.6L214.5 1.9L217.5 1.3L220.5 1.2L223.5 0.8L226.5 0.6L229.6 0.3L232.6 0.7L235.6 -1.1L238.6 -0.5L241.6 1.7L244.6 1.4L247.6 1.9L250.6 1.4L253.6 1.6L256.6 2.1L259.6 2.3L262.6 1.6L265.6 1.7L268.7 1.6L271.7 2.1L274.7 2.2L277.7 1.9L280.7 1.6L283.7 1.4L286.7 1.2L289.7 -0.8L292.7 1.3L295.7 1.7L298.7 2.1L301.7 2.1L304.7 1.9L307.8 2.3L310.8 2.0L313.8 2.3L316.8 1.8L319.8 1.9L322.8 1.6L325.8 1.5L328.8 1.7L331.8 1.1L334.8 1.7L337.8 1.5L340.8 1.1L343.8 1.2L346.9 1.5L349.9 1.8L352.9 2.2L355.9 2.2L358.9 1.5L361.9 -0.7L364.9 1.7L367.9 2.0L370.9 2.3L373.9 2.3L376.9 1.5L379.9 0.9L382.9 0.6L386.0 0.8L389.0 -2.1L392.0 0.8L395.0 1.5L398.0 1.6L401.0 1.5L404.0 1.3L404.0 7.7L401.0 8.1L398.0 7.3L395.0 7.4L392.0 7.5L389.0 7.9L386.0 8.7L382.9 8.3L379.9 8.5L376.9 8.2L373.9 7.7L370.9 7.4L367.9 6.7L364.9 7.0L361.9 6.9L358.9 6.9L355.9 7.4L352.9 8.0L349.9 7.6L346.9 7.0L343.8 7.4L340.8 8.0L337.8 8.4L334.8 9.6L331.8 7.9L328.8 8.0L325.8 8.2L322.8 8.4L319.8 8.3L316.8 7.8L313.8 7.6L310.8 7.0L307.8 7.6L304.7 7.6L301.7 8.0L298.7 7.9L295.7 8.2L292.7 7.6L289.7 6.9L286.7 7.4L283.7 7.5L280.7 7.4L277.7 6.9L274.7 7.0L271.7 7.2L268.7 7.2L265.6 7.3L262.6 7.7L259.6 8.1L256.6 10.4L253.6 8.3L250.6 8.7L247.6 8.5L244.6 8.2L241.6 8.7L238.6 8.7L235.6 8.3L232.6 7.9L229.6 7.7L226.5 7.5L223.5 9.5L220.5 7.2L217.5 7.3L214.5 7.4L211.5 7.0L208.5 7.4L205.5 9.9L202.5 7.5L199.5 8.1L196.5 8.1L193.5 7.6L190.4 7.2L187.4 7.3L184.4 7.3L181.4 7.1L178.4 6.7L175.4 7.1L172.4 6.8L169.4 7.2L166.4 7.7L163.4 8.4L160.4 8.7L157.4 8.6L154.4 8.1L151.3 8.2L148.3 8.1L145.3 8.0L142.3 7.4L139.3 7.6L136.3 8.2L133.3 7.7L130.3 7.1L127.3 6.9L124.3 6.7L121.3 6.8L118.3 7.3L115.3 7.4L112.2 7.1L109.2 7.2L106.2 7.3L103.2 7.5L100.2 7.7L97.2 8.2L94.2 8.7L91.2 8.6L88.2 8.3L85.2 8.6L82.2 8.7L79.2 8.4L76.2 8.2L73.1 8.6L70.1 9.6L67.1 8.0L64.1 7.7L61.1 7.2L58.1 7.7L55.1 7.1L52.1 7.7L49.1 7.3L46.1 6.7L43.1 7.1L40.1 7.5L37.1 7.9L34.0 8.4L31.0 8.4L28.0 8.3L25.0 8.0L22.0 7.9L19.0 7.6L16.0 7.7ZM16.0 120.3L19.0 120.2L22.0 120.4L25.0 120.6L28.0 120.8L31.0 120.4L34.0 120.1L37.1 120.1L40.1 119.7L43.1 120.0L46.1 119.4L49.1 119.3L52.1 119.6L55.1 119.6L58.1 117.6L61.1 120.3L64.1 119.8L67.1 119.4L70.1 119.3L73.1 119.9L76.2 119.8L79.2 120.1L82.2 120.4L85.2 120.7L88.2 121.1L91.2 121.2L94.2 120.6L97.2 120.4L100.2 120.8L103.2 120.9L106.2 121.1L109.2 120.6L112.2 120.1L115.3 120.0L118.3 119.8L121.3 119.7L124.3 116.6L127.3 119.8L130.3 120.0L133.3 120.1L136.3 120.0L139.3 119.7L142.3 120.2L145.3 120.5L148.3 118.7L151.3 120.1L154.4 120.3L157.4 120.3L160.4 119.8L163.4 119.9L166.4 120.1L169.4 120.7L172.4 120.8L175.4 120.4L178.4 120.1L181.4 119.7L184.4 119.4L187.4 120.1L190.4 120.5L193.5 120.1L196.5 119.8L199.5 120.2L202.5 120.3L205.5 120.6L208.5 120.0L211.5 119.6L214.5 119.4L217.5 119.9L220.5 119.5L223.5 119.8L226.5 120.1L229.6 119.6L232.6 119.9L235.6 120.1L238.6 120.4L241.6 120.2L244.6 117.6L247.6 120.8L250.6 121.1L253.6 121.0L256.6 121.1L259.6 121.2L262.6 120.9L265.6 120.3L268.7 120.8L271.7 120.6L274.7 120.8L277.7 120.4L280.7 120.1L283.7 120.2L286.7 120.0L289.7 120.4L292.7 120.5L295.7 120.5L298.7 121.0L301.7 120.8L304.7 120.7L307.8 120.3L310.8 120.4L313.8 120.9L316.8 120.7L319.8 120.2L322.8 120.6L325.8 120.0L328.8 120.1L331.8 120.2L334.8 119.6L337.8 120.2L340.8 120.7L343.8 120.1L346.9 120.1L349.9 120.0L352.9 120.3L355.9 120.9L358.9 120.7L361.9 120.8L364.9 120.3L367.9 120.8L370.9 120.1L373.9 120.0L376.9 119.9L379.9 119.7L382.9 117.2L386.0 120.2L389.0 120.7L392.0 120.6L395.0 120.4L398.0 120.2L401.0 120.2L404.0 120.3L404.0 126.7L401.0 127.2L398.0 126.9L395.0 127.0L392.0 127.0L389.0 127.2L386.0 127.5L382.9 127.3L379.9 127.3L376.9 126.9L373.9 126.4L370.9 127.0L367.9 128.9L364.9 127.1L361.9 126.9L358.9 126.3L355.9 125.7L352.9 125.8L349.9 125.7L346.9 129.4L343.8 126.5L340.8 126.7L337.8 126.5L334.8 126.8L331.8 126.1L328.8 125.7L325.8 125.8L322.8 126.2L319.8 125.8L316.8 126.2L313.8 126.4L310.8 127.1L307.8 127.4L304.7 126.9L301.7 126.4L298.7 126.3L295.7 125.8L292.7 126.3L289.7 126.3L286.7 126.7L283.7 126.6L280.7 126.3L277.7 126.6L274.7 126.4L271.7 126.3L268.7 129.5L265.6 126.6L262.6 129.9L259.6 126.9L256.6 127.4L253.6 127.0L250.6 127.7L247.6 127.5L244.6 129.5L241.6 127.0L238.6 127.7L235.6 127.6L232.6 127.2L229.6 127.2L226.5 127.2L223.5 127.2L220.5 126.9L217.5 126.4L214.5 126.6L211.5 127.2L208.5 127.4L205.5 127.7L202.5 129.2L199.5 127.2L196.5 126.7L193.5 126.5L190.4 125.9L187.4 126.1L184.4 126.7L181.4 127.3L178.4 126.8L175.4 127.5L172.4 127.2L169.4 127.6L166.4 127.3L163.4 127.2L160.4 127.2L157.4 126.8L154.4 127.4L151.3 127.4L148.3 127.0L145.3 126.6L142.3 127.1L139.3 127.4L136.3 126.9L133.3 126.5L130.3 126.7L127.3 126.3L124.3 127.0L121.3 126.9L118.3 126.6L115.3 126.7L112.2 126.1L109.2 126.6L106.2 126.0L103.2 126.2L100.2 126.6L97.2 126.3L94.2 125.9L91.2 126.4L88.2 126.1L85.2 126.1L82.2 126.5L79.2 127.2L76.2 127.0L73.1 127.0L70.1 127.3L67.1 126.9L64.1 126.5L61.1 126.4L58.1 126.8L55.1 126.3L52.1 126.1L49.1 126.2L46.1 126.4L43.1 126.5L40.1 126.6L37.1 127.0L34.0 126.3L31.0 125.8L28.0 126.0L25.0 126.1L22.0 126.2L19.0 126.5L16.0 126.7ZM1.3 16.0L1.4 19.0L1.2 22.0L1.5 25.0L1.5 28.0L1.2 31.0L1.2 34.0L1.0 37.0L1.1 40.0L0.5 43.0L0.8 46.0L0.3 49.0L0.3 52.0L1.1 55.0L0.7 58.0L0.7 61.0L1.3 64.0L1.6 67.0L2.0 70.0L2.3 73.0L-1.3 76.0L-0.3 79.0L1.5 82.0L1.5 85.0L1.4 88.0L1.1 91.0L1.2 94.0L1.0 97.0L1.3 100.0L1.6 103.0L1.2 106.0L1.4 109.0L1.3 112.0L7.7 112.0L7.9 109.0L8.0 106.0L8.3 103.0L9.5 100.0L7.7 97.0L7.0 94.0L7.4 91.0L7.3 88.0L7.5 85.0L7.4 82.0L7.4 79.0L7.8 76.0L7.1 73.0L6.8 70.0L6.8 67.0L7.3 64.0L7.2 61.0L7.4 58.0L8.0 55.0L8.1 52.0L8.4 49.0L8.4 46.0L8.4 43.0L8.7 40.0L8.7 37.0L8.6 34.0L8.6 31.0L8.1 28.0L7.6 25.0L7.6 22.0L7.7 19.0L7.7 16.0ZM412.3 16.0L412.4 19.0L412.7 22.0L412.3 25.0L412.4 28.0L412.9 31.0L413.0 34.0L413.1 37.0L413.0 40.0L412.7 43.0L412.7 46.0L412.9 49.0L413.2 52.0L412.4 55.0L412.4 58.0L412.7 61.0L412.7 64.0L412.4 67.0L411.9 70.0L412.3 73.0L412.4 76.0L412.7 79.0L412.2 82.0L412.3 85.0L412.4 88.0L412.7 91.0L413.0 94.0L412.3 97.0L412.9 100.0L413.1 103.0L412.8 106.0L412.6 109.0L412.3 112.0L418.7 112.0L418.6 109.0L418.6 106.0L418.1 103.0L418.0 100.0L418.5 97.0L418.2 94.0L418.2 91.0L418.2 88.0L418.8 85.0L419.2 82.0L419.7 79.0L419.5 76.0L419.0 73.0L420.8 70.0L418.6 67.0L418.6 64.0L418.1 61.0L418.4 58.0L418.6 55.0L418.1 52.0L418.5 49.0L420.4 46.0L418.7 43.0L419.1 40.0L419.0 37.0L421.2 34.0L419.7 31.0L419.3 28.0L418.9 25.0L418.7 22.0L418.7 19.0L418.7 16.0ZM16 1.2999999999999998L1.593572930553051 0.7935729305530512L1.2999999999999998 16L7.7 16L8.0 8.0L16 7.7ZM404 1.2999999999999998L418.1535325341371 1.0464674658628472L418.7 16L412.3 16L412.0 8.0L404 7.7ZM16 126.7L1.2031173387300322 127.59688266126997L1.2999999999999998 112L7.7 112L8.0 120.0L16 120.3ZM404 126.7L418.2118544363981 127.01185443639807L418.7 112L412.3 112L412.0 120.0L404 120.3ZM16.0 8.7L19.0 8.8L22.0 7.6L25.0 7.5L28.0 8.7L31.0 8.9L34.0 9.0L37.1 9.4L40.1 9.0L43.1 6.9L46.1 9.2L49.1 9.1L52.1 9.3L55.1 9.0L58.1 9.4L61.1 9.5L64.1 7.5L67.1 8.8L70.1 8.9L73.1 8.6L76.2 8.6L79.2 8.4L82.2 8.8L85.2 9.1L88.2 8.8L91.2 8.3L94.2 8.5L97.2 8.5L100.2 9.0L103.2 8.7L106.2 8.8L109.2 8.3L112.2 8.7L115.3 8.6L118.3 8.6L121.3 8.9L124.3 8.9L127.3 9.0L130.3 8.9L133.3 8.9L136.3 8.9L139.3 8.7L142.3 9.1L145.3 6.7L148.3 9.5L151.3 9.2L154.4 8.7L157.4 8.5L160.4 8.3L163.4 8.8L166.4 8.7L169.4 8.3L172.4 8.5L175.4 8.1L178.4 8.2L181.4 8.6L184.4 8.8L187.4 8.7L190.4 8.2L193.5 7.9L196.5 7.9L199.5 8.1L202.5 7.9L205.5 8.2L208.5 8.0L211.5 7.9L214.5 7.9L217.5 8.0L220.5 8.6L223.5 8.7L226.5 9.2L229.6 8.8L232.6 8.4L235.6 8.5L238.6 8.8L241.6 8.3L244.6 8.9L247.6 6.7L250.6 9.2L253.6 9.1L256.6 9.1L259.6 8.8L262.6 8.9L265.6 9.2L268.7 6.6L271.7 9.1L274.7 9.2L277.7 9.4L280.7 9.5L283.7 9.0L286.7 6.5L289.7 8.4L292.7 8.4L295.7 8.8L298.7 9.2L301.7 8.9L304.7 8.8L307.8 8.6L310.8 9.0L313.8 8.8L316.8 9.1L319.8 9.0L322.8 9.2L325.8 8.9L328.8 9.0L331.8 8.8L334.8 8.9L337.8 8.9L340.8 9.0L343.8 9.1L346.9 8.9L349.9 8.9L352.9 8.8L355.9 9.0L358.9 8.5L361.9 8.9L364.9 9.1L367.9 8.9L370.9 8.9L373.9 9.3L376.9 8.8L379.9 8.5L382.9 8.9L386.0 9.3L389.0 7.4L392.0 7.3L395.0 7.4L398.0 8.9L401.0 8.7L404.0 8.7L404.0 12.3L401.0 12.4L398.0 12.4L395.0 12.6L392.0 12.3L389.0 12.3L386.0 13.6L382.9 12.3L379.9 12.7L376.9 12.3L373.9 12.0L370.9 12.1L367.9 12.1L364.9 14.6L361.9 12.4L358.9 12.6L355.9 12.1L352.9 12.4L349.9 11.9L346.9 12.3L343.8 12.3L340.8 11.9L337.8 12.2L334.8 13.8L331.8 11.6L328.8 11.8L325.8 11.6L322.8 11.5L319.8 13.5L316.8 12.2L313.8 12.6L310.8 12.3L307.8 11.8L304.7 14.0L301.7 12.3L298.7 12.2L295.7 12.6L292.7 12.8L289.7 12.9L286.7 12.7L283.7 12.3L280.7 11.8L277.7 11.9L274.7 13.8L271.7 12.5L268.7 14.4L265.6 12.3L262.6 14.2L259.6 12.4L256.6 12.9L253.6 12.6L250.6 12.9L247.6 12.5L244.6 12.2L241.6 11.9L238.6 12.2L235.6 12.3L232.6 11.8L229.6 11.8L226.5 12.2L223.5 12.6L220.5 12.4L217.5 12.4L214.5 12.6L211.5 12.1L208.5 12.5L205.5 12.7L202.5 12.3L199.5 12.5L196.5 12.5L193.5 12.2L190.4 12.6L187.4 13.1L184.4 14.8L181.4 12.9L178.4 12.7L175.4 12.3L172.4 12.0L169.4 11.9L166.4 12.1L163.4 12.2L160.4 12.6L157.4 15.2L154.4 13.1L151.3 13.1L148.3 13.1L145.3 13.0L142.3 13.0L139.3 13.1L136.3 14.9L133.3 12.6L130.3 13.1L127.3 15.4L124.3 12.7L121.3 14.4L118.3 12.8L115.3 12.9L112.2 12.9L109.2 13.0L106.2 12.7L103.2 12.3L100.2 12.2L97.2 12.6L94.2 12.1L91.2 11.5L88.2 11.5L85.2 11.7L82.2 14.0L79.2 11.5L76.2 11.5L73.1 11.7L70.1 11.9L67.1 14.5L64.1 11.9L61.1 11.7L58.1 12.1L55.1 11.7L52.1 11.6L49.1 11.7L46.1 12.2L43.1 12.3L40.1 12.5L37.1 12.4L34.0 12.2L31.0 12.0L28.0 13.8L25.0 12.6L22.0 12.5L19.0 12.3L16.0 12.3ZM16.0 115.7L19.0 115.7L22.0 115.7L25.0 115.4L28.0 115.2L31.0 115.5L34.0 116.0L37.1 116.3L40.1 116.0L43.1 116.2L46.1 115.9L49.1 115.5L52.1 115.9L55.1 115.8L58.1 115.6L61.1 115.4L64.1 115.7L67.1 115.4L70.1 115.7L73.1 115.6L76.2 115.6L79.2 115.4L82.2 115.1L85.2 115.6L88.2 115.7L91.2 116.1L94.2 116.2L97.2 116.1L100.2 116.1L103.2 116.1L106.2 116.0L109.2 115.8L112.2 115.9L115.3 114.5L118.3 116.5L121.3 114.0L124.3 115.7L127.3 115.9L130.3 116.2L133.3 116.2L136.3 116.3L139.3 115.8L142.3 116.2L145.3 116.2L148.3 116.1L151.3 116.0L154.4 115.9L157.4 115.9L160.4 116.3L163.4 116.3L166.4 116.5L169.4 113.6L172.4 116.0L175.4 116.3L178.4 116.5L181.4 116.5L184.4 116.0L187.4 115.8L190.4 115.6L193.5 115.2L196.5 115.4L199.5 115.7L202.5 116.1L205.5 115.9L208.5 116.0L211.5 115.5L214.5 115.3L217.5 115.8L220.5 115.3L223.5 115.5L226.5 115.5L229.6 115.7L232.6 115.4L235.6 113.7L238.6 115.2L241.6 115.4L244.6 115.6L247.6 115.9L250.6 115.9L253.6 116.1L256.6 115.8L259.6 116.1L262.6 116.3L265.6 116.0L268.7 115.8L271.7 116.0L274.7 115.9L277.7 115.7L280.7 115.6L283.7 115.6L286.7 115.2L289.7 115.5L292.7 113.4L295.7 115.2L298.7 114.9L301.7 114.9L304.7 114.9L307.8 114.9L310.8 114.9L313.8 114.9L316.8 114.9L319.8 115.5L322.8 115.7L325.8 113.7L328.8 115.0L331.8 115.2L334.8 115.0L337.8 113.2L340.8 113.7L343.8 115.0L346.9 115.2L349.9 114.9L352.9 115.2L355.9 115.2L358.9 114.9L361.9 115.0L364.9 115.3L367.9 115.0L370.9 114.9L373.9 115.4L376.9 113.3L379.9 114.9L382.9 115.2L386.0 115.7L389.0 115.6L392.0 115.9L395.0 115.8L398.0 115.5L401.0 115.6L404.0 115.7L404.0 119.3L401.0 119.5L398.0 119.4L395.0 119.1L392.0 119.6L389.0 119.3L386.0 119.8L382.9 119.5L379.9 119.7L376.9 119.3L373.9 119.1L370.9 119.4L367.9 119.5L364.9 120.1L361.9 119.9L358.9 119.8L355.9 119.5L352.9 119.3L349.9 121.0L346.9 119.3L343.8 119.3L340.8 118.7L337.8 119.0L334.8 119.0L331.8 118.8L328.8 119.2L325.8 118.6L322.8 118.9L319.8 121.7L316.8 118.9L313.8 118.8L310.8 119.0L307.8 119.0L304.7 118.5L301.7 118.8L298.7 118.9L295.7 121.6L292.7 118.9L289.7 119.2L286.7 121.0L283.7 121.3L280.7 119.2L277.7 119.4L274.7 119.2L271.7 119.4L268.7 119.8L265.6 119.4L262.6 119.6L259.6 120.1L256.6 120.0L253.6 119.9L250.6 120.0L247.6 119.8L244.6 119.4L241.6 119.6L238.6 119.5L235.6 119.0L232.6 119.5L229.6 120.8L226.5 119.6L223.5 119.4L220.5 119.5L217.5 119.7L214.5 119.5L211.5 118.9L208.5 119.2L205.5 119.3L202.5 119.0L199.5 118.9L196.5 119.2L193.5 119.2L190.4 121.8L187.4 119.5L184.4 119.1L181.4 119.1L178.4 119.6L175.4 119.4L172.4 119.4L169.4 119.1L166.4 119.5L163.4 119.9L160.4 120.0L157.4 119.8L154.4 119.5L151.3 119.4L148.3 119.2L145.3 119.1L142.3 119.4L139.3 119.7L136.3 119.7L133.3 119.8L130.3 120.9L127.3 119.2L124.3 119.5L121.3 119.2L118.3 119.5L115.3 121.3L112.2 119.1L109.2 119.2L106.2 119.1L103.2 119.4L100.2 119.6L97.2 119.8L94.2 119.6L91.2 119.2L88.2 119.0L85.2 118.8L82.2 121.0L79.2 118.5L76.2 118.5L73.1 120.9L70.1 118.6L67.1 119.0L64.1 119.5L61.1 119.2L58.1 119.3L55.1 119.7L52.1 119.8L49.1 119.6L46.1 119.4L43.1 119.6L40.1 119.3L37.1 119.1L34.0 118.9L31.0 119.2L28.0 119.7L25.0 119.5L22.0 119.2L19.0 119.3L16.0 119.3ZM8.7 16.0L8.7 19.0L8.5 22.0L8.3 25.0L6.2 28.0L7.9 31.0L7.9 34.0L8.4 37.0L8.5 40.0L8.7 43.0L8.8 46.0L8.4 49.0L8.7 52.0L8.5 55.0L8.1 58.0L8.6 61.0L9.0 64.0L8.7 67.0L8.6 70.0L8.4 73.0L8.7 76.0L8.8 79.0L6.8 82.0L8.4 85.0L8.4 88.0L8.6 91.0L8.6 94.0L8.6 97.0L9.0 100.0L8.5 103.0L8.7 106.0L8.6 109.0L8.7 112.0L12.3 112.0L12.2 109.0L12.1 106.0L14.2 103.0L12.6 100.0L12.4 97.0L12.0 94.0L12.0 91.0L12.4 88.0L12.3 85.0L14.8 82.0L12.5 79.0L12.0 76.0L12.0 73.0L12.3 70.0L11.9 67.0L12.1 64.0L12.3 61.0L12.0 58.0L12.5 55.0L12.5 52.0L12.7 49.0L12.5 46.0L12.6 43.0L12.6 40.0L12.6 37.0L12.9 34.0L12.9 31.0L13.9 28.0L13.5 25.0L13.3 22.0L12.2 19.0L12.3 16.0ZM407.7 16.0L407.1 19.0L407.4 22.0L406.0 25.0L407.1 28.0L407.2 31.0L405.9 34.0L407.8 37.0L405.4 40.0L408.0 43.0L407.9 46.0L407.4 49.0L407.0 52.0L407.4 55.0L407.1 58.0L407.3 61.0L407.5 64.0L407.5 67.0L407.8 70.0L407.9 73.0L407.7 76.0L407.6 79.0L407.5 82.0L407.2 85.0L407.4 88.0L407.7 91.0L407.2 94.0L407.7 97.0L408.0 100.0L408.2 103.0L407.8 106.0L407.1 109.0L407.7 112.0L411.3 112.0L411.4 109.0L411.5 106.0L411.3 103.0L411.5 100.0L413.1 97.0L411.9 94.0L412.1 91.0L411.8 88.0L412.0 85.0L412.1 82.0L411.9 79.0L411.8 76.0L411.4 73.0L411.0 70.0L411.0 67.0L411.0 64.0L410.7 61.0L410.9 58.0L410.6 55.0L410.6 52.0L410.8 49.0L411.3 46.0L411.6 43.0L411.7 40.0L411.6 37.0L411.1 34.0L411.2 31.0L411.3 28.0L411.4 25.0L411.1 22.0L411.3 19.0L411.3 16.0ZM16 8.7L9.34045013875934 8.54045013875934L8.7 16L12.3 16L12.600000000000001 12.600000000000001L16 12.3ZM404 8.7L411.1643527274055 8.03564727259451L411.3 16L407.7 16L407.4 12.600000000000001L404 12.3ZM16 119.3L9.92820776023649 118.87179223976351L8.7 112L12.3 112L12.600000000000001 115.4L16 115.7ZM404 119.3L410.90619330095967 119.70619330095967L411.3 112L407.7 112L407.4 115.4L404 115.7Z%27/%3E%3Cpath fill=%27%233a3028%27 d=%27M16.0 2.8L19.0 2.9L22.0 2.8L25.0 2.7L28.0 2.4L31.0 2.2L34.0 2.2L37.1 2.2L40.1 2.2L43.1 2.2L46.1 2.4L49.1 2.7L52.1 3.0L55.1 2.9L58.1 2.7L61.1 2.7L64.1 2.7L67.1 2.8L70.1 2.8L73.1 3.1L76.2 1.9L79.2 3.4L82.2 3.2L85.2 3.0L88.2 3.0L91.2 3.1L94.2 2.9L97.2 2.6L100.2 2.5L103.2 2.4L106.2 2.3L109.2 2.3L112.2 2.2L115.3 2.4L118.3 2.5L121.3 2.5L124.3 2.8L127.3 2.7L130.3 2.5L133.3 2.4L136.3 2.4L139.3 2.5L142.3 2.4L145.3 2.2L148.3 2.3L151.3 2.7L154.4 2.5L157.4 2.3L160.4 2.7L163.4 2.8L166.4 2.5L169.4 2.3L172.4 2.6L175.4 2.7L178.4 2.7L181.4 2.6L184.4 2.6L187.4 2.6L190.4 2.6L193.5 2.6L196.5 2.8L199.5 2.8L202.5 3.0L205.5 2.8L208.5 3.1L211.5 2.9L214.5 3.0L217.5 3.2L220.5 3.3L223.5 3.3L226.5 3.4L229.6 3.4L232.6 3.2L235.6 1.2L238.6 3.2L241.6 2.8L244.6 2.7L247.6 2.7L250.6 2.7L253.6 2.5L256.6 2.3L259.6 2.3L262.6 2.2L265.6 2.2L268.7 2.4L271.7 2.6L274.7 1.2L277.7 2.7L280.7 2.8L283.7 2.7L286.7 2.5L289.7 2.6L292.7 2.3L295.7 2.2L298.7 2.6L301.7 2.3L304.7 2.7L307.8 3.0L310.8 3.3L313.8 3.3L316.8 1.8L319.8 2.9L322.8 2.5L325.8 2.5L328.8 2.9L331.8 2.8L334.8 3.0L337.8 2.7L340.8 2.8L343.8 3.1L346.9 2.8L349.9 2.6L352.9 2.7L355.9 3.0L358.9 2.7L361.9 2.9L364.9 2.6L367.9 2.8L370.9 2.6L373.9 2.9L376.9 3.2L379.9 3.0L382.9 3.3L386.0 3.2L389.0 2.9L392.0 2.7L395.0 1.6L398.0 2.6L401.0 2.7L404.0 2.8L404.0 6.2L401.0 6.2L398.0 6.3L395.0 6.4L392.0 6.2L389.0 6.5L386.0 6.3L382.9 6.6L379.9 6.4L376.9 6.2L373.9 5.9L370.9 5.9L367.9 6.3L364.9 6.3L361.9 6.5L358.9 6.8L355.9 6.7L352.9 6.7L349.9 6.8L346.9 6.7L343.8 6.6L340.8 6.3L337.8 6.5L334.8 6.8L331.8 6.8L328.8 6.6L325.8 6.8L322.8 6.8L319.8 6.8L316.8 6.7L313.8 6.6L310.8 6.6L307.8 6.4L304.7 6.1L301.7 6.3L298.7 6.5L295.7 7.7L292.7 6.6L289.7 6.6L286.7 6.8L283.7 8.4L280.7 6.6L277.7 6.6L274.7 6.7L271.7 6.7L268.7 6.6L265.6 6.3L262.6 5.9L259.6 5.6L256.6 5.6L253.6 5.6L250.6 5.9L247.6 6.0L244.6 7.3L241.6 5.9L238.6 6.3L235.6 6.0L232.6 5.7L229.6 6.0L226.5 5.9L223.5 5.7L220.5 5.9L217.5 6.1L214.5 8.0L211.5 6.2L208.5 6.3L205.5 6.2L202.5 5.9L199.5 5.8L196.5 6.0L193.5 6.0L190.4 5.9L187.4 6.1L184.4 6.2L181.4 6.0L178.4 7.7L175.4 6.0L172.4 5.7L169.4 5.9L166.4 6.2L163.4 6.5L160.4 6.3L157.4 6.2L154.4 6.1L151.3 6.1L148.3 5.6L145.3 5.6L142.3 5.7L139.3 6.1L136.3 6.4L133.3 6.6L130.3 6.6L127.3 6.4L124.3 6.6L121.3 6.3L118.3 6.3L115.3 6.2L112.2 5.9L109.2 6.2L106.2 6.0L103.2 6.3L100.2 6.6L97.2 6.4L94.2 6.8L91.2 6.6L88.2 6.2L85.2 6.0L82.2 6.1L79.2 6.3L76.2 6.2L73.1 6.1L70.1 6.3L67.1 5.9L64.1 6.1L61.1 6.2L58.1 6.6L55.1 6.4L52.1 7.3L49.1 6.1L46.1 6.2L43.1 6.2L40.1 6.1L37.1 6.2L34.0 5.9L31.0 5.6L28.0 7.8L25.0 5.8L22.0 5.9L19.0 6.1L16.0 6.2ZM16.0 121.8L19.0 121.7L22.0 121.8L25.0 121.9L28.0 122.0L31.0 121.9L34.0 121.7L37.1 121.9L40.1 122.1L43.1 122.3L46.1 121.9L49.1 122.1L52.1 121.8L55.1 121.9L58.1 120.1L61.1 121.9L64.1 121.7L67.1 121.7L70.1 122.0L73.1 122.1L76.2 122.2L79.2 121.7L82.2 121.7L85.2 121.4L88.2 121.3L91.2 121.2L94.2 121.3L97.2 121.4L100.2 121.7L103.2 121.9L106.2 122.0L109.2 121.7L112.2 121.8L115.3 121.7L118.3 121.7L121.3 121.6L124.3 122.0L127.3 121.8L130.3 121.7L133.3 121.5L136.3 121.7L139.3 121.6L142.3 121.7L145.3 121.7L148.3 121.7L151.3 122.0L154.4 122.0L157.4 120.4L160.4 121.5L163.4 121.2L166.4 121.2L169.4 121.6L172.4 120.2L175.4 121.6L178.4 121.5L181.4 121.7L184.4 121.5L187.4 121.9L190.4 121.8L193.5 121.6L196.5 121.3L199.5 121.6L202.5 121.7L205.5 122.0L208.5 122.0L211.5 121.7L214.5 121.9L217.5 121.5L220.5 121.5L223.5 121.7L226.5 121.7L229.6 121.6L232.6 121.4L235.6 121.6L238.6 120.5L241.6 122.0L244.6 122.2L247.6 121.9L250.6 122.3L253.6 121.9L256.6 122.1L259.6 121.8L262.6 122.0L265.6 122.1L268.7 122.2L271.7 122.4L274.7 122.4L277.7 122.4L280.7 122.2L283.7 122.1L286.7 121.9L289.7 122.2L292.7 121.9L295.7 122.1L298.7 121.9L301.7 121.7L304.7 122.1L307.8 122.0L310.8 121.8L313.8 122.0L316.8 121.8L319.8 121.8L322.8 121.9L325.8 121.5L328.8 121.2L331.8 121.4L334.8 121.2L337.8 121.4L340.8 121.2L343.8 121.7L346.9 121.9L349.9 121.6L352.9 121.6L355.9 121.4L358.9 121.7L361.9 121.6L364.9 121.4L367.9 121.4L370.9 121.2L373.9 121.2L376.9 121.3L379.9 121.3L382.9 121.4L386.0 121.6L389.0 121.6L392.0 121.6L395.0 121.8L398.0 121.8L401.0 121.9L404.0 121.8L404.0 125.2L401.0 125.2L398.0 125.0L395.0 124.9L392.0 126.1L389.0 125.1L386.0 124.8L382.9 126.1L379.9 124.6L376.9 124.6L373.9 124.8L370.9 124.7L367.9 124.8L364.9 125.2L361.9 124.9L358.9 124.6L355.9 124.8L352.9 125.0L349.9 124.8L346.9 124.6L343.8 124.7L340.8 124.8L337.8 125.1L334.8 125.2L331.8 125.6L328.8 125.5L325.8 125.5L322.8 125.3L319.8 125.7L316.8 125.6L313.8 125.3L310.8 125.4L307.8 125.5L304.7 125.2L301.7 125.0L298.7 125.2L295.7 125.4L292.7 125.3L289.7 125.5L286.7 125.5L283.7 125.8L280.7 125.5L277.7 125.2L274.7 124.8L271.7 125.1L268.7 125.4L265.6 125.2L262.6 124.9L259.6 124.9L256.6 125.0L253.6 125.0L250.6 125.2L247.6 124.8L244.6 124.9L241.6 125.2L238.6 126.4L235.6 125.6L232.6 125.5L229.6 125.5L226.5 125.1L223.5 125.3L220.5 125.4L217.5 125.7L214.5 125.7L211.5 125.4L208.5 125.1L205.5 125.0L202.5 125.3L199.5 125.4L196.5 125.1L193.5 125.3L190.4 124.9L187.4 125.2L184.4 125.6L181.4 125.4L178.4 125.2L175.4 125.5L172.4 125.6L169.4 125.5L166.4 125.7L163.4 126.6L160.4 125.5L157.4 125.4L154.4 125.2L151.3 125.1L148.3 125.2L145.3 125.1L142.3 125.2L139.3 124.8L136.3 124.8L133.3 125.1L130.3 124.9L127.3 125.2L124.3 125.2L121.3 125.2L118.3 125.0L115.3 124.9L112.2 125.2L109.2 124.8L106.2 125.0L103.2 125.3L100.2 125.4L97.2 125.0L94.2 125.1L91.2 125.3L88.2 125.3L85.2 125.3L82.2 125.1L79.2 125.2L76.2 125.4L73.1 127.4L70.1 125.4L67.1 125.3L64.1 125.2L61.1 125.2L58.1 124.9L55.1 124.8L52.1 125.0L49.1 125.2L46.1 125.2L43.1 124.9L40.1 125.3L37.1 125.7L34.0 125.7L31.0 125.5L28.0 125.3L25.0 125.2L22.0 125.1L19.0 125.2L16.0 125.2ZM2.8 16.0L2.4 19.0L2.1 22.0L2.8 25.0L2.5 28.0L2.8 31.0L2.9 34.0L3.0 37.0L3.3 40.0L3.1 43.0L2.8 46.0L1.2 49.0L2.7 52.0L2.4 55.0L2.4 58.0L2.8 61.0L2.8 64.0L2.5 67.0L2.8 70.0L2.6 73.0L2.3 76.0L2.6 79.0L2.7 82.0L2.5 85.0L2.5 88.0L2.3 91.0L2.5 94.0L2.2 97.0L2.5 100.0L2.6 103.0L2.8 106.0L2.7 109.0L2.8 112.0L6.2 112.0L6.1 109.0L5.9 106.0L5.9 103.0L7.3 100.0L6.2 97.0L5.8 94.0L6.1 91.0L5.8 88.0L6.0 85.0L6.1 82.0L6.4 79.0L6.2 76.0L6.5 73.0L6.2 70.0L6.3 67.0L6.2 64.0L6.2 61.0L7.5 58.0L6.0 55.0L5.9 52.0L7.7 49.0L6.4 46.0L6.2 43.0L6.4 40.0L6.2 37.0L6.1 34.0L6.1 31.0L6.3 28.0L6.4 25.0L6.3 22.0L6.2 19.0L6.2 16.0ZM413.8 16.0L413.9 19.0L413.8 22.0L413.6 25.0L413.4 28.0L413.2 31.0L413.2 34.0L413.3 37.0L413.4 40.0L413.3 43.0L413.2 46.0L413.4 49.0L413.2 52.0L412.2 55.0L413.9 58.0L413.7 61.0L413.5 64.0L413.4 67.0L413.2 70.0L413.5 73.0L413.9 76.0L413.8 79.0L413.8 82.0L413.5 85.0L413.7 88.0L413.9 91.0L412.0 94.0L413.7 97.0L413.8 100.0L413.7 103.0L413.8 106.0L413.8 109.0L413.8 112.0L417.2 112.0L417.3 109.0L417.3 106.0L417.5 103.0L417.3 100.0L417.2 97.0L417.3 94.0L417.0 91.0L417.1 88.0L417.5 85.0L417.2 82.0L416.9 79.0L416.6 76.0L416.8 73.0L417.2 70.0L417.0 67.0L416.9 64.0L417.2 61.0L417.4 58.0L417.4 55.0L417.4 52.0L417.2 49.0L417.4 46.0L418.9 43.0L417.6 40.0L417.5 37.0L417.3 34.0L417.0 31.0L416.9 28.0L416.8 25.0L417.0 22.0L417.1 19.0L417.2 16.0ZM16 2.8L3.0735694496741868 2.273569449674187L2.8 16L6.2 16L6.5 6.5L16 6.2ZM404 2.8L417.1772266938129 2.02277330618709L417.2 16L413.8 16L413.5 6.5L404 6.2ZM16 125.2L3.9916087246646943 124.80839127533531L2.8 112L6.2 112L6.5 121.5L16 121.8ZM404 125.2L417.0484992075936 125.8484992075936L417.2 112L413.8 112L413.5 121.5L404 121.8ZM16.0 9.9L19.0 9.9L22.0 10.0L25.0 9.9L28.0 10.0L31.0 10.0L34.0 10.1L37.1 10.0L40.1 9.0L43.1 9.7L46.1 9.5L49.1 9.7L52.1 9.7L55.1 9.8L58.1 10.0L61.1 10.2L64.1 10.2L67.1 10.1L70.1 9.9L73.1 9.8L76.2 9.7L79.2 10.0L82.2 9.8L85.2 9.7L88.2 9.8L91.2 9.8L94.2 9.7L97.2 9.6L100.2 9.5L103.2 9.5L106.2 9.7L109.2 9.7L112.2 9.9L115.3 9.8L118.3 9.7L121.3 9.7L124.3 9.8L127.3 9.7L130.3 9.6L133.3 9.2L136.3 9.8L139.3 9.9L142.3 9.9L145.3 9.0L148.3 8.9L151.3 10.3L154.4 10.1L157.4 9.8L160.4 9.9L163.4 9.7L166.4 8.7L169.4 9.8L172.4 10.0L175.4 10.0L178.4 10.2L181.4 9.9L184.4 9.8L187.4 9.9L190.4 8.9L193.5 9.7L196.5 9.7L199.5 9.9L202.5 10.0L205.5 9.9L208.5 10.0L211.5 8.9L214.5 9.9L217.5 10.1L220.5 9.9L223.5 9.9L226.5 9.8L229.6 9.7L232.6 9.9L235.6 9.8L238.6 9.9L241.6 9.9L244.6 9.7L247.6 9.7L250.6 9.5L253.6 9.6L256.6 9.8L259.6 9.0L262.6 9.9L265.6 10.2L268.7 10.0L271.7 9.9L274.7 9.9L277.7 8.6L280.7 9.7L283.7 8.6L286.7 8.7L289.7 9.8L292.7 9.1L295.7 10.0L298.7 10.2L301.7 10.2L304.7 10.2L307.8 10.3L310.8 10.2L313.8 10.1L316.8 9.8L319.8 10.1L322.8 8.7L325.8 9.9L328.8 10.1L331.8 10.3L334.8 10.3L337.8 10.3L340.8 10.3L343.8 10.1L346.9 10.3L349.9 10.2L352.9 10.3L355.9 10.0L358.9 9.8L361.9 9.7L364.9 9.6L367.9 9.7L370.9 9.6L373.9 9.9L376.9 9.9L379.9 10.0L382.9 10.0L386.0 9.9L389.0 9.8L392.0 9.7L395.0 9.6L398.0 9.9L401.0 9.9L404.0 9.9L404.0 11.1L401.0 11.1L398.0 11.1L395.0 11.2L392.0 11.1L389.0 11.0L386.0 11.1L382.9 11.3L379.9 11.1L376.9 11.0L373.9 11.1L370.9 11.3L367.9 11.5L364.9 11.4L361.9 12.5L358.9 11.5L355.9 11.5L352.9 11.5L349.9 11.3L346.9 11.5L343.8 11.4L340.8 11.3L337.8 11.2L334.8 11.3L331.8 11.2L328.8 12.1L325.8 12.3L322.8 11.2L319.8 11.0L316.8 11.0L313.8 10.9L310.8 10.8L307.8 10.7L304.7 10.7L301.7 10.8L298.7 10.9L295.7 10.9L292.7 11.2L289.7 11.4L286.7 11.5L283.7 12.6L280.7 12.1L277.7 11.4L274.7 11.4L271.7 11.2L268.7 11.5L265.6 11.5L262.6 11.4L259.6 11.2L256.6 11.0L253.6 12.2L250.6 10.9L247.6 10.9L244.6 11.1L241.6 11.1L238.6 10.9L235.6 11.1L232.6 11.1L229.6 11.3L226.5 11.1L223.5 11.1L220.5 10.8L217.5 10.9L214.5 10.9L211.5 12.2L208.5 10.7L205.5 10.8L202.5 10.9L199.5 11.1L196.5 11.0L193.5 10.7L190.4 10.8L187.4 11.0L184.4 11.2L181.4 11.5L178.4 11.3L175.4 11.2L172.4 11.2L169.4 11.4L166.4 11.4L163.4 11.4L160.4 11.4L157.4 11.3L154.4 11.2L151.3 11.0L148.3 11.1L145.3 11.2L142.3 11.2L139.3 11.3L136.3 11.1L133.3 11.2L130.3 11.1L127.3 11.2L124.3 11.2L121.3 11.0L118.3 10.8L115.3 10.9L112.2 11.1L109.2 12.2L106.2 11.0L103.2 10.7L100.2 10.7L97.2 10.9L94.2 10.7L91.2 10.8L88.2 10.9L85.2 11.0L82.2 11.1L79.2 11.2L76.2 11.2L73.1 11.1L70.1 11.0L67.1 11.2L64.1 11.1L61.1 11.3L58.1 11.1L55.1 10.9L52.1 10.8L49.1 10.9L46.1 10.9L43.1 11.1L40.1 11.1L37.1 11.2L34.0 11.2L31.0 11.2L28.0 11.4L25.0 11.2L22.0 11.2L19.0 11.1L16.0 11.1ZM16.0 116.9L19.0 116.9L22.0 116.8L25.0 116.6L28.0 116.8L31.0 116.8L34.0 115.7L37.1 117.1L40.1 117.1L43.1 116.9L46.1 116.8L49.1 116.8L52.1 116.7L55.1 115.7L58.1 116.8L61.1 116.7L64.1 116.6L67.1 116.5L70.1 116.7L73.1 116.8L76.2 116.7L79.2 116.7L82.2 116.9L85.2 117.0L88.2 116.9L91.2 116.7L94.2 116.8L97.2 115.7L100.2 116.8L103.2 116.8L106.2 116.7L109.2 116.7L112.2 116.8L115.3 116.6L118.3 116.9L121.3 116.9L124.3 116.7L127.3 116.5L130.3 116.7L133.3 116.8L136.3 116.6L139.3 116.6L142.3 116.9L145.3 117.0L148.3 117.0L151.3 117.1L154.4 117.1L157.4 116.9L160.4 116.0L163.4 116.7L166.4 116.9L169.4 116.8L172.4 116.7L175.4 116.7L178.4 116.8L181.4 116.8L184.4 116.8L187.4 116.7L190.4 116.8L193.5 116.8L196.5 116.6L199.5 116.6L202.5 116.6L205.5 116.5L208.5 116.8L211.5 116.8L214.5 116.9L217.5 117.1L220.5 117.0L223.5 117.2L226.5 117.2L229.6 117.3L232.6 117.3L235.6 117.1L238.6 115.9L241.6 116.7L244.6 116.7L247.6 116.8L250.6 116.7L253.6 116.9L256.6 116.8L259.6 117.0L262.6 117.0L265.6 117.2L268.7 117.3L271.7 117.3L274.7 117.2L277.7 117.3L280.7 117.3L283.7 117.3L286.7 117.3L289.7 117.2L292.7 116.9L295.7 116.8L298.7 116.6L301.7 116.5L304.7 116.7L307.8 116.9L310.8 117.1L313.8 117.0L316.8 117.0L319.8 117.1L322.8 116.9L325.8 116.8L328.8 116.0L331.8 116.7L334.8 116.9L337.8 116.8L340.8 117.1L343.8 117.1L346.9 115.8L349.9 117.2L352.9 117.3L355.9 117.3L358.9 117.3L361.9 117.0L364.9 116.9L367.9 116.9L370.9 116.8L373.9 117.0L376.9 117.2L379.9 117.1L382.9 117.2L386.0 117.1L389.0 117.2L392.0 117.2L395.0 117.1L398.0 117.1L401.0 116.9L404.0 116.9L404.0 118.1L401.0 118.1L398.0 118.2L395.0 118.1L392.0 118.1L389.0 118.2L386.0 118.0L382.9 118.2L379.9 118.0L376.9 118.2L373.9 118.1L370.9 118.0L367.9 117.9L364.9 117.9L361.9 118.1L358.9 118.3L355.9 118.3L352.9 118.5L349.9 118.3L346.9 118.2L343.8 118.1L340.8 118.0L337.8 118.2L334.8 118.0L331.8 118.2L328.8 118.7L325.8 118.0L322.8 118.0L319.8 118.2L316.8 118.4L313.8 118.1L310.8 118.3L307.8 118.1L304.7 118.1L301.7 118.2L298.7 118.1L295.7 118.0L292.7 118.1L289.7 118.9L286.7 118.1L283.7 117.9L280.7 118.0L277.7 118.1L274.7 117.9L271.7 118.0L268.7 118.0L265.6 118.1L262.6 118.1L259.6 118.0L256.6 117.7L253.6 117.9L250.6 117.9L247.6 117.9L244.6 117.9L241.6 118.1L238.6 118.2L235.6 118.2L232.6 118.1L229.6 118.4L226.5 118.4L223.5 118.3L220.5 118.0L217.5 118.0L214.5 118.0L211.5 117.7L208.5 117.7L205.5 117.7L202.5 117.8L199.5 117.8L196.5 118.0L193.5 118.0L190.4 118.2L187.4 117.9L184.4 117.8L181.4 118.0L178.4 118.2L175.4 118.5L172.4 118.3L169.4 118.1L166.4 118.4L163.4 118.3L160.4 118.2L157.4 118.1L154.4 118.1L151.3 118.2L148.3 118.2L145.3 118.0L142.3 117.8L139.3 119.2L136.3 117.7L133.3 117.9L130.3 118.1L127.3 118.0L124.3 117.9L121.3 117.9L118.3 118.0L115.3 117.9L112.2 118.1L109.2 118.3L106.2 118.2L103.2 118.0L100.2 118.1L97.2 118.2L94.2 118.2L91.2 118.3L88.2 118.5L85.2 118.5L82.2 118.4L79.2 118.4L76.2 118.3L73.1 118.2L70.1 118.1L67.1 118.2L64.1 117.9L61.1 118.2L58.1 118.1L55.1 119.4L52.1 118.0L49.1 118.1L46.1 118.0L43.1 117.9L40.1 118.0L37.1 119.1L34.0 118.2L31.0 118.2L28.0 118.2L25.0 118.1L22.0 118.1L19.0 118.1L16.0 118.1ZM9.9 16.0L9.9 19.0L10.1 22.0L10.0 25.0L10.2 28.0L10.0 31.0L10.0 34.0L9.9 37.0L9.7 40.0L8.5 43.0L9.6 46.0L9.6 49.0L9.7 52.0L9.8 55.0L9.9 58.0L9.8 61.0L10.0 64.0L9.9 67.0L9.9 70.0L9.9 73.0L9.9 76.0L9.8 79.0L8.8 82.0L9.9 85.0L9.8 88.0L9.9 91.0L9.8 94.0L9.7 97.0L9.5 100.0L9.6 103.0L9.7 106.0L9.8 109.0L9.9 112.0L11.1 112.0L11.2 109.0L11.2 106.0L11.3 103.0L11.5 100.0L11.4 97.0L11.4 94.0L11.3 91.0L12.2 88.0L11.3 85.0L11.3 82.0L12.0 79.0L11.2 76.0L11.1 73.0L11.1 70.0L11.2 67.0L11.2 64.0L11.9 61.0L11.0 58.0L12.1 55.0L11.3 52.0L11.3 49.0L11.1 46.0L10.9 43.0L11.8 40.0L11.1 37.0L11.2 34.0L12.4 31.0L11.4 28.0L11.2 25.0L11.2 22.0L11.1 19.0L11.1 16.0ZM408.9 16.0L408.8 19.0L408.9 22.0L408.9 25.0L408.6 28.0L408.9 31.0L408.9 34.0L408.9 37.0L409.0 40.0L409.2 43.0L408.1 46.0L409.0 49.0L409.0 52.0L408.8 55.0L408.0 58.0L408.7 61.0L408.7 64.0L408.6 67.0L408.6 70.0L408.8 73.0L409.0 76.0L409.1 79.0L409.2 82.0L408.9 85.0L409.2 88.0L409.2 91.0L408.9 94.0L408.0 97.0L409.0 100.0L409.0 103.0L408.9 106.0L408.9 109.0L408.9 112.0L410.1 112.0L410.0 109.0L410.0 106.0L410.2 103.0L410.3 100.0L410.1 97.0L409.9 94.0L410.1 91.0L410.0 88.0L410.0 85.0L411.0 82.0L409.9 79.0L410.0 76.0L410.2 73.0L410.4 70.0L411.5 67.0L410.5 64.0L410.5 61.0L410.5 58.0L410.5 55.0L410.5 52.0L410.5 49.0L410.5 46.0L410.5 43.0L410.3 40.0L410.4 37.0L410.3 34.0L410.2 31.0L410.7 28.0L410.2 25.0L410.1 22.0L410.1 19.0L410.1 16.0ZM16 9.9L10.719806161960244 9.919806161960244L9.9 16L11.1 16L11.4 11.4L16 11.1ZM404 9.9L409.04894812446923 10.151051875530792L410.1 16L408.9 16L408.6 11.4L404 11.1ZM16 118.1L10.670319122632128 118.12968087736787L9.9 112L11.1 112L11.4 116.6L16 116.9ZM404 118.1L409.51622405705837 118.31622405705835L410.1 112L408.9 112L408.6 116.6L404 116.9Z%27/%3E%3C/svg%3E")}
+/* Corners are square: this is paper cut with a knife and type set in a frame. Only what is really round (a coin, a token, a number in a
+   circle) may have a radius, and that is 50%. */
 /* ================= STAFF MAP LOOK =================
    One look for the whole game, taken from the map in static/map: linen paper, sepia ink, handwriting, red pencil for
    our side and blue pencil for the enemy. There is no dark theme: all of it is paper. */
@@ -640,37 +643,37 @@ body{background:var(--bg)}
 /* headings of every size are the old lead type, larger and not bold, as in the papers of the time */
 .top h2,.page h1,.page h2,h3,h4{font-family:var(--t-head);font-weight:500}.box h3:not(.t-head){font-size:21px}.box h4{font-size:19px}.bld>b{font:500 19px/1.3 var(--t-head)}.wplaces summary b,.side>.box>b:first-child{font:500 21px/1.1 var(--t-head)}
 .top h2{font-size:34px}.page h1{font-size:clamp(40px,7vw,60px)}.box h3.t-head{font-size:28px;margin-bottom:8px}
-button{border-radius:4px}
+button{border-radius:0}
 /* Buttons are slips of white paper with a stamp on them (print/stamp.py): vermilion for the one that decides, black ink for the
    others. Pressed, slip, stamp and word move as one: no transforms, they tear the pieces
    of the frame apart. One face and one size for both: bold would be another font (type/type.json). */
 button.pri{font-weight:500}
-button:not(.card,.mini,.box,.dagn){--ink-c:#33271d;--frame:var(--stamp-ink);position:relative;isolation:isolate;background:#fbf3dc;color:var(--ink-c);border:0;border-radius:1px;padding:9px 17px;letter-spacing:.05em;box-shadow:0 1px 0 #cdb27c,0 2px 5px #0004}
+button:not(.card,.mini,.box,.dagn){--ink-c:#33271d;--frame:var(--stamp-ink);position:relative;isolation:isolate;background:#fbf3dc;color:var(--ink-c);border:0;border-radius:0;padding:9px 17px;letter-spacing:.05em;box-shadow:0 1px 0 #cdb27c,0 2px 5px #0004}
 button:not(.card,.mini,.box,.dagn)::before{content:'';position:absolute;inset:2px 3px;z-index:-1;border:8px solid transparent;border-image:var(--frame) 16/8px round;pointer-events:none}
 button.pri:not(.card,.mini,.box,.dagn){--ink-c:#a81f12;--frame:var(--stamp-red)}
 button:not(.card,.mini,.box,.dagn):hover:not(:disabled){background:#fffbee}
-@media(max-width:700px){button:not(.card,.mini,.box,.dagn){padding:8px 11px;letter-spacing:0}.side button[data-a=endTurn]{padding:8px 4px;white-space:nowrap}.top>[data-a=menu]{padding:7px 9px}}
+@media(max-width:700px){button:not(.card,.mini,.box,.dagn){padding:8px 11px;letter-spacing:0}.side button[data-a=endTurn]{padding:8px 4px;white-space:nowrap}}
 .title .mutebtn{margin-left:0;justify-content:center}
 button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 2px #0004}
 /* choosing one of several: rows of a printed form with a box to tick (formHTML in game.js) */
 .form{border:16px solid transparent;border-image:var(--form-edge) 16 round;margin:12px 0;position:relative;text-shadow:0 0 1.5px #3a302855}
 .form::before{content:'';position:absolute;left:32px;top:-6px;bottom:-6px;width:12px;background:var(--form-col);pointer-events:none}
 .form .opt,.form .head{display:flex;gap:22px;width:calc(100% + 14px);margin:0 -7px;padding:12px 12px 12px 5px;text-align:left}
-.form .opt{align-items:flex-start;min-height:54px;border:0;border-radius:0;box-shadow:none;background:var(--form-row) 0 -6px repeat-x}.form .opt:hover{background-color:#fbf4e080}
+.form .opt{align-items:flex-start;min-height:54px;border:0;box-shadow:none;background:var(--form-row) 0 -6px repeat-x}.form .opt:hover{background-color:#fbf4e080}
 .form .head{padding:3px 12px 9px 5px;font-size:15px}.form .head>:first-child{width:30px;text-align:center;flex:none}.form .opt>span{flex:1}
 .form .tick{position:relative;flex:none;width:30px;height:30px;margin-top:-2px;background:var(--form-box) center/contain no-repeat}
 .form .opt[aria-checked=true] .tick::after{content:'';position:absolute;left:0;top:-11px;width:42px;height:42px;background:var(--form-tick) center/contain no-repeat}
-.box,.log,.stat,.page{border-radius:4px}
+
 .modal>.box{border:2px solid var(--p-ink);box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--p-ink),0 18px 40px #0008}
 /* Windows are pieces of a newspaper as they were set after 1956: across the page, simplified, a thin and a thick rule round the sheet,
    heads in the middle, columns parted by a rule. Orders and wires (.sheet), cards and tips are not news and keep their own paper. */
 :root{--news:#ede4ca;--rule:#2b2119}
 .wside{gap:0;margin:5px;background:var(--news);border:1px solid var(--rule);outline:3px solid var(--rule);outline-offset:2px;box-shadow:0 6px 18px #0005;scrollbar-width:thin;scrollbar-color:#a08c66 transparent}
-.wside>.box{flex:none;background:none;border:0;border-top:3px double var(--rule);border-radius:0;padding:12px 14px 14px}
+.wside>.box{flex:none;background:none;border:0;border-top:3px double var(--rule);padding:12px 14px 14px}
 .dateline{flex:none;text-align:center;padding:6px 14px 5px;font-size:15px;color:var(--p-ink)}
 .wside>.box>h3,.wside>.box>b:first-child{display:block;text-align:center;padding-bottom:7px;margin-bottom:9px;border-bottom:1px solid var(--rule)}
-.side>.box,.side>.log{background:var(--news);border:1px solid var(--rule);border-radius:0}
-.modal>.box:not(:has(>.cardmodal,>.fieldmodal,>.sheet)){background:var(--news);border:1px solid var(--rule);border-radius:0;box-shadow:0 0 0 4px var(--news),0 0 0 7px var(--rule),0 18px 40px #0008;padding:16px 22px}
+.side>.box,.side>.log{background:var(--news);border:1px solid var(--rule)}
+.modal>.box:not(:has(>.cardmodal,>.fieldmodal,>.sheet)){background:var(--news);border:1px solid var(--rule);box-shadow:0 0 0 4px var(--news),0 0 0 7px var(--rule),0 18px 40px #0008;padding:16px 22px}
 .modal>.box>h3:first-child{text-align:center}
 .modal>.box:not(:has(>.sheet))>h3.t-head:first-child{font-size:32px;padding:9px 0 10px;border-top:3px solid var(--rule);border-bottom:1px solid var(--rule);margin-bottom:12px}
 .modal>.box>h4{display:flex;align-items:center;gap:12px}.modal>.box>h4::before,.modal>.box>h4::after{content:'';flex:1;border-top:3px double var(--rule)}
@@ -680,7 +683,7 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 @media(min-width:760px){.modal>.box>.story:has(>p:nth-child(4)){columns:2;column-gap:33px;column-rule:1px solid var(--rule)}.modal>.box>.story:has(>p:nth-child(4))>p{margin:0 0 9px;break-inside:avoid}}
 @media(max-width:860px){.bwrap>.side>.box>b:first-child{font-size:17px}}
 @media(max-width:700px){.modal>.box:not(:has(>.cardmodal,>.fieldmodal,>.sheet)){padding:14px 15px}.modal>.box:not(:has(>.sheet))>.stickbar{bottom:-14px;margin:10px -15px -14px;padding:10px 15px 12px}.modal>.box:not(:has(>.sheet))>h3.t-head:first-child{font-size:27px}}
-.inspbox{background:var(--paper);color:var(--p-ink);border:1.5px solid var(--p-ink);border-radius:4px}
+.inspbox{background:var(--paper);color:var(--p-ink);border:1.5px solid var(--p-ink)}
 .inspbox .mute{color:var(--p-mute)}
 
 /* ---- cards: matchbox labels ----
@@ -688,7 +691,7 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
    red units, violet commands, gold hero skill. Three fixed sizes (script: fitCards): the unit on the battlefield (.cr), the hand
    card (.card, 104 x 164) and the full card (.card.tipcard, 300 x 430). Nothing a card carries changes its size. */
 :root{--key:#1f1814;--slip:#f1e3bf}
-.card,.card.spell,.card.skillcard{--g:#c23a22;--k:1;width:calc(104px*var(--k));height:calc(164px*var(--k));min-height:0;--rim:max(3px,calc(4px*var(--k)));padding:calc(8.5px - var(--rim)) calc(6.5px - var(--rim)) calc(7.5px - var(--rim));gap:2px;border:var(--rim) solid var(--key);border-radius:0;color:var(--key);background:var(--g);box-shadow:0 3px 7px 2px #0006}
+.card,.card.spell,.card.skillcard{--g:#c23a22;--k:1;width:calc(104px*var(--k));height:calc(164px*var(--k));min-height:0;--rim:max(3px,calc(4px*var(--k)));padding:calc(8.5px - var(--rim)) calc(6.5px - var(--rim)) calc(7.5px - var(--rim));gap:2px;border:var(--rim) solid var(--key);color:var(--key);background:var(--g);box-shadow:0 3px 7px 2px #0006}
 /* the black rim of a matchbox label, with a hair of bare paper between it and the picture */
 .card .art.pic{box-shadow:inset 0 0 0 max(1px,calc(1.4px*var(--k))) var(--slip)}
 .card.spell{--g:#6a4b8c}.card.skillcard{--g:#b8860f}
@@ -712,18 +715,22 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .card .sym:has(.sr:nth-child(3)){zoom:.92}.card .sym:has(.sr:nth-child(4)){zoom:.76}
 .card .ah{flex:none;margin:0;padding:2px 3px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;font-size:calc(17px*var(--k));line-height:1;align-items:center}
 .card .ah span{white-space:nowrap}
-.card .ah span.a,.card .ah span.h,.cr .ah .a,.cr .ah .h{color:#fff;padding:2px 6px;border-radius:3px;border:1.2px solid var(--key);font-variant-numeric:tabular-nums}
+.card .ah span.a,.card .ah span.h,.card .ah span.m,.cr .ah .a,.cr .ah .h,.cr .ah .m{color:#fff;padding:2px 6px;border:1.2px solid var(--key);font-variant-numeric:tabular-nums}
+/* the sign of supply all in white, as the sword and the heart are */
+@font-palette-values --white{font-family:"T signs";base-palette:1;override-colors:0 #fff,1 #fff,2 #fff,3 #fff}
+.card .ah span.m,.cr .ah .m{background:#a06c12;font-palette:--white}
 .card .ah span.a,.cr .ah .a{background:#a93a28}.card .ah span.h,.cr .ah .h{background:#3a6536}
 /* a card that also gives supply has three figures in the foot */
-.card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}.card:not(.tipcard) .ah:has(.m) .a,.card:not(.tipcard) .ah:has(.m) .h{padding:2px 3px}
+.card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}.card:not(.tipcard) .ah:has(.m) span{padding:2px 3px}
 .card:not(.tipcard) .abt,.card:not(.tipcard) .kw,.card:not(.tipcard) .tagl,.card:not(.tipcard) .origin{display:none}
 /* how many, or the price: a slip on the corner of a small card, a line at the foot of a full one */
 .card .price{flex:none;background:var(--slip);border:1.2px solid var(--key);color:#5b2a12;font-family:var(--t-poster);font-weight:400;font-size:14px;line-height:1.35;padding:0 5px}
 .card:not(.tipcard) .price{position:absolute;right:-7px;top:-15px;font-size:12px}
 .bmain>.hand .card{--k:var(--v,1)}
 .bmain>.hand{padding:16px 6px 8px;gap:5px;scrollbar-width:none}
-.smallhand .hand .card .ah{font-size:calc(16px*var(--k));padding:2px 1px}.smallhand .hand .card .ah span.a,.smallhand .hand .card .ah span.h{padding:1px .2em}.smallhand .hand .card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}
+.smallhand .hand .card .ah{font-size:calc(16px*var(--k));padding:2px 1px}.smallhand .hand .card .ah span.a,.smallhand .hand .card .ah span.h,.smallhand .hand .card .ah span.m{padding:1px .2em}.smallhand .hand .card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}
 .smallhand .hand.overlap .card:not(:last-child) .ah{padding:0;border:0;background:none;gap:1px;font-size:max(10px,min(calc(16px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/4.8)))}.smallhand .hand.overlap .card:not(:last-child) .ah span{padding:1px}
+.smallhand .hand.overlap .card:not(:last-child):not(.tipcard) .ah:has(.m){font-size:max(8.5px,min(calc(12.5px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/6.2)))}.smallhand .hand.overlap .card:not(:last-child) .ah:has(.m) span{padding:1px 0}
 .bmain>.hand .skillcard .price{display:none}
 /* the full card */
 .card.tipcard{width:300px;height:430px;zoom:var(--z,1);--rim:9px;--k:1.6;padding:8px 7px 7px;gap:6px;font-size:14px}
@@ -734,18 +741,18 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .card.tipcard .nm{height:30px;margin:0 22px auto;padding:0 6px;font-size:min(25px,calc(170px/var(--n,4)/.78));line-height:27px}
 .card.tipcard .sym,.card.tipcard .tagl{display:none}
 .card.tipcard .origin{top:51px;right:6px;z-index:2}.card .origin .ogt:empty{display:none}
-.card.tipcard .abt,.card.tipcard .abt.sp{display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:0;overflow:hidden;padding:0;background:none;border:0;border-radius:0;color:var(--key);font-family:var(--t-slip);font-weight:400;font-size:17px;line-height:1.3}
+.card.tipcard .abt,.card.tipcard .abt.sp{display:flex;flex-direction:column;gap:4px;flex:0 1 auto;min-height:0;overflow:hidden;padding:0;background:none;border:0;color:var(--key);font-family:var(--t-slip);font-weight:400;font-size:17px;line-height:1.3}
 .card.tipcard .abt *,.card.tipcard .kw *{font-size:inherit;font-weight:inherit}
 .card.tipcard .kw{flex:none;padding:4px 10px;color:var(--key);font-family:var(--t-slip);font-size:17px;line-height:1.3;font-weight:400}
 .card.tipcard .ah{font-size:21px}
 /* strips.css gives a clause the outline of its timing; without one it is a plain slip */
-.card .sym .sr,.card .zl,.card .kw:not(:empty),.legend .zall{background:#f7ecd0;border:1.3px solid var(--key);border-radius:0}
+.card .sym .sr,.card .zl,.card .kw:not(:empty),.legend .zall{background:#f7ecd0;border:1.3px solid var(--key)}
 .card .sym .sr{padding:1px 5px;line-height:1.25}.card .sym .sr:not(:has(*)),.card .kw:empty{display:none}
 .card .zl{margin:0;padding:5px 10px}
 .legend .zl{display:inline-block;margin:0 4px 4px 0;padding:3px 10px;color:var(--key);font-family:var(--t-poster);font-weight:400}
 
 /* ---- tooltips, and the dialogs a tap opens in their place: a slip in the rim of a card ---- */
-.tip,.fieldtipfloat .inspbox.tip,.fieldmodal .inspbox.tip{margin:0;max-width:320px;padding:10px 12px;color:var(--key);background:var(--slip);border:6px solid var(--key);border-radius:0;box-shadow:inset 0 0 0 1.5px var(--slip),inset 0 0 0 3px var(--key);font-family:var(--t-slip);font-weight:400;font-size:17px;line-height:1.35}
+.tip,.fieldtipfloat .inspbox.tip,.fieldmodal .inspbox.tip{margin:0;max-width:320px;padding:10px 12px;color:var(--key);background:var(--slip);border:6px solid var(--key);box-shadow:inset 0 0 0 1.5px var(--slip),inset 0 0 0 3px var(--key);font-family:var(--t-slip);font-weight:400;font-size:17px;line-height:1.35}
 .tip *{font-family:inherit;font-weight:400;font-size:inherit}.tip .zg{font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .modal .box .tip h3,.tip h3,.inspbox.tip>b:first-child{font-family:inherit;font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px}.tip p{margin:0}.tip .zl{padding:5px 12px;line-height:1.3}.tip .mute{color:var(--p-mute)}
 .tip div.small b,.tip span.small b{color:#8f2616}
@@ -762,17 +769,17 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .cr .art-pao{background-image:url(static/print/pao-wide.svg)}
 
 /* ---- battlefield ---- */
-.field{background:#e6d3a6 url(static/map/field.webp) center/cover!important;border:2px solid var(--p-ink);border-radius:4px;box-shadow:inset 0 0 0 4px #f0e0b8,inset 0 0 0 5px var(--p-ink)}
-.slot{border:1.5px dashed #33271d80;border-radius:4px;background:#f3e6c655;color:var(--p-ink);padding:2px}
+.field{background:#e6d3a6 url(static/map/field.webp) center/cover!important;border:2px solid var(--p-ink);box-shadow:inset 0 0 0 4px #f0e0b8,inset 0 0 0 5px var(--p-ink)}
+.slot{border:1.5px dashed #33271d80;background:#f3e6c655;color:var(--p-ink);padding:2px}
 .lanes.backrow .slot{background:#f3e6c630}
 .slot .small{color:var(--p-mute)!important}
 .slot:has(>.cr),.lanes.backrow .slot:has(>.cr){border-color:transparent;background:none}
 .slot.tg,.lanes.backrow .slot.tg{border:2px solid var(--gold);background:#f6cf5a66}
 .slot.insp{outline-color:var(--gold)}
-.lanes .rowlbl{color:var(--p-ink);background:var(--paper);border:1px solid var(--p-ink);border-radius:2px;font-family:var(--t-map);font-weight:400;font-size:12px;line-height:1.25;left:0}
+.lanes .rowlbl{color:var(--p-ink);background:var(--paper);border:1px solid var(--p-ink);font-family:var(--t-map);font-weight:400;font-size:12px;line-height:1.25;left:0}
 .mid{color:var(--p-ink);text-shadow:none;font-weight:700;border-top:3px solid #2f5f8ccc;border-bottom:3px solid #a93a28cc;padding:1px 6px}
-.mid>span{background:#f3e6c6cc;padding:0 6px;border-radius:2px}
-.cmd,.cmd.herobar{background:#f3e6c6e8;color:var(--p-ink);border:1.5px solid var(--p-ink);border-radius:4px;box-shadow:inset 5px 0 0 var(--blue);padding-left:14px}
+.mid>span{background:#f3e6c6cc;padding:0 6px}
+.cmd,.cmd.herobar{background:#f3e6c6e8;color:var(--p-ink);border:1.5px solid var(--p-ink);box-shadow:inset 5px 0 0 var(--blue);padding-left:14px}
 .cmd.herobar{box-shadow:inset 5px 0 0 var(--red)}
 .cmd b{font-weight:700;font-size:16px}
 .cmd .bar{border:1px solid var(--p-ink);background:#fff6}
@@ -783,12 +790,12 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .energy i{border-color:#2f4f70;background:#fff5}.energy i.on{background:#2f4f70}
 /* the third size: a unit in the field. The picture is 120 x 58, below it name and intent; --u scales all units alike. */
 .lanes{grid-template-columns:repeat(5,var(--cw,120px));justify-content:center;gap:8px;margin:0}
-.fz .slot,.fz .lanes.backrow .slot{height:var(--rh,98px);min-height:0;padding:0;border-radius:0}
-.cr,.slot>.cr{position:relative;flex:none;justify-content:flex-start;width:100%;height:100%;padding:0;gap:0;border:3px solid var(--key);border-radius:0;background:#c23a22;color:var(--key);box-shadow:0 2px 5px 2px #0005}
+.fz .slot,.fz .lanes.backrow .slot{height:var(--rh,98px);min-height:0;padding:0}
+.cr,.slot>.cr{position:relative;flex:none;justify-content:flex-start;width:100%;height:100%;padding:0;gap:0;border:3px solid var(--key);background:#c23a22;color:var(--key);box-shadow:0 2px 5px 2px #0005}
 .cr.e,.slot>.cr.e{background:#2f5f86;border-color:var(--key)}
 .cr .ch.pic{position:relative;flex:0 1 auto;width:100%;height:calc(58px*var(--u,1) - 3px);min-height:0;filter:none!important;font-size:0}
 .cr .ah{order:1;width:100%;justify-content:space-between;margin-top:-1.45em;padding:0 2px;position:relative;z-index:1;font-family:var(--t-poster);font-weight:400;font-size:max(11px,calc(16px*var(--u,1)));line-height:1}
-.cr .ah .a,.cr .ah .h,.cr .ah .m{padding:1px 4px}.cr .ah .m{border-radius:3px;border:1.2px solid var(--key);background:var(--slip);color:var(--key);font-variant-numeric:tabular-nums}
+.cr .ah .a,.cr .ah .h,.cr .ah .m{padding:1px 4px}
 .cr .hpb{order:2;display:block;flex:none;width:100%;height:6px;margin-top:1px;border-block:1px solid var(--key);background:#33271d;overflow:hidden}
 .cr .hpb>b{display:block;height:100%;background:#6f9c4d}
 .cr .hpb>b.mid2{background:#d39a2c}.cr .hpb>b.low{background:#c2452f}
@@ -798,7 +805,7 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .smallunit .cr .nm{padding:0 2px}.smallunit .cr .nm.long{padding:0 1px;letter-spacing:-.14em}.smallunit .cr .nm .opt{display:none}
 .smallunit .cr .nm .rng{position:absolute;right:2px;top:2px;width:18px;height:18px;display:grid;place-items:center;background:#fdf6e3;border:1px solid var(--key);border-radius:50%;font-size:10px;line-height:1}.smallunit .cr.sick .nm .rng{right:23px}
 .cr .chips{position:absolute;left:3px;top:3px;z-index:2;margin:0;flex-wrap:nowrap;justify-content:flex-start}
-.cr .intent{order:5;flex:none;width:100%;margin:0;border-radius:0;background:#e9d6ab;color:#6e2415;border-top:1px solid var(--key);text-align:center;font-size:max(9.5px,calc(11px*var(--u,1)));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .intent{order:5;flex:none;width:100%;margin:0;background:#e9d6ab;color:#6e2415;border-top:1px solid var(--key);text-align:center;font-size:max(9.5px,calc(11px*var(--u,1)));line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr.cont .ah{justify-content:center}
 .cr.sick{opacity:1}.cr.sick .ch.pic{opacity:.62}
 .cr.sick .ch::after,.cr.st-frozen .ch::after{position:absolute;right:2px;top:2px;margin:0;background:#fdf6e3;border:1px solid var(--key);border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
@@ -824,7 +831,7 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .cr.tgtd,.cmd.tgtd{box-shadow:0 0 0 2px #c2452f}
 .cmd.foecmd.tgtd{box-shadow:inset 5px 0 0 var(--blue),0 0 0 2px #c2452f}.cmd.herobar.tgtd{box-shadow:inset 5px 0 0 var(--red),0 0 0 2px #c2452f}
 @keyframes hit{0%{filter:brightness(1.35) saturate(1.3)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-1px);filter:brightness(.8)}75%{transform:translate(-2px,0)}}
-.dmg{z-index:6;background:#a93a28;border:1.5px solid #fff3d0;border-radius:3px;font-family:var(--t-poster);font-weight:400}
+.dmg{z-index:6;background:#a93a28;border:1.5px solid #fff3d0;font-family:var(--t-poster);font-weight:400}
 @media(max-width:500px){.cr .intent .ip{display:none}}
 @media(prefers-reduced-motion:reduce){.cr.lunge-shoot,.cr.hit{animation:none!important}}
 
@@ -834,6 +841,9 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled){top:1px;box-shadow:0 0 
 .sheet.t-letter{font-size:24px;line-height:1.55}
 .sheet.t-wire{border:2px solid #1d1a22;outline:1px solid #1d1a22;outline-offset:-6px;padding:20px 24px;font-size:19px;letter-spacing:.04em}
 :root:not(:lang(zh)) .sheet.t-letter{font-size:22px}:root:not(:lang(zh)) .sheet.t-wire{font-size:16px;letter-spacing:0}
+/* a sum of money: the coin and the figure keep together; the coin is larger than the figure, or the cutting is lost */
+.yuan{white-space:nowrap;font-variant-numeric:tabular-nums}.yuan i,.stat>i{display:inline-block;font-style:normal;font-size:1.55em;line-height:0;vertical-align:-.13em;margin-right:.12em}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Generated by game/print/build.js. Do not edit here. */
 .card .sym .sr.play,.jsym .sr.play{position:relative;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNLTUgLjdIMTVWMTkuM0gtNVoiIGZpbGw9IiNmN2VjZDAiIHN0cm9rZT0iIzFmMTgxNCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==) 0 0/100% 100% no-repeat padding-box!important;border:0 solid transparent!important;border-width:0 8px!important;border-radius:0!important;padding-left:1px!important;padding-right:1px!important}
@@ -1333,7 +1343,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.2.18';
+const VERSION='v2.2.22';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1824,6 +1834,9 @@ const SYMNAME={};Object.keys(ST).forEach(k=>SYMNAME[k]=ST[k].n);
 const SKABIL={};
 const ZG=(g,html)=>html?`<i class="zg">${g}</i>`:'';
 const stG=k=>SYMG[k]||'';
+// Money: the coin before a price or a balance, the word 银元 in sentences. The word is still there for screen readers.
+const MENU_B='<button data-a="menu" aria-label="菜单" title="菜单">☰</button>';
+const yuan=n=>`<span class="yuan" title="银元"><i aria-hidden="true">🪙</i><span class="vh">银元 </span>${n}</span>`;
 const SPI=(cls,inner)=>`<i class="st ${cls||''}">${inner}</i>`;
 /* when a clause takes effect: the class sets the outline of its paper strip (strips.css) */
 const FRAME={play:'play',in:'enter',atk:'atk',aura:'aura'};
@@ -1871,7 +1884,8 @@ function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
  return out}
 function symHTML(cid){return clauses(cid).map(x=>`<span class="sr${x.fr?' '+FRAME[x.fr]:''}">${x.sym}</span>`).join('')}
 function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span class="zl${x.fr?' z'+FRAME[x.fr]:''}">${x.zh}</span>`).join(''):'没有特殊能力。'}
-const kwHTML=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="zg">${KWG[k.replace(/\d+$/,'')]}</i>${k}<span class="small" style="font-weight:normal">：${KWHELP[k.replace(/\d+$/,'')]}</span>`).join('<br>'),symKw=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="st kwg">${KWG[k.replace(/\d+$/,'')]}${/\d/.test(k)?'<b>'+k.replace(/\D/g,'')+'</b>':''}</i>`).join('');
+// 后勤 has its own box in the foot of the card, so the strip of kinds leaves it out
+const kwHTML=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="zg">${KWG[k.replace(/\d+$/,'')]}</i>${k}<span class="small" style="font-weight:normal">：${KWHELP[k.replace(/\d+$/,'')]}</span>`).join('<br>'),symKw=d=>KW(d).split(' · ').filter(k=>k&&!k.startsWith('后勤')).map(k=>`<i class="st kwg">${KWG[k.replace(/\d+$/,'')]}${/\d/.test(k)?'<b>'+k.replace(/\D/g,'')+'</b>':''}</i>`).join('');
 function symLegend(){const row=(g,n)=>`<span><i class="sy">${g}</i>${n}</span>`;
  return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${Object.keys(ST).map(k=>row(SYMG[k],ST[k].n)).join('')}${row(SYMG.T,'目标')}${row(SYMG.L,'战线')}${row(SYMG.S,'我方部队')}${row(SYMG.A,'本战线我方部队')}${row(SYMG.side,'两侧')}${row(SYMG.cell,'攻击者所在格子')}${row(SYMG.kill,'消灭目标 / 敌军被消灭')}${row(SYMG.cmd,'敌方将领 / 突破打到敌方将领')}${row(SYMG.near,'最近的敌军')}${row('⏱️','下回合开始时生效，名字和产生它的战术或命令相同；部队先被打散就作废')}</div>`}
 function frameCls(){return ''}
@@ -1903,7 +1917,7 @@ const upB=c=>{const d=CARDS[c];return d.t==='spell'?cardB(c):d.b+'u'};
 const BUILD_K=0.6;
 // The economy's knobs (v2.1.2, tools/eval/economy.js): card and upgrade prices scale the listed ones, build scales every building
 // but the two expansions, elite the tier-3 精锐 buildings on top of that (they come after both expansions), hq1 and hq2 are the expansions' prices in 银元, goldK the 银元 per point of a beaten army.
-const ECON={card:0.2,up:0.15,build:0.9,elite:4,hq1:840,hq2:200,goldK:13};
+const ECON={card:0.2,up:0.15,build:0.95,elite:4.2,hq1:840,hq2:200,goldK:13};
 const r5=v=>Math.max(5,Math.round(v/5)*5);
 const priceOf=c=>r5(CARDS[c].price*ECON.card);
 function allBuilds(){const bs=FAC().builds;const tier=b=>!b.cost?1:b.req?3:2;const L=[];
@@ -2199,7 +2213,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.2.18','各首配乐的平常段落调到一样响，高潮只比平常响一点，安静的段落也不再轻得听不见。'],['v2.2.17','主菜单、大地图、战前和战斗的配乐调到一样响。'],['v2.2.16','所有宋体都是旧铅字了：人名、数字这些粗体用同一套铅字加重墨色，标点和补缺的字也做旧。晋升时几选一改成在表格上打勾，再盖“决定”。'],['v2.2.15','战前界面的音乐改成军号和小军鼓；所有配乐调低，按钮和界面的声音调高，不再被配乐盖住。'],['v2.2.14','按下按钮时，戳框、字和纸条一起往下移，不再错位。'],['v2.2.13','不再跟随系统的暗色模式，画面始终是亮色。'],['v2.2.12','能力符号换成自己画的一套字体：红色是我方的好处，蓝色是敌方的状态和减员，赭色是位置和兵种。每个战术合成一个带框的图标。“抗命”改成一张打叉的命令，“动摇”是折断的旗。'],['v2.2.11','能力符号换成更贴合年代和意思的：远程是炮弹，冲锋是军号，捷报是报纸，动摇是白旗，望风而逃是逃跑的人。每个符号只表示一个意思。“缴获”和“望风而逃”两个战术有了自己的图标。'],['v2.2.10','卡牌上的部队名写成一行，例如“铁甲车队步兵班”；名字前面的小图标去掉，图案已经画出来了。'],['v2.2.9','侧栏和窗口做成横排的旧报纸：粗细线框、居中的标题、栏线，长对话分成两栏。大地图侧栏顶上印着当天的日期和星期，跟着剧情走。'],['v2.2.8','按钮改成当时的样子：白纸条上盖木戳，拍板的动作用朱红印油，其他的用黑墨。所有按钮用同一种字体。侧栏和窗口的标题也换成旧铅字宋体。'],['v2.2.7','叶家祠会议的一句台词改得更简单。'],['v2.2.6','构筑工事降到 1 点补给，开局 3 点补给正好够出一个步兵班和一张构筑工事。挑夫队这类带补给的部队按补给的价值重新定价：挑夫队要 2 点补给，兵力也低了。买牌和操练升级变便宜，扩建根据地变贵，先造满建筑、买齐牌再扩建的玩家也不会比急着扩建的玩家晚太多。新增两张只随盟友出战的牌：老工兵班和机枪工事组，一个部队就能凑齐一个战术的两个条件。第一章的战利品、补给箱和农民协会只给已经在战斗中见过的东西。命令牌也有库存了。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.2.5','剧情不再写死主角的职务：刚登场是战士，没有手下；别人怎么称呼你，随你当时的职务变。'],['v2.2.4','自己部队的番号随剧情改变：起初是铁甲车队步兵班，在肇庆整编以后是独立团步兵班，以后的章节才是红军步兵班；机枪班、工兵排等也一样。友军借来的部队不带番号。剧情里交代了整编和改名。'],['v2.2.3','没有友军来助阵的战斗，战前不再说「带了 0 张牌来助阵」。'],['v2.2.2','改正广宁一战的旁白：炮楼是二月才围住的，围了两个多星期，不是从冬天一直围到二月。'],['v2.2.1','农会送牌时不再说「又多了一张」。'],['v2.2.0','东征北伐不再一场接一场自动往下推。打完仗要去复命，领了新任务才能出发：回广州复命，去肇庆编入新团，练一个冬天的兵，接到电报去叶家祠开会，再翻过南岭进湖南。到江西和贵池也要自己走过去。路上的地点不再一开始全摆出来，剧情走到那一步才出现，一路引向下一个目的地；其中新添了十一处，每处帮忙都有自己的说法。地图上「！」是任务地点。地名和地点的文字不再互相重叠。'],['v2.1.13','战前界面有了自己的音乐：一支誓师曲。点「开战」直接接上战斗主题，点「先不打」回到地图时，行军曲从刚才停下的地方继续。'],['v2.1.12','修正「三三制」和重击称号没有声音：浏览器可能还留着旧的录音文件，现在录音一更新就会重新下载。'],['v2.1.11','我方部队兵力减到 0 时不再叫「阵亡」，改叫「被打散」：撤下去整补，这张牌进入弃牌堆。'],['v2.1.10','主菜单的音乐在打开网页时就准备好，第一次点击立刻响起。删掉了所有电子合成的配乐，以及电子音和浏览器语音的备用：没有录音的地方保持安静。'],['v2.1.9','点到去不了的地方，会按那里归谁说明原因：敌军地盘是未奉命令，友军防地要有调令，没开战的军队和外国占着的地方不能派兵进去。'],['v2.1.8','地图上各省的地方军不再共用灰色，每一家都有自己的颜色，相邻的不会撞色；缩略图的颜色也更鲜明。平时只画各势力的完整地盘，要进攻的那一块只在画交战前线时才用深蓝色标出。'],['v2.1.7','战法「三三制」和重击的称号（锐不可当、所向披靡、势如破竹、摧枯拉朽）也由前线指挥员喊出来了。'],['v2.1.6','战斗评分的评级后面不再写与约定回合的差数。'],['v2.1.5','战前选「先不打」，或在战斗中撤退，林彪会退回自己地界上最近的地方，不再停在敌军门口。'],['v2.1.4','大地图上的变化一律排队，一件一件用手改：交战前线先擦掉原来的边界再画，据点和部队的旗号、物资、缩略图也等前一处改完才变。预览路线和林彪的旗子不用等。'],['v2.1.3','部队、战线、战术和状态的提示框改成和卡牌一样的黑边和黄油体；手机上点开友军带来的战术，不再误写成「已学会」。'],['v2.1.2','卡牌和战场部队加上一圈黑边，像老火柴盒贴画；手机上战场部队的底边不再被文字盖住。'],['v2.1.1','大标题改用放大、不加粗的旧铅字宋体；卡牌说明文字试用黄油体，并放大；手机上「菜单」按钮不再被切掉。'],['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v2.2.22','路上遇到的事会给银元，每段路给的银元总数固定，事件多了每件就少给一点。精锐建筑贵了一点，其他建筑也稍贵，一章的银元还是刚好够建齐、买齐、升级齐。'],['v2.2.21','价钱和余额前面用银元的图标，是一枚木刻的袁大头。大地图顶上只留章节名，银元写在林彪那一栏里；菜单按钮只留三横，移到标题左边。'],['v2.2.20','大地图上的章节名直接印在地图上，后面不再垫一条底色。'],['v2.2.19','会送补给的牌，后勤只在下面的横条里写一次，和攻击、兵力一样有自己的方框。圆角的框全部改成直角。'],['v2.2.18','各首配乐的平常段落调到一样响，高潮只比平常响一点，安静的段落也不再轻得听不见。'],['v2.2.17','主菜单、大地图、战前和战斗的配乐调到一样响。'],['v2.2.16','所有宋体都是旧铅字了：人名、数字这些粗体用同一套铅字加重墨色，标点和补缺的字也做旧。晋升时几选一改成在表格上打勾，再盖“决定”。'],['v2.2.15','战前界面的音乐改成军号和小军鼓；所有配乐调低，按钮和界面的声音调高，不再被配乐盖住。'],['v2.2.14','按下按钮时，戳框、字和纸条一起往下移，不再错位。'],['v2.2.13','不再跟随系统的暗色模式，画面始终是亮色。'],['v2.2.12','能力符号换成自己画的一套字体：红色是我方的好处，蓝色是敌方的状态和减员，赭色是位置和兵种。每个战术合成一个带框的图标。“抗命”改成一张打叉的命令，“动摇”是折断的旗。'],['v2.2.11','能力符号换成更贴合年代和意思的：远程是炮弹，冲锋是军号，捷报是报纸，动摇是白旗，望风而逃是逃跑的人。每个符号只表示一个意思。“缴获”和“望风而逃”两个战术有了自己的图标。'],['v2.2.10','卡牌上的部队名写成一行，例如“铁甲车队步兵班”；名字前面的小图标去掉，图案已经画出来了。'],['v2.2.9','侧栏和窗口做成横排的旧报纸：粗细线框、居中的标题、栏线，长对话分成两栏。大地图侧栏顶上印着当天的日期和星期，跟着剧情走。'],['v2.2.8','按钮改成当时的样子：白纸条上盖木戳，拍板的动作用朱红印油，其他的用黑墨。所有按钮用同一种字体。侧栏和窗口的标题也换成旧铅字宋体。'],['v2.2.7','叶家祠会议的一句台词改得更简单。'],['v2.2.6','构筑工事降到 1 点补给，开局 3 点补给正好够出一个步兵班和一张构筑工事。挑夫队这类带补给的部队按补给的价值重新定价：挑夫队要 2 点补给，兵力也低了。买牌和操练升级变便宜，扩建根据地变贵，先造满建筑、买齐牌再扩建的玩家也不会比急着扩建的玩家晚太多。新增两张只随盟友出战的牌：老工兵班和机枪工事组，一个部队就能凑齐一个战术的两个条件。第一章的战利品、补给箱和农民协会只给已经在战斗中见过的东西。命令牌也有库存了。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.2.5','剧情不再写死主角的职务：刚登场是战士，没有手下；别人怎么称呼你，随你当时的职务变。'],['v2.2.4','自己部队的番号随剧情改变：起初是铁甲车队步兵班，在肇庆整编以后是独立团步兵班，以后的章节才是红军步兵班；机枪班、工兵排等也一样。友军借来的部队不带番号。剧情里交代了整编和改名。'],['v2.2.3','没有友军来助阵的战斗，战前不再说「带了 0 张牌来助阵」。'],['v2.2.2','改正广宁一战的旁白：炮楼是二月才围住的，围了两个多星期，不是从冬天一直围到二月。'],['v2.2.1','农会送牌时不再说「又多了一张」。'],['v2.2.0','东征北伐不再一场接一场自动往下推。打完仗要去复命，领了新任务才能出发：回广州复命，去肇庆编入新团，练一个冬天的兵，接到电报去叶家祠开会，再翻过南岭进湖南。到江西和贵池也要自己走过去。路上的地点不再一开始全摆出来，剧情走到那一步才出现，一路引向下一个目的地；其中新添了十一处，每处帮忙都有自己的说法。地图上「！」是任务地点。地名和地点的文字不再互相重叠。'],['v2.1.13','战前界面有了自己的音乐：一支誓师曲。点「开战」直接接上战斗主题，点「先不打」回到地图时，行军曲从刚才停下的地方继续。'],['v2.1.12','修正「三三制」和重击称号没有声音：浏览器可能还留着旧的录音文件，现在录音一更新就会重新下载。'],['v2.1.11','我方部队兵力减到 0 时不再叫「阵亡」，改叫「被打散」：撤下去整补，这张牌进入弃牌堆。'],['v2.1.10','主菜单的音乐在打开网页时就准备好，第一次点击立刻响起。删掉了所有电子合成的配乐，以及电子音和浏览器语音的备用：没有录音的地方保持安静。'],['v2.1.9','点到去不了的地方，会按那里归谁说明原因：敌军地盘是未奉命令，友军防地要有调令，没开战的军队和外国占着的地方不能派兵进去。'],['v2.1.8','地图上各省的地方军不再共用灰色，每一家都有自己的颜色，相邻的不会撞色；缩略图的颜色也更鲜明。平时只画各势力的完整地盘，要进攻的那一块只在画交战前线时才用深蓝色标出。'],['v2.1.7','战法「三三制」和重击的称号（锐不可当、所向披靡、势如破竹、摧枯拉朽）也由前线指挥员喊出来了。'],['v2.1.6','战斗评分的评级后面不再写与约定回合的差数。'],['v2.1.5','战前选「先不打」，或在战斗中撤退，林彪会退回自己地界上最近的地方，不再停在敌军门口。'],['v2.1.4','大地图上的变化一律排队，一件一件用手改：交战前线先擦掉原来的边界再画，据点和部队的旗号、物资、缩略图也等前一处改完才变。预览路线和林彪的旗子不用等。'],['v2.1.3','部队、战线、战术和状态的提示框改成和卡牌一样的黑边和黄油体；手机上点开友军带来的战术，不再误写成「已学会」。'],['v2.1.2','卡牌和战场部队加上一圈黑边，像老火柴盒贴画；手机上战场部队的底边不再被文字盖住。'],['v2.1.1','大标题改用放大、不加粗的旧铅字宋体；卡牌说明文字试用黄油体，并放大；手机上「菜单」按钮不再被切掉。'],['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -2299,9 +2313,8 @@ function mapHTML(){if(CH().world)return WM.html();
  const need=lvNeed(h.cl||0);
  const selObj=sel?(objAt(sel.x,sel.y)||guardOf(sel.x,sel.y)):null;
  const income=0;
- return `<div class="top"><h2 class="t-head">${CH().name}</h2><span class="stat">${FAC().n}</span>
- <span class="stat">银元 <b>${S.gold}</b></span>
- <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
+ return `<div class="top">${MENU_B}<h2 class="t-head">${CH().name}</h2>
+ <span class="stat">${yuan(S.gold)}</span></div>
  <div class="mapwrap"><div class="mapscroll"><div class="map ${CH().theme}">${cells}</div></div>
  <div class="side">
   <div class="box">${questHTML()}</div>
@@ -2361,21 +2374,21 @@ function buildScreenHTML(){const g=buildGraph();const W=136,H=50,CX=176,RY=62;co
  const w=(g.cols.length-1)*CX+W,h=rows*RY;
  const lines=g.E.map(([a,b])=>{const A=off(a),B=off(b);const x1=A.x+W,y1=A.y+H/2,x2=B.x,y2=B.y+H/2,mx=(x1+x2)/2;const on=a==='root'||S.built[a];return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" class="dagl${on?' on':''}"/>`}).join('');
  const nodes=g.N.map(n=>{const o=off(n.k);const done=n.root||S.built[n.k];const why=done?'':buildBlock(n);const can=!done&&!why;
-  return `<button class="dagn${done?' done':can?' can':' lock'}${bldPick===n.k?' sel':''}" style="left:${o.x}px;top:${o.y}px;width:${W}px;height:${H}px" data-a="bldPick" data-i="${n.k}"><b>${esc(n.n)}</b><span>${done?'已建成':n.cost+' 银元'}</span></button>`}).join('');
+  return `<button class="dagn${done?' done':can?' can':' lock'}${bldPick===n.k?' sel':''}" style="left:${o.x}px;top:${o.y}px;width:${W}px;height:${H}px" data-a="bldPick" data-i="${n.k}"><b>${esc(n.n)}</b><span>${done?'已建成':yuan(n.cost)}</span></button>`}).join('');
  const b=bldPick&&g.byK[bldPick];let det='<p class="small mute">点一个建筑查看详情。</p>';
  if(b){const done=b.root||S.built[b.k];const why=done?'':buildBlock(b);const units=b.hq||b.root?'':bldCards(b.spell?b.k:(b.base||b.k),true).map(c=>CARDS[c].n).join('、');
   const what=b.root?'你的根据地。扩建后可以建造更多建筑。':b.hq?(CH().world?'扩建后可以建造下一级建筑，战斗中每回合补给 +1':'扩建后可以建造下一级建筑'):b.spell?`${b.up?'升级后新增':'出售'}命令：${units}`:b.base?`可以直接招募和操练升级版：${units}`:`招募：${units}`;
-  det=`<div class="box"><b>${esc(b.n)}</b><p class="small">${what}${why?`<br><span class="mute">${why}</span>`:''}</p>${done?'<span class="small okt">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(why||S.gold<b.cost)?'disabled':''}>建造 · ${b.cost} 银元</button>`}</div>`}
- return `<h3>${BASE_N[hqBuilt()]} · 建造</h3><p class="small">银元 ${S.gold}。</p>
+  det=`<div class="box"><b>${esc(b.n)}</b><p class="small">${what}${why?`<br><span class="mute">${why}</span>`:''}</p>${done?'<span class="small okt">已建成</span>':`<button data-a="build" data-i="${b.k}" ${(why||S.gold<b.cost)?'disabled':''}>建造 · ${yuan(b.cost)}</button>`}</div>`}
+ return `<h3>${BASE_N[hqBuilt()]} · 建造</h3><p class="small">${yuan(S.gold)}</p>
  <div class="dagwrap"><div class="dag" style="width:${w}px;height:${h}px"><svg width="${w}" height="${h}">${lines}</svg>${nodes}</div></div>${det}
  <div class="row" style="margin-top:10px"><button data-a="townGo" data-i="">返回根据地</button></div>`}
 
 function bldScreenHTML(k){const L=allBuilds();const b=L.find(x=>x.k===k);const cnt=countDeck();const elite=!k.startsWith('sp')&&S.built[k+'u'];
  const cs=bldCards(k);const plus=c=>S.built[upB(c)]&&UPG[c];
  const row=c=>{const d=CARDS[c];const unit=d.t==='unit';const left=` · 剩 ${S.stock[c]||0}`;const no=!S.stock[c];
-  return cardHTML(c,{cls:'tipcard',a:'buy',i:c,dis:S.gold<priceOf(c)||no,extra:`<span class="price">${priceOf(c)} 银元${left} · 已有 ${cnt[c]||0}</span>`})+(plus(c)?cardHTML(c+'+',{cls:'tipcard',a:'buy',i:c+'+',dis:S.gold<plusPrice(c)||no,extra:`<span class="price">${plusPrice(c)} 银元${left} · 已有 ${cnt[c+'+']||0}</span>`}):'')};
+  return cardHTML(c,{cls:'tipcard',a:'buy',i:c,dis:S.gold<priceOf(c)||no,extra:`<span class="price">${yuan(priceOf(c))}${left} · 已有 ${cnt[c]||0}</span>`})+(plus(c)?cardHTML(c+'+',{cls:'tipcard',a:'buy',i:c+'+',dis:S.gold<plusPrice(c)||no,extra:`<span class="price">${yuan(plusPrice(c))}${left} · 已有 ${cnt[c+'+']||0}</span>`}):'')};
  const drill=Object.keys(cnt).filter(c=>cs.includes(c)&&canUp(c));
- return `<h3>${elite?'精锐'+b.n:b.n}</h3><p class="small mute">${k.startsWith('sp')?'在这里领取本阵营的命令牌，也可以把牌组里的这些牌操练成升级版。':elite?'精锐营可以直接招募升级版，也可以把牌组里的这些部队操练成升级版。':'在这里招募部队。建成精锐营后，可以直接招募升级版。'}银元 ${S.gold}。</p>
+ return `<h3>${elite?'精锐'+b.n:b.n}</h3><p class="small mute">${k.startsWith('sp')?'在这里领取本阵营的命令牌，也可以把牌组里的这些牌操练成升级版。':elite?'精锐营可以直接招募升级版，也可以把牌组里的这些部队操练成升级版。':'在这里招募部队。建成精锐营后，可以直接招募升级版。'}</p><p class="small">${yuan(S.gold)}</p>
  <div class="cards">${cs.map(row).join('')}</div>
  <div class="row" style="margin-top:10px">${drill.length?`<button data-a="upMode" data-i="${k}">操练牌组里的牌（${drill.length} 种）</button>`:''}<button data-a="townGo" data-i="">返回根据地</button></div>`}
 function townHTML(){
@@ -2385,7 +2398,7 @@ function townHTML(){
  const tiles=[`<button class="box bld" data-a="townGo" data-i="base" style="text-align:left"><b>🏯 ${BASE_N[hqBuilt()]}</b><span class="small mute">建造和扩建根据地</span></button>`,
   ...L.filter(b=>!b.hq&&!b.base&&S.built[b.k]&&!(b.spell&&L.some(x=>x.up===b.k&&S.built[x.k]))).map(b=>{const elite=S.built[b.k+'u'];const cs=bldCards(b.k);
    return `<button class="box bld" data-a="townGo" data-i="${b.k}" style="text-align:left"><b>${elite?'精锐'+b.n:b.n}</b><span class="small mute">${b.spell?'命令':'招募'}：${cs.map(c=>CARDS[c].n).join('、')}</span></button>`})].join('');
- return `<div class="row" style="justify-content:space-between"><h3 class="t-head">根据地 · ${FAC().n}</h3><span class="stat">银元 <b>${S.gold}</b></span></div>
+ return `<div class="row" style="justify-content:space-between"><h3 class="t-head">根据地 · ${FAC().n}</h3><span class="stat"><i>🪙</i>银元 <b>${S.gold}</b></span></div>
  <div class="row" style="align-items:center;margin:4px 0"><span>兵力 ${S.hero.hp}/${S.hero.maxHp}${S.lives?` · 重新集结 ${S.lives} 次`:''} · 牌组 ${S.deck.length} 张</span></div>
  ${(()=>{const ps=S.objs.filter(o=>o.type==='portal'&&portalOn(o));return ps.length?`<div class="row" style="margin:6px 0;align-items:center"><span>坐火车：</span>${ps.map(o=>{const g=guardOf(o.x,o.y);return g?`<button disabled>到 ${dirName(o)}的火车站（${o.x},${o.y}）：被「${esc(g.name)}」控制</button>`:`<button data-a="warp" data-i="${o.id}">到 ${dirName(o)}的火车站（${o.x},${o.y}）</button>`}).join('')}</div>`:''})()}
  <div class="blds">${tiles}</div>
@@ -2397,7 +2410,7 @@ let upSel=null;
 const canUp=c=>!CARDS[c].up&&!!UPG[c]&&CARDS[c].f===S.faction&&(!CARDS[c].b||!!S.built[upB(c)]);
 let upFrom=null;
 function upgradeHTML(){const cnt=countDeck();const ks=Object.keys(cnt).filter(c=>canUp(c)&&(!upFrom||bldCards(upFrom).includes(c)));
- return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张本阵营卡换成升级版（名字带 +），每张牌的升级各不相同。中立卡和其他阵营的卡不能在这里升级。银元 ${S.gold}。</p>${upSel&&cnt[upSel]?`<div class="uppre box"><div class="row" style="align-items:center;justify-content:center;gap:10px">${cardHTML(upSel,{cls:'tipcard'})}<span class="uparrow">➜</span>${cardHTML(upSel+'+',{cls:'tipcard upnew'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="upgrade" data-i="${upSel}" ${S.gold<upPrice(upSel)?'disabled':''}>确认升级（${upPrice(upSel)} 银元）</button><button data-a="upPick" data-i="">取消</button></div>${S.gold<upPrice(upSel)?'<p class="small mute" style="text-align:center">银元不够。</p>':''}</div>`:'<p class="small">点一张牌，预览升级后的样子。</p>'}${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c,{a:'upPick',i:c,cls:c===upSel?'sel':'',extra:`<span class="price">${upPrice(c)} 银元 · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:`<p class="mute">${Object.keys(cnt).some(c=>!CARDS[c].up&&UPG[c]&&CARDS[c].f===S.faction)?'牌组里还有能升级的牌，但要先建好对应的精锐兵营或命令建筑。':'牌组里的牌都已经升级了。'}</p>`}<div class="row" style="margin-top:10px"><button data-a="townGo" data-i="${upFrom||''}">返回</button></div>`}
+ return `<h3>升级卡牌</h3><p class="small mute">每次把牌组里的一张本阵营卡换成升级版（名字带 +），每张牌的升级各不相同。中立卡和其他阵营的卡不能在这里升级。</p><p class="small">${yuan(S.gold)}</p>${upSel&&cnt[upSel]?`<div class="uppre box"><div class="row" style="align-items:center;justify-content:center;gap:10px">${cardHTML(upSel,{cls:'tipcard'})}<span class="uparrow">➜</span>${cardHTML(upSel+'+',{cls:'tipcard upnew'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="upgrade" data-i="${upSel}" ${S.gold<upPrice(upSel)?'disabled':''}>确认升级 · ${yuan(upPrice(upSel))}</button><button data-a="upPick" data-i="">取消</button></div>${S.gold<upPrice(upSel)?'<p class="small mute" style="text-align:center">银元不够。</p>':''}</div>`:'<p class="small">点一张牌，预览升级后的样子。</p>'}${ks.length?`<div class="cards">${ks.map(c=>cardHTML(c,{a:'upPick',i:c,cls:c===upSel?'sel':'',extra:`<span class="price">${yuan(upPrice(c))} · 有 ${cnt[c]} 张</span>`})).join('')}</div>`:`<p class="mute">${Object.keys(cnt).some(c=>!CARDS[c].up&&UPG[c]&&CARDS[c].f===S.faction)?'牌组里还有能升级的牌，但要先建好对应的精锐兵营或命令建筑。':'牌组里的牌都已经升级了。'}</p>`}<div class="row" style="margin-top:10px"><button data-a="townGo" data-i="${upFrom||''}">返回</button></div>`}
 let rmSel=null,rmFrom='openTown';
 function removeHTML(){const cnt=countDeck();
  return `<h3>选择要移除的牌</h3><p class="small mute">随时可以免费移除，牌组最少留 6 张。</p>${rmSel&&cnt[rmSel]?`<div class="uppre box"><div class="row" style="justify-content:center">${cardHTML(rmSel,{cls:'tipcard'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="remove" data-i="${rmSel}" ${S.deck.length<=6?'disabled':''}>确认移除一张</button><button data-a="rmPick" data-i="">取消</button></div></div>`:'<p class="small">点一张牌，再确认移除。</p>'}<div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'rmPick',i:c,cls:c===rmSel?'sel':'',extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="${rmFrom}">返回</button></div>`}
@@ -2481,9 +2494,9 @@ function levelHTML(){
  const t={energy:'',hp:'兵力上限 +6，并回复 6 点',card:'从三张牌中挑一张加入牌组',remove:'从牌组中移除一张牌'};
  return `<h3>晋升为${rankOf(S.lvShow||S.hero.lv)}</h3><p>${esc(ally('{you}历经此战，更胜从前！接下来想在哪方面精进？'))}</p>${S.lvOpts[0]&&S.lvOpts[0].startsWith('rx:')?'<p class="small mute">兵力上限 +4。从下面学会一个战术，之后的战斗里就会生效。</p>':''}${WM.on()&&(S.lvShow||S.hero.lv)===2?`<p class="quest"><b>学会战法「${esc(curHero().sk.n)}」</b>${esc(curHero().sk.d)}。${skLimit(curHero().sk)}。</p>`:''}${formHTML('精进的方面'+(S.lvOpts.length>1?'（选一项）':''),S.lvOpts.map(o=>[o,o.startsWith('rx:')?rxLine(o.slice(3)):`<b>${t[o]}</b>`]),S.lvOpts.length>1?lvSel:S.lvOpts[0],'lvMark','lvPick','决定')}`}
 function rewardHTML(){const r=S.rw;const cards=r.cards||[];
- return `<h3 class="t-banner" style="font-size:34px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${r.gold} 银元、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
- <div class="cards">${cards.map(c=>cardHTML(c,{cls:'tipcard',a:'rwPick',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="rwPick" data-i="">跳过，拿 ${r.skipGold||0} 银元</button></div>`:`<div class="row" style="margin-top:10px"><button class="pri" data-a="rwPick" data-i="">继续</button></div>`}`}
-function pickCardHTML(){return `<h3>选一张牌加入牌组</h3><div class="cards">${S.lvCards.map(c=>cardHTML(c,{cls:'tipcard',a:'lvCard',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="lvCard" data-i="">跳过，拿 ${60+20*S.ch} 银元</button></div>`}
+ return `<h3 class="t-banner" style="font-size:34px">${rTitle(r)||'胜利！'}</h3>${rTitle(r)?'':`<p>获得 ${yuan(r.gold)}、${r.xp} 经验。</p>`}${r.score?scoreHTML(r.score):''}${r.heal?`<p>战后兵力恢复 ${r.heal.n} 点，现在 ${r.heal.hp}/${r.heal.max}。</p>`:''}${r.relic?`<p class="quest"><b>获得物资</b>150 银元${r.legend?`<br><b>新卡</b>「${CARDS[r.legend].n}」加入牌组：${CARDS[r.legend].ef||CARDS[r.legend].txt}`:''}</p>`:''}${cards.length?`<p>选一张牌加入牌组，或者跳过换 ${r.skipGold||0} 银元：</p>
+ <div class="cards">${cards.map(c=>cardHTML(c,{cls:'tipcard',a:'rwPick',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="rwPick" data-i="">跳过，拿 ${yuan(r.skipGold||0)}</button></div>`:`<div class="row" style="margin-top:10px"><button class="pri" data-a="rwPick" data-i="">继续</button></div>`}`}
+function pickCardHTML(){return `<h3>选一张牌加入牌组</h3><div class="cards">${S.lvCards.map(c=>cardHTML(c,{cls:'tipcard',a:'lvCard',i:c,extra:synergyNote(c)})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="lvCard" data-i="">跳过，拿 ${yuan(60+20*S.ch)}</button></div>`}
 function lvRemoveHTML(){const cnt=countDeck();
  return `<h3>选一张牌移除</h3><div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{cls:'tipcard',a:'lvRemove',i:c,extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div>`}
 
@@ -2920,7 +2933,7 @@ function battleHTML(){
   mid=B.burnOnly?'补给不够，现在出不了这张牌':c.t==='spell'&&c.tgt==='none'?'拖到战场上打出，或点上方的按钮':c.t==='unit'?'拖到发光的格子上，或点一下格子':'拖到发光的目标上，或点一下目标'}
  else mid=`本回合已出 ${B.played} 张牌`;
  const C=B.cmd;const nextU=[0,1,2,3].slice(0,B.spawn*2).filter(k=>!B.once||B.seqI+k<B.seq.length).map(k=>MON[B.seq[(B.seqI+k)%B.seq.length]]).map(m=>`<span class="em" data-tip="${esc(m.n)}" aria-label="${esc(m.n)}">${ico(m.ch)}</span>`).join('');
- return `<div class="top"><h2 class="t-head">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合${B.par!=null?` · 约定 ${B.par} 回合`:''}</span>${B.auto?`<button data-a="auto" class="pri">停止自动战斗</button>`:''}<button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
+ return `<div class="top">${MENU_B}<h2 class="t-head">${esc(B.name)}</h2><span class="stat">第 ${B.turn} 回合${B.par!=null?` · 约定 ${B.par} 回合`:''}</span>${B.auto?`<button data-a="auto" class="pri">停止自动战斗</button>`:''}</div>
  <div class="bwrap"><div class="bmain"><div class="field${B.shakeAt&&Date.now()-B.shakeAt<600?' shake':''}">${(()=>{const c=B.combo;if(!c||(Date.now()-c.at>2200&&!(HOLD_SP()&&c.at>=SPSTART-300)))return '';return `<div class="combobanner" style="animation-delay:-${Date.now()-c.at}ms;font-size:${Math.round(Math.min(46,16+5*c.n.length+(c.max||0)*0.4))}px">${comboTitle(c.n.slice(0,6))}</div>`})()}${castFxHTML(B)}<div class="fz">
   <div data-k="cmd" class="cmd foecmd ${fxOn(C.fx,C.fxAt)?'hit':''} ${C.tgt?'tgtd':''}" data-a="insp" data-i="cmd" role="button" tabindex="0"><span class="tok boss pic art-cmd" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 兵力 ${Math.max(0,C.hp)}/${C.max}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}${pendChips(x=>x[0]==="K"||x[0]==="cmd")}</span>${popsHTML(C)}</div>
@@ -3132,7 +3145,7 @@ function codexHTML(){const c=codex();const tabs={card:'卡牌',mon:'敌人',st:'
   if(codexTab==='etac'){const t=ETAC[i];return `<div class="box"><b>${t.n}</b><br><span class="small">${t.d}<br><b>弱点</b>：${t.weak}</span></div>`}
   if(codexTab==='map'){const [e,n,d]=MAPINFO[i];return `<div class="box"><span class="em">${e}</span> <b>${n}</b><br><span class="small">${d}</span></div>`}
   if(codexTab==='relic'){const t=RELICS[i];return `<div class="box"><b>${t.n}</b><br><span class="small">${t.d}</span></div>`}
-  const [f,k]=i.split(':');const b=FACTIONS[f].builds.find(x=>x.k===k);const us=Object.values(CARDS).filter(x=>x.b===k&&x.f===f&&x.t==='unit').map(x=>x.n).join('、');return `<div class="box"><b>${b.n}</b>（${FACTIONS[f].n}）<br><span class="small">造价 ${b.cost} 银元，属于${['一本','二本','三本'][!b.cost?0:b.req?2:1]}建筑。招募：${us||'无'}</span></div>`}).join('')}</div>`;
+  const [f,k]=i.split(':');const b=FACTIONS[f].builds.find(x=>x.k===k);const us=Object.values(CARDS).filter(x=>x.b===k&&x.f===f&&x.t==='unit').map(x=>x.n).join('、');return `<div class="box"><b>${b.n}</b>（${FACTIONS[f].n}）<br><span class="small">造价 ${yuan(b.cost)}，属于${['一本','二本','三本'][!b.cost?0:b.req?2:1]}建筑。招募：${us||'无'}</span></div>`}).join('')}</div>`;
  return `<h3>百科</h3><p class="small mute">只收录你在任何一局游戏里见过的内容，新游戏也会保留。</p><div class="row codextabs">${Object.entries(tabs).map(([k,n])=>`<button data-a="codexTab" data-i="${k}" class="${k===codexTab?'pri':''}">${n} ${all[k].filter(i=>c[k][i]).length}/${all[k].length}</button>`).join('')}</div>${subRow}${codexTab==='card'?symLegend():''}${seen.length?body:'<p class="mute">还没有见过这一类内容。</p>'}<div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 /* ================= DIFFICULTY ESTIMATE ================= */
 const EST={};
@@ -3414,6 +3427,7 @@ function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)retur
 const CH1_START=["rifle", "rifle", "rifle", "rifle", "rifle", "rifle", "dig", "dig", "dig", "dig"];
 const CH1_BATTLES=[{"id": "guangning", "seq": ["tuan", "tuan", "tuan", "tuan", "tuan"], "spawn": 1, "cmd": 8, "k": 0.675, "shot": 4.465, "par": 7, "cards": [], "rx": [], "once": 1}, {"id": "danshui", "seq": ["tuan", "tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 24, "k": 0.438, "shot": 3.473, "par": 8, "cards": ["porter", "porter", "shoujun", "shoujun"], "rx": [], "new": "supply", "once": 1}, {"id": "mianhu", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 24, "k": 0.438, "shot": 2.708, "par": 9, "cards": ["porter", "shoujun", "shoujun"], "rx": [], "new": "barrage", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan"], [], []]}}, {"id": "huizhou", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 20, "k": 0.319, "shot": 1.143, "par": 13, "cards": ["mg", "mg", "shell", "jihuo", "porter"], "rx": [], "new": "ya", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["yinf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "liling", "seq": ["tuan", "ginf", "tuan", "ginf"], "spawn": 1, "cmd": 30, "k": 0.319, "shot": 1.498, "par": 14, "cards": ["mgpos", "mgpos", "shell", "mg", "sapper", "porter"], "rx": ["r1"], "new": "r1", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["ginf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "pingjiang", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 42, "k": 0.319, "shot": 1.729, "par": 12, "cards": ["vet", "vet", "jiefang", "mg", "porter"], "rx": ["r1"], "new": "li", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["inf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "tingsi", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 33, "k": 0.624, "shot": 1.832, "par": 11, "cards": ["gongbing2", "gongbing2", "mgpos", "rally", "vet", "mg", "porter"], "rx": ["r0", "r1"], "new": "r0", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["inf"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hesheng", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 45, "k": 0.319, "shot": 1.728, "par": 12, "cards": ["vet", "vet", "mg", "jihuo", "zhulian", "porter"], "rx": ["r0", "r1"], "new": "charge", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hanyang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 0.438, "shot": 1.804, "par": 12, "cards": ["gongbing2", "gongbing2", "gongbing2", "mgpos", "mgpos", "rally", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "new": "K", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hankou", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 0.319, "shot": 1.728, "par": 12, "cards": ["chuan", "chuan", "mg", "vet", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "new": "chuan", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "wuchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 0.474, "shot": 1.832, "par": 12, "cards": ["gongbing2", "gongbing2", "mg", "vet", "chengluan", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "jiaohuo", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 39, "k": 1.387, "shot": 0.284, "par": 14, "cards": ["polit", "polit", "mg", "vet", "zhuying", "porter", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "wf", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "moling", "seq": ["tuan", "mgq", "inf", "cav"], "spawn": 1, "cmd": 54, "k": 0.736, "shot": 0.831, "par": 16, "cards": ["mg", "vet", "chengluan", "chuan", "zhulian", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "ranged", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanjing", "seq": ["tuan", "mgq", "inf", "cav", "inf"], "spawn": 1, "cmd": 45, "k": 0.556, "shot": 1.236, "par": 13, "cards": ["mg", "vet", "chengluan", "chuan", "polit", "zhulian", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "phases", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}, "phases": [{"at": 1, "seq": ["tuan", "mgq", "inf", "cav", "inf"]}, {"at": 0.66, "seq": ["mgq", "cav", "tuan", "inf", "mgq", "cav", "tuan", "inf"], "spawn": 1, "wipe": 0}, {"at": 0.33, "seq": ["tuan", "inf", "tuan", "inf", "mgq", "cav", "tuan", "inf"], "spawn": 1, "wipe": 4}]}];
 const CH1_CONCEPTS={"unit": {"base": 1}, "lane": {"base": 1}, "commander": {"base": 1}, "hq": {"base": 1}, "pos": {"base": 1, "cards": ["dig", "sapper", "shoujun", "gongbing2", "mgpos"], "statuses": ["pos"]}, "supply": {"cards": ["porter", "cook"]}, "barrage": {}, "ya": {"cards": ["mg", "shell", "jihuo", "zhuying", "mgpos"], "statuses": ["ya"]}, "r1": {"cards": ["zhulian"], "statuses": ["ku"]}, "li": {"cards": ["vet", "jiefang", "rally", "chengluan", "gongbing2"], "statuses": ["li"]}, "r0": {}, "charge": {}, "K": {"statuses": ["K"]}, "chuan": {"cards": ["chuan"]}, "jiaohuo": {}, "wf": {"cards": ["polit"], "statuses": ["J"]}, "ranged": {}, "phases": {}};
+const CH1_GIFT_GOLD=[0, 0, 30, 0, 100, 60, 60, 0, 0, 0, 0, 60, 60, 0];
 const WM={map:null,shown:null,el:null,plan:null,attack:false};
 // What the placeholder objects on the map do, in the terms of the old grid map.
 const WM_TYPE={granary:'mine',peasants:'shrine',crate:'chest',recruit:'chest',hospital:'well',range:'altar',visit:'shrine'};
@@ -3456,6 +3470,13 @@ const wmFresh=o=>{wmErrand();const W=WM.state(),[a,n]=wmWhen(o.since);return a==
 // Whether an errand has been done
 WM.past=id=>{wmErrand();const W=WM.state(),[a,n]=wmWhen(id);return a<W.won||(a===W.won&&n<W.step)};
 const wmObjects=()=>S.objs.filter(o=>o.kind&&wmThere(o));
+// A story encounter (a gift) pays 银元 from its window's budget (CH1_GIFT_GOLD[i], window i: after battle i is won, before battle i+1;
+// tools/eval/spec/pickups_c1.json giftGold, checked by pickups_test.js), split evenly over the gifts that turn up in that window, in
+// 10 银元 steps, the remainder to the first. Adding or removing an encounter changes what each pays, never the window's total.
+const giftSplit=(B,n)=>{const s=Math.floor(B/n/10)*10;return Array.from({length:n},(_,k)=>s+(k?0:B-s*n))};
+function wmGiftGold(o){const L=S.objs.filter(x=>x.kind),i=L.indexOf(o),w=wmWhen(o.since)[0];
+ const G=MAP_CH1.objects.map((c,j)=>[c,j]).filter(([c])=>!WM_TYPE[c[1]]&&wmWhen(c[4])[0]===w).map(([,j])=>j),k=G.indexOf(i);
+ return k<0||typeof CH1_GIFT_GOLD==='undefined'?0:giftSplit(CH1_GIFT_GOLD[w]||0,G.length)[k]}
 const wmObj=([kind,oid,lon,lat,since],id)=>({id,type:WM_TYPE[oid]||'gift',kind,key:oid,name:GameText.get('map','objects',oid),lon,lat,x:-9,y:-9,since});
 // A save keeps the objects it was made with: give it the new ones, and today's places
 function wmTopUp(){const L=S.objs.filter(o=>o.kind);MAP_CH1.objects.forEach((c,i)=>{const o=L[i];if(!o)S.objs.push(wmObj(c,Math.max(...S.objs.map(o=>o.id))+1));else if(o.key===c[1])[o.lon,o.lat,o.since]=[c[2],c[3],c[4]]})}
@@ -3520,7 +3541,7 @@ async function wmMarch(way){if(!wmIdle())return;const W=WM.state();WM.attack=!!w
  if(way.enters){const o=S.objs.find(o=>o.wi===W.won);if(o){preBattle(o);return}}
  if(wmArrive())return;
  const o=wmObjects().find(o=>!wmUsed(o)&&wmNear(W.pos,wmAt(o)));
- if(o){if(o.type==='gift'){o.used=1;const g=30+10*S.ch;S.gold+=g;sfx('coin');toast(`${GameText.get('map','finds',o.key)}（银元 +${g}）`);render();save()}else interact(o);return}
+ if(o){if(o.type==='gift'){o.used=1;const g=wmGiftGold(o);if(g){S.gold+=g;sfx('coin')}toast(GameText.get('map','finds',o.key)+(g?`（银元 +${g}）`:''));render();save()}else interact(o);return}
  render()}
 // An attack called off, as on the old map: back to the nearest place on our own ground that is clear of the battle.
 WM.back=async function(quiet){const W=WM.state(),b=wmBattle();if(!WM.map||!b)return;const M=WM.map.grid,foe=wmAt(b),far=q=>M.km([q,foe]),out=[];if(far(W.pos)>=16&&W.owned.includes(M.region(W.pos)))return;
@@ -3550,16 +3571,14 @@ const wmPlacesHTML=()=>{const P=wmPlaces();return P.length?`<details class="box 
 WM.html=function(){wmTopUp();const h=S.hero,W=WM.state(),b=wmNext(),er=wmErrand(),od=wmOrder(),need=lvNeed(h.cl||0),pl=wmPlan();
  const spots=wmBaseOpen()&&WM.map?[MAP_CH1.base,...MAP_CH1.stations.filter(s=>W.owned.includes(WM.map.grid.region(wmAt(s))))]:[];
  const here=WM.map?spots.find(s=>wmNear(W.pos,wmAt(s))):null;
- return `<div class="top"><h2 class="t-head">${CH().name}</h2><span class="stat">${FAC().n}</span>
- <span class="stat">银元 <b>${S.gold}</b></span>
- <button data-a="menu" aria-label="菜单">☰ 菜单</button></div>
+ return `<div class="top">${MENU_B}<h2 class="t-head">${CH().name}</h2></div>
  <div class="wside"><div class="dateline"><span>${GameText.dateLine(wmDate())}</span></div>
   ${pl?`<div class="box"><h3>${pl.label?'去'+esc(pl.label):'行军路线'}</h3><p class="small">约 ${Math.max(1,Math.round(WM.map.grid.km(pl.way.points)))} 公里${pl.way.enters?'，到了就开战':''}。再点一次目的地出发。</p><div class="row"><button class="pri" data-a="wmStart">出发</button><button data-a="wmCancel">取消</button></div></div>`:''}
   ${er?`<div class="box"><h3>任务：${esc(GameText.get('map','errands',er.id,'title'))}</h3><p class="small">${esc(GameText.get('map','errands',er.id,'goal'))}</p><p class="small mute">地图上打红色「！」的就是${esc(GameText.place(er.at))}。</p>${wmNews()}<div class="row">${WM.map&&wmNear(W.pos,wmSpot(er.at))?'<button class="pri" data-a="wmReport">报到</button>':''}<button data-a="wmGoal">看目标</button><button data-a="wmMe">回到自己</button></div></div>`:`<div class="box"><h3>${od?'调令：'+esc(GameText.order(od.id).title):'第一章'}</h3>${b?`<p class="small">目标：第 ${W.won+1} 场，<b>${esc(GameText.place(b.id))}</b>（${esc(GameText.battle(b.id,'foe'))}）</p><p class="small mute">点一下地图预览路线，再点一次同一处出发；走进下一场的地点就开战。</p>${wmNews()}<div class="row"><button data-a="wmGoal">看目标</button><button data-a="wmMe">回到自己</button></div>`:'<p class="small">第一章打完了。</p>'}</div>`}
   <div class="box"><h3>${esc(heroName()||'主将')} · ${rankOf(h.lv)}</h3>
    <div class="small">兵力 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">经验 ${h.xp}/${need}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
-   <div class="small" style="margin-top:4px">${S.lives>0?`重新集结 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中每回合抽 ${HAND_N} 张</div>
+   <div class="small" style="margin-top:4px">${S.lives>0?`重新集结 ${S.lives} 次 · `:''}${yuan(S.gold)} · 牌组 ${S.deck.length} 张</div>
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${here&&here.id===MAP_CH1.base.id?'<button data-a="openTown">进入根据地</button>':''}</div>
    ${here?`<p class="small" style="margin-top:6px">坐车去：</p><div class="row">${spots.filter(s=>s!==here).map(s=>`<button data-a="wmRide" data-id="${s.id}">${esc(GameText.place(s.id))}</button>`).join('')}</div>`:''}</div>
   ${wmPlacesHTML()}
