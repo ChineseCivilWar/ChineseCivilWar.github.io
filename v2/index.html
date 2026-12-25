@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.2.10</title>
+<title>中国内战 v2.2.12</title>
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
 :root{color-scheme:light dark;
@@ -137,8 +137,8 @@ h1,h2,h3{margin:0;line-height:1.1}
 @font-face{font-family:"T league";src:url(static/fonts/league.woff2) format("woff2");font-weight:400;font-display:swap;size-adjust:112%}
 @font-face{font-family:"T source";src:url(static/fonts/source500.woff2) format("woff2");font-weight:100 550;font-display:swap}
 @font-face{font-family:"T source";src:url(static/fonts/source700.woff2) format("woff2");font-weight:551 900;font-display:swap}
-:root{--t-banner:"T anton","T brush",Georgia,serif;--t-letter:"T marck","T brush",Georgia,serif;--t-wire:"T typewriter","T fangsong",Georgia,serif;--t-map:"T patrick","T fangsong",Georgia,serif;--t-poster:"T league","T huangyou",Georgia,serif;--t-slip:"T league","T huangyou","T song",Georgia,serif;--t-head:"T source","T huiwen","T song",Georgia,serif;--t-print:"T source","T huiwen","T song",Georgia,serif}
-:root:lang(zh){--t-banner:"T brush","T anton","Songti SC","SimSun",serif;--t-letter:"T brush","T marck","Songti SC","SimSun",serif;--t-wire:"T fangsong","T typewriter","Songti SC","SimSun",serif;--t-map:"T fangsong","T patrick","Songti SC","SimSun",serif;--t-poster:"T huangyou","T league","Songti SC","SimSun",serif;--t-slip:"T huangyou","T song","T league","Songti SC","SimSun",serif;--t-head:"T huiwen","T song","T source","Songti SC","SimSun",serif;--t-print:"T huiwen","T song","T source","Songti SC","SimSun",serif}
+:root{--t-banner:"T signs","T anton","T brush",Georgia,serif;--t-letter:"T signs","T marck","T brush",Georgia,serif;--t-wire:"T signs","T typewriter","T fangsong",Georgia,serif;--t-map:"T signs","T patrick","T fangsong",Georgia,serif;--t-poster:"T signs","T league","T huangyou",Georgia,serif;--t-slip:"T signs","T league","T huangyou","T song",Georgia,serif;--t-head:"T signs","T source","T huiwen","T song",Georgia,serif;--t-print:"T signs","T source","T huiwen","T song",Georgia,serif}
+:root:lang(zh){--t-banner:"T signs","T brush","T anton","Songti SC","SimSun",serif;--t-letter:"T signs","T brush","T marck","Songti SC","SimSun",serif;--t-wire:"T signs","T fangsong","T typewriter","Songti SC","SimSun",serif;--t-map:"T signs","T fangsong","T patrick","Songti SC","SimSun",serif;--t-poster:"T signs","T huangyou","T league","Songti SC","SimSun",serif;--t-slip:"T signs","T huangyou","T song","T league","Songti SC","SimSun",serif;--t-head:"T signs","T huiwen","T song","T source","Songti SC","SimSun",serif;--t-print:"T signs","T huiwen","T song","T source","Songti SC","SimSun",serif}
 .t-banner{font-family:var(--t-banner);font-weight:400} /* the name of the game, victory and defeat */
 .t-letter{font-family:var(--t-letter);font-weight:400} /* written by an officer's own hand: orders by hand, letters, signatures */
 .t-wire{font-family:var(--t-wire);font-weight:400} /* copied out by a clerk: telegrams, duplicated orders */
@@ -274,7 +274,7 @@ p.etac{background:#f3dcc4;color:#4a1f1a}
 .tok.shrine{border-color:#5b3d8c}.tok.well{border-color:#2a8a8a}.tok.altar{border-color:#8c3d6b}.tok.npc{border-color:#2d6aa8}
 .tok.item{border-color:#e0a526}.tok.obel{border-color:#4a5a7a}.tok.obel.on{border-color:#7ab8ff}.tok.portal{border-color:#8a5ad8}.tok.portal.exit{border-color:#777}.tok.gate{border-color:#6b4a22}
 .tok.hero{background:radial-gradient(circle at 35% 30%,#fff3cc,#e8b84a)!important}
-.tok,.cr .ch,.card .art{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tok,.cr .ch,.card .art,.em,.castfx .ic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .tok,.cr .ch,.card .art,.em{filter:drop-shadow(0 0 1px rgba(0,0,0,.45))}
 .em{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#f6efdd;margin-right:2px;vertical-align:middle}
 .ico{position:relative;display:inline-block;line-height:1}
@@ -457,7 +457,9 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .card .sym{flex-direction:column;gap:2px;align-items:center;margin:2px 0}
 .card .sym .sr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:1px 2px;line-height:1.1}
 .card .sym i{font-style:normal}
-.card .sym .st{display:inline-flex;align-items:center;font-size:13px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;padding:0 1px;border-radius:5px;color:#2a1c08}
+.st,.sy{font-style:normal}
+.sy{font-family:"T signs",sans-serif;font-size:1.25em;margin-right:3px;vertical-align:-.1em}.legend>span:has(>.sy){display:inline-block;margin:2px 13px 2px 0}
+.card .sym .st{display:inline-flex;align-items:center;font-size:13px;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;padding:0 1px;border-radius:5px;color:#2a1c08}
 .card .sym .st b{font-size:10px;font-family:sans-serif;font-weight:700;margin-left:1px;color:#2a1c08}
 .card .sym .tr{background:#3b2a10;border-radius:50%;width:18px;height:18px;justify-content:center;font-size:11px}
 .card .sym .tg{border:1.5px solid #4a3a1a55;padding:0 2px}
@@ -475,7 +477,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .bmain>.hand .skillcard .price{display:none}
 .symleg summary{cursor:pointer}
 .symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 10px;margin-top:6px;font-size:14px}
-.symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.symgrid .sy{font-style:normal;display:inline-block;min-width:32px;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 /* Drag-to-play and the floating full-card tooltip. */
 .cardtipfloat{position:fixed;z-index:80;pointer-events:none;max-width:min(340px,92vw);filter:drop-shadow(0 6px 14px #0008)}
 .cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:default}
@@ -502,7 +504,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .sym .sr.aura,.zaura{background:#f6d77a55;border:1.5px solid #c08a10;border-radius:6px}
 .card .sym .sr.aura{padding:0 3px}
 .zaura{display:inline;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.zg{font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
+.zg{font-style:normal;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
 .card .kw .zg{font-size:11px}
 .symgh{font-weight:700;margin-top:8px;font-size:14px}
 .card .sym .mx{font-size:10px}
@@ -561,7 +563,7 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .card .origin .ogt b{font-weight:700;color:inherit}
 .bmain>.hand .card .origin .ogt{display:none}
 /* Every emoji gets a thin white outline so it never melts into its background. */
-.zg,.card .sym .st,.tok,.cr .ch,.card .art,.em,.sy,.castfx .ic,.slot .sfb,.ico{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 1px rgba(0,0,0,.35))}
+.tok,.cr .ch,.card .art,.em,.castfx .ic,.slot .sfb,.ico{filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 1px rgba(0,0,0,.35))}
 .card .sym .sa,.card .sym .st b{filter:none}
 /* combos that cannot trigger on the current board are greyed out */
 .rxoff{color:#8a8a8a!important;opacity:.75}
@@ -588,7 +590,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .codexcards{display:flex!important;flex-wrap:wrap;gap:10px;justify-content:center}.codexcards .tipcard{width:min(260px,92vw);max-width:260px;flex:0 0 auto;min-height:0;cursor:default}
 .codexcards .tipcard .sym{display:none}
-.sq{margin-left:-.35em;position:relative}
 
 .ichips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.ichip{cursor:pointer;background:#f6eedb;border-radius:6px;padding:0 4px;font-size:15px;line-height:22px;color:#2a1c0c}.ichip b{font-size:12px;margin-left:2px}
 
@@ -625,6 +626,8 @@ body.world #app>.top{background:rgba(236,220,188,.94);border-radius:6px;padding:
 .wside .mlog{max-height:180px}
 @media (max-width:700px){.wside{left:8px;right:8px;top:auto;height:36vh;width:auto}.wmmini{bottom:auto;top:64px;width:110px}}
 
+/* Written by game/print/signs.py. Do not edit. */
+@font-face{font-family:"T signs";src:url(static/fonts/signs.woff2) format("woff2");unicode-range:U+200D,U+2194,U+2195,U+23F1,U+2694,U+274C,U+27A1,U+FE0E,U+FE0F,U+1F300,U+1F33E,U+1F33F,U+1F396,U+1F3AF,U+1F3C3,U+1F3F3,U+1F3F4,U+1F465,U+1F4A3,U+1F4A5,U+1F4C9,U+1F4CD,U+1F4DC,U+1F4EF,U+1F4F0,U+1F52D,U+1F682,U+1F6A9,U+1F6E9,U+1F9F1,U+1F9FA,U+1FA78,U+1FA96}
 /* Written by game/print/stamp.py. Do not edit. */
 :root{--stamp-red:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%2796%27%3E%3Cpath fill=%27%23b5281a%27 fill-rule=%27evenodd%27 d=%27M16.0 3.0L22.0 3.3L28.0 3.5L34.0 3.8L40.0 3.2L46.0 3.7L52.0 3.1L58.0 2.4L64.0 2.3L70.0 3.1L76.0 3.5L82.0 4.0L88.0 3.3L94.0 4.0L100.0 4.0L106.0 4.0L112.0 4.0L118.0 3.9L124.0 4.0L130.0 4.0L136.0 3.5L142.0 2.9L148.0 3.1L154.0 3.5L160.0 4.0L166.0 3.6L172.0 3.7L178.0 3.3L184.0 3.0L196.1 3.9L197.0 16.0L197.3 22.0L197.1 28.0L197.3 34.0L197.3 40.0L197.0 46.0L197.1 52.0L197.1 58.0L196.6 64.0L196.8 70.0L197.0 76.0L196.4 92.3L184.0 93.0L178.0 92.9L172.0 92.3L166.0 92.3L160.0 93.1L154.0 92.2L148.0 92.1L142.0 92.4L136.0 92.1L130.0 92.0L124.0 92.2L118.0 92.0L112.0 92.3L106.0 92.3L100.0 92.6L94.0 92.9L88.0 93.7L82.0 92.9L76.0 93.5L70.0 93.7L64.0 93.1L58.0 93.5L52.0 93.4L46.0 93.3L40.0 93.7L34.0 92.8L28.0 93.2L22.0 92.9L16.0 93.0L2.6 92.4L3.0 76.0L2.7 70.0L2.8 64.0L2.4 58.0L2.4 52.0L3.1 46.0L2.7 40.0L3.2 34.0L2.8 28.0L2.7 22.0L3.0 16.0L3.8 3.8ZM16.0 9.0L22.0 8.7L28.0 8.6L34.0 8.0L40.0 8.1L46.0 8.2L52.0 8.0L58.0 8.0L64.0 8.0L70.0 8.0L76.0 8.0L82.0 8.0L88.0 8.0L94.0 8.0L100.0 8.6L106.0 8.0L112.0 8.7L118.0 9.0L124.0 8.4L130.0 8.5L136.0 8.3L142.0 8.1L148.0 8.0L154.0 8.3L160.0 8.8L166.0 8.0L172.0 8.3L178.0 8.8L184.0 9.0L190.3 8.9L191.0 16.0L191.2 22.0L191.7 28.0L191.6 34.0L191.9 40.0L191.1 46.0L191.7 52.0L191.2 58.0L190.6 64.0L190.7 70.0L191.0 76.0L190.8 87.1L184.0 87.0L178.0 87.3L172.0 87.5L166.0 87.7L160.0 87.0L154.0 86.4L148.0 87.0L142.0 86.4L136.0 86.0L130.0 86.0L124.0 86.0L118.0 86.0L112.0 86.8L106.0 87.2L100.0 87.3L94.0 87.6L88.0 88.0L82.0 87.3L76.0 87.1L70.0 86.3L64.0 86.1L58.0 86.0L52.0 86.0L46.0 86.8L40.0 87.4L34.0 86.6L28.0 86.8L22.0 86.7L16.0 87.0L9.3 86.9L9.0 76.0L9.3 70.0L9.2 64.0L8.8 58.0L9.6 52.0L9.5 46.0L10.0 40.0L9.2 34.0L9.5 28.0L9.3 22.0L9.0 16.0L8.6 9.3ZM188.0 7.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM169.9 92.0l1.1 -1.1 1.1 1.1 -1.1 1.1zM82.9 89.8l0.5 -0.5 0.5 0.5 -0.5 0.5zM3.5 45.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM193.4 57.8l1.0 -1.0 1.0 1.0 -1.0 1.0zM3.4 16.0l0.6 -0.6 0.6 0.6 -0.6 0.6zM3.7 9.3l0.8 -0.8 0.8 0.8 -0.8 0.8zM5.7 3.1l1.1 -1.1 1.1 1.1 -1.1 1.1zM195.9 75.7l0.9 -0.9 0.9 0.9 -0.9 0.9zM21.6 89.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM5.0 84.4l0.5 -0.5 0.5 0.5 -0.5 0.5zM9.1 6.9l1.1 -1.1 1.1 1.1 -1.1 1.1zM59.1 7.8l1.1 -1.1 1.1 1.1 -1.1 1.1zM7.8 89.0l0.9 -0.9 0.9 0.9 -0.9 0.9zM2.2 43.8l1.2 -1.2 1.2 1.2 -1.2 1.2zM196.2 65.2l0.6 -0.6 0.6 0.6 -0.6 0.6zM4.5 7.2l0.5 -0.5 0.5 0.5 -0.5 0.5zM108.6 7.3l0.6 -0.6 0.6 0.6 -0.6 0.6zM24.9 87.6l0.8 -0.8 0.8 0.8 -0.8 0.8zM180.0 89.6l1.0 -1.0 1.0 1.0 -1.0 1.0zM46.1 89.1l0.9 -0.9 0.9 0.9 -0.9 0.9zM61.5 90.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM4.1 12.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM127.4 91.5l0.8 -0.8 0.8 0.8 -0.8 0.8zM194.6 92.2l0.7 -0.7 0.7 0.7 -0.7 0.7zM58.1 4.7l0.8 -0.8 0.8 0.8 -0.8 0.8zM193.2 12.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM98.6 7.2l1.0 -1.0 1.0 1.0 -1.0 1.0zM96.3 87.2l0.9 -0.9 0.9 0.9 -0.9 0.9zM79.6 88.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM7.0 38.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM139.8 6.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM48.6 91.7l1.2 -1.2 1.2 1.2 -1.2 1.2zM4.9 84.1l0.5 -0.5 0.5 0.5 -0.5 0.5z%27/%3E%3C/svg%3E");--stamp-ink:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27200%27 height=%2796%27%3E%3Cpath fill=%27%234a4038%27 fill-rule=%27evenodd%27 d=%27M16.0 3.0L22.0 3.3L28.0 3.5L34.0 3.8L40.0 3.2L46.0 3.7L52.0 3.1L58.0 2.4L64.0 2.3L70.0 3.1L76.0 3.5L82.0 4.0L88.0 3.3L94.0 4.0L100.0 4.0L106.0 4.0L112.0 4.0L118.0 3.9L124.0 4.0L130.0 4.0L136.0 3.5L142.0 2.9L148.0 3.1L154.0 3.5L160.0 4.0L166.0 3.6L172.0 3.7L178.0 3.3L184.0 3.0L196.1 3.9L197.0 16.0L197.3 22.0L197.1 28.0L197.3 34.0L197.3 40.0L197.0 46.0L197.1 52.0L197.1 58.0L196.6 64.0L196.8 70.0L197.0 76.0L196.4 92.3L184.0 93.0L178.0 92.9L172.0 92.3L166.0 92.3L160.0 93.1L154.0 92.2L148.0 92.1L142.0 92.4L136.0 92.1L130.0 92.0L124.0 92.2L118.0 92.0L112.0 92.3L106.0 92.3L100.0 92.6L94.0 92.9L88.0 93.7L82.0 92.9L76.0 93.5L70.0 93.7L64.0 93.1L58.0 93.5L52.0 93.4L46.0 93.3L40.0 93.7L34.0 92.8L28.0 93.2L22.0 92.9L16.0 93.0L2.6 92.4L3.0 76.0L2.7 70.0L2.8 64.0L2.4 58.0L2.4 52.0L3.1 46.0L2.7 40.0L3.2 34.0L2.8 28.0L2.7 22.0L3.0 16.0L3.8 3.8ZM16.0 9.0L22.0 8.7L28.0 8.6L34.0 8.0L40.0 8.1L46.0 8.2L52.0 8.0L58.0 8.0L64.0 8.0L70.0 8.0L76.0 8.0L82.0 8.0L88.0 8.0L94.0 8.0L100.0 8.6L106.0 8.0L112.0 8.7L118.0 9.0L124.0 8.4L130.0 8.5L136.0 8.3L142.0 8.1L148.0 8.0L154.0 8.3L160.0 8.8L166.0 8.0L172.0 8.3L178.0 8.8L184.0 9.0L190.3 8.9L191.0 16.0L191.2 22.0L191.7 28.0L191.6 34.0L191.9 40.0L191.1 46.0L191.7 52.0L191.2 58.0L190.6 64.0L190.7 70.0L191.0 76.0L190.8 87.1L184.0 87.0L178.0 87.3L172.0 87.5L166.0 87.7L160.0 87.0L154.0 86.4L148.0 87.0L142.0 86.4L136.0 86.0L130.0 86.0L124.0 86.0L118.0 86.0L112.0 86.8L106.0 87.2L100.0 87.3L94.0 87.6L88.0 88.0L82.0 87.3L76.0 87.1L70.0 86.3L64.0 86.1L58.0 86.0L52.0 86.0L46.0 86.8L40.0 87.4L34.0 86.6L28.0 86.8L22.0 86.7L16.0 87.0L9.3 86.9L9.0 76.0L9.3 70.0L9.2 64.0L8.8 58.0L9.6 52.0L9.5 46.0L10.0 40.0L9.2 34.0L9.5 28.0L9.3 22.0L9.0 16.0L8.6 9.3ZM188.0 7.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM169.9 92.0l1.1 -1.1 1.1 1.1 -1.1 1.1zM82.9 89.8l0.5 -0.5 0.5 0.5 -0.5 0.5zM3.5 45.3l1.1 -1.1 1.1 1.1 -1.1 1.1zM193.4 57.8l1.0 -1.0 1.0 1.0 -1.0 1.0zM3.4 16.0l0.6 -0.6 0.6 0.6 -0.6 0.6zM3.7 9.3l0.8 -0.8 0.8 0.8 -0.8 0.8zM5.7 3.1l1.1 -1.1 1.1 1.1 -1.1 1.1zM195.9 75.7l0.9 -0.9 0.9 0.9 -0.9 0.9zM21.6 89.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM5.0 84.4l0.5 -0.5 0.5 0.5 -0.5 0.5zM9.1 6.9l1.1 -1.1 1.1 1.1 -1.1 1.1zM59.1 7.8l1.1 -1.1 1.1 1.1 -1.1 1.1zM7.8 89.0l0.9 -0.9 0.9 0.9 -0.9 0.9zM2.2 43.8l1.2 -1.2 1.2 1.2 -1.2 1.2zM196.2 65.2l0.6 -0.6 0.6 0.6 -0.6 0.6zM4.5 7.2l0.5 -0.5 0.5 0.5 -0.5 0.5zM108.6 7.3l0.6 -0.6 0.6 0.6 -0.6 0.6zM24.9 87.6l0.8 -0.8 0.8 0.8 -0.8 0.8zM180.0 89.6l1.0 -1.0 1.0 1.0 -1.0 1.0zM46.1 89.1l0.9 -0.9 0.9 0.9 -0.9 0.9zM61.5 90.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM4.1 12.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM127.4 91.5l0.8 -0.8 0.8 0.8 -0.8 0.8zM194.6 92.2l0.7 -0.7 0.7 0.7 -0.7 0.7zM58.1 4.7l0.8 -0.8 0.8 0.8 -0.8 0.8zM193.2 12.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM98.6 7.2l1.0 -1.0 1.0 1.0 -1.0 1.0zM96.3 87.2l0.9 -0.9 0.9 0.9 -0.9 0.9zM79.6 88.8l0.7 -0.7 0.7 0.7 -0.7 0.7zM7.0 38.6l0.6 -0.6 0.6 0.6 -0.6 0.6zM139.8 6.1l0.6 -0.6 0.6 0.6 -0.6 0.6zM48.6 91.7l1.2 -1.2 1.2 1.2 -1.2 1.2zM4.9 84.1l0.5 -0.5 0.5 0.5 -0.5 0.5z%27/%3E%3C/svg%3E")}
 /* ================= STAFF MAP LOOK =================
@@ -735,7 +738,7 @@ button:not(.card,.mini,.box,.dagn):active:not(:disabled)::before{transform:rotat
 
 /* ---- tooltips, and the dialogs a tap opens in their place: a slip in the rim of a card ---- */
 .tip,.fieldtipfloat .inspbox.tip,.fieldmodal .inspbox.tip{margin:0;max-width:320px;padding:10px 12px;color:var(--key);background:var(--slip);border:6px solid var(--key);border-radius:0;box-shadow:inset 0 0 0 1.5px var(--slip),inset 0 0 0 3px var(--key);font-family:var(--t-slip);font-weight:400;font-size:17px;line-height:1.35}
-.tip *{font-family:inherit;font-weight:400;font-size:inherit}.tip .zg{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.tip *{font-family:inherit;font-weight:400;font-size:inherit}.tip .zg{font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .modal .box .tip h3,.tip h3,.inspbox.tip>b:first-child{font-family:inherit;font-weight:400;font-size:21px;line-height:1.25;margin:0 0 4px}.tip p{margin:0}.tip .zl{padding:5px 12px;line-height:1.3}.tip .mute{color:var(--p-mute)}
 .tip div.small b,.tip span.small b{color:#8f2616}
 
@@ -1322,7 +1325,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.2.10';
+const VERSION='v2.2.12';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1468,10 +1471,8 @@ const HEROES={
  cpc:[{id:'linbiao',n:'林彪',sk:{n:'三三制',tgt:'allyUnit',uses:2,cd:0,d:'一个我方部队立功 +2，隐蔽 +1',fx:T=>{if(T){addSt(T,'li',2);addSt(T,'hd',1)}}}}],
 };
 const heroName=()=>{try{const h=S&&S.faction&&curHero();return h?h.n:''}catch(e){return ''}};
-// Glyphs built from two or more emoji (🚫🧱 无视格挡, 💥⇅ …) are drawn squeezed together so they read as one symbol.
-const EMO_SQ=/(?<=\p{Extended_Pictographic}\uFE0F?)(\p{Extended_Pictographic}\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)/gu;
-// Every mention of a stratagem by name gets its icon (its two status emoji) in front, unless the icon is already there.
-function squashEmoji(h){if(typeof h!=='string')return h;return rxIconize(h.split(/(<[^>]*>)/)).map((x,i)=>i%2?x:x.replace(EMO_SQ,'<span class="sq">$1</span>')).join('')}
+// Every mention of a stratagem by name gets its icon (the signs of its conditions) in front, unless the icon is already there.
+function squashEmoji(h){if(typeof h!=='string')return h;return rxIconize(h.split(/(<[^>]*>)/)).join('')}
 function heroize(t,ui){const n=heroName();if(!n||typeof t!=='string')return t;t=t.replace(/你的英雄/g,n);if(!ui)t=t.replace(/(^|[，。；：、（ ])英雄(?=受到|回复|恢复|升到|复活|反击|在城堡)/g,'$1'+n);return t}
 const heroOf=(f,id)=>(HEROES[f]||[]).find(h=>h.id===id)||(HEROES[f]||[])[0];
 const curHero=()=>S&&heroOf(S.faction,S.heroId);
@@ -1487,7 +1488,7 @@ function skillFull(h){const k=h.sk;const sc=SKABIL[h.id];return esc(k.d)+`<br><s
 function skillCardHTML(B,full){const h=curHero();if(!h||!B.tactic||!skLearned())return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;const ready=skillReady(B)&&!busy;
  const sel=B.selCard!==null&&isSkill(B.hand[B.selCard]);
  const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':k.uses?`本场还剩 ${k.uses-st.used} 次`:'可以使用';
- const stat=k.uses&&st.used>=k.uses?'🚫':st.cd>0?`⏳<b>${st.cd}</b>`:st.turn===B.turn?'✔️':k.uses?`×<b>${k.uses-st.used}</b>`:'';
+ const stat=k.uses&&st.used>=k.uses?'🚫':st.cd>0?`⏱️<b>${st.cd}</b>`:st.turn===B.turn?'✔️':k.uses?`×<b>${k.uses-st.used}</b>`:'';
  return `<button class="card spell skillcard ${full?'tipcard':''} ${sel?'sel':''} ${ready||sel||full?'':'cant'}" ${full?'':'data-a="skillCard"'}><span class="cost">★</span><span class="nm">${k.n}</span>${artHTML('sk:'+h.id,'⭐')}<span class="abt sp"><span class="zl zplay">${skillFull(h)}</span></span><span class="price">${why}</span><span class="sym">${stat?`<span class="sr"><i class="st">${stat}</i></span>`:''}</span><span class="tagl"><b>战法</b></span></button>`}
 function skillLabel(B){const h=curHero();if(!h||!skLearned())return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;
  const left=k.uses?`剩 ${k.uses-st.used} 次`:'';const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':'';
@@ -1650,22 +1651,22 @@ const JSPEC={
 const HG=()=>({a:SYMG.S,t:SYMG.T,L:SYMG.cell,h:'',c:''});
 function jiRows(k,html){const J=JI[k],g=x=>html?ZG(SYMG[x]||'🌾',true):'',N=x=>g(x)+(ST[x]?ST[x].n:'补给');
  const HZ={a:'攻击者',t:'目标',L:'攻击者所在格子',h:'林彪',c:'敌方将领',side:'攻击者两侧的格子'};
- const sg=(h,x)=>SPI('',(HG()[h]||'')+SYMG[x]);const arrow=html?SPI('','→'):'';
+ const sg=(h,x)=>SPI('',(HG()[h]||'')+SYMG[x]);const arrow=html?SPI('',SYMG.to):'';
  if(k==='wangfeng'){const F=['ya','ku','bw','dy'];const fs=F.map(N).join('、');
-  return [{fr:'aura',when:'敌军被消灭时',zh:`它身上的${fs}，连同还没生效的⏳状态，每有 1 层，最近的敌军同样的状态 +1（⏳状态在下回合开始时才转，转给那时最近的敌军；先找前排，战线离它最近的；一样近时取左边的；前排没有敌军才找后排）。场上没有别的敌军时，这些状态合计每 2 层，敌方将领${N('K')} +1`,
-    sym:html&&SPI('','💀')+F.map(x=>SPI('',SYMG[x])).join('')+arrow+SPI('','🪖')+SPI('','｜2')+arrow+SPI('',SYMG.K+'<b>1</b>')},
-   {fr:'aura',when:'我方部队突破打到敌方将领时',zh:`攻击本该给目标的${fs}合计每 2 层，敌方将领⏳「望风而逃」+1（下回合每层变成 1 层${N('K')}）`,
-    sym:html&&SPI('','🎯')+F.map(x=>SPI('',SYMG[x])).join('')+SPI('','｜2')+arrow+SPI('','⏳'+SYMG.K+'<b>1</b>')}]}
+  return [{fr:'aura',when:'敌军被消灭时',zh:`它身上的${fs}，连同还没生效的⏱️状态，每有 1 层，最近的敌军同样的状态 +1（⏱️状态在下回合开始时才转，转给那时最近的敌军；先找前排，战线离它最近的；一样近时取左边的；前排没有敌军才找后排）。场上没有别的敌军时，这些状态合计每 2 层，敌方将领${N('K')} +1`,
+    sym:html&&SPI('',SYMG.kill)+F.map(x=>SPI('',SYMG[x])).join('')+arrow+SPI('',SYMG.near)+SPI('','｜2')+arrow+SPI('',SYMG.K+'<b>1</b>')},
+   {fr:'aura',when:'我方部队突破打到敌方将领时',zh:`攻击本该给目标的${fs}合计每 2 层，敌方将领⏱️「望风而逃」+1（下回合每层变成 1 层${N('K')}）`,
+    sym:html&&SPI('',SYMG.cmd)+F.map(x=>SPI('',SYMG[x])).join('')+SPI('','｜2')+arrow+SPI('','⏱️'+SYMG.K+'<b>1</b>')}]}
  if(J.kind==='ring'){const [a,b]=J.in,o=J.outs[0];const ha=HOLDER[a],hb=HOLDER[b],ho=HOLDER[o];
   const pz=ha===hb?`${HZ[ha]}的${N(a)}与${N(b)}`:`${HZ[ha]}的${N(a)}与${HZ[hb]}的${N(b)}`;
-  return [{fr:'atk',when:'部队攻击时',zh:`${pz}每凑成一对，${HZ[ho]}⏳「${J.n}」+1（下回合每层变成 1 层${N(o)}）`,sym:html&&SPI('',SYMG.T)+sg(ha,a)+SPI('','+')+sg(hb,b)+arrow+SPI('','⏳'+(HG()[ho]||'')+SYMG[o]+'<b>1</b>')}]}
+  return [{fr:'atk',when:'部队攻击时',zh:`${pz}每凑成一对，${HZ[ho]}⏱️「${J.n}」+1（下回合每层变成 1 层${N(o)}）`,sym:html&&SPI('',SYMG.T)+sg(ha,a)+SPI('','+')+sg(hb,b)+arrow+SPI('','⏱️'+(HG()[ho]||'')+SYMG[o]+'<b>1</b>')}]}
  const P=JSPEC[k];const need=J.in.filter(x=>!(P.per[1]===x&&HOLDER[x]===P.per[0]));
  const by=h=>need.filter(x=>HOLDER[x]===h).map(N).join('和');
  const when=`${by('a')?`有${by('a')}的`:''}部队${by('L')?`站在有${by('L')}的格子上`:''}${J.kill?'消灭':'攻击'}${by('t')?`有${by('t')}的`:''}目标时`;
- const out=P.to[1]==='sup'?`林彪⏳「${J.n}」+1（下回合每层使补给 +1）`:`${HZ[P.to[0]]}⏳「${J.n}」+1（下回合每层变成 1 层${N(P.to[1])}）`;
- let zh=`${HZ[P.per[0]]}每有 1 层${N(P.per[1])}，${out}`;if(P.side)zh+=`；${HZ.side}⏳「${J.n}」各 +${P.side[1]}（下回合每层变成 1 层${N(P.side[0])}）`;
- let sym=!html?'':SPI('',J.kill?'💀':SYMG.T)+need.map(x=>sg(HOLDER[x],x)).join('')+SPI('','｜')+sg(P.per[0],P.per[1])+arrow+SPI('','⏳'+(SYMG[P.to[1]]||'🌾')+'<b>1</b>');
- if(P.side&&html)sym+=SPI('','⏳'+SYMG.side+SYMG[P.side[0]]+'<b>'+P.side[1]+'</b>');
+ const out=P.to[1]==='sup'?`林彪⏱️「${J.n}」+1（下回合每层使补给 +1）`:`${HZ[P.to[0]]}⏱️「${J.n}」+1（下回合每层变成 1 层${N(P.to[1])}）`;
+ let zh=`${HZ[P.per[0]]}每有 1 层${N(P.per[1])}，${out}`;if(P.side)zh+=`；${HZ.side}⏱️「${J.n}」各 +${P.side[1]}（下回合每层变成 1 层${N(P.side[0])}）`;
+ let sym=!html?'':SPI('',J.kill?SYMG.kill:SYMG.T)+need.map(x=>sg(HOLDER[x],x)).join('')+SPI('','｜')+sg(P.per[0],P.per[1])+arrow+SPI('','⏱️'+(SYMG[P.to[1]]||'🌾')+'<b>1</b>');
+ if(P.side&&html)sym+=SPI('','⏱️'+SYMG.side+SYMG[P.side[0]]+'<b>'+P.side[1]+'</b>');
  return [{fr:J.kill?'aura':'atk',when,zh,sym}]}
 function jiParts(k,html){const rs=jiRows(k,html);const zh=rs.map(r=>`${r.when}：${r.zh}`).join('。');
  return {when:rs[0].when,zh:rs.length>1?zh.slice(rs[0].when.length+1):rs[0].zh,ef:rs.map(r=>r.zh).join('。').replace(/<[^>]*>/g,''),rows:rs}}
@@ -1704,13 +1705,13 @@ const MON={
 // Attack range, as in 三国与沙盘: melee attacks only from the front row and takes a counterattack from a surviving target;
 // ranged attacks from either row and is never countered; flying attacks from either row, goes over the front row to
 // the back row (or straight to the commander) and is countered. Units hit the front row first, then the back row.
-const RNGN={r:'远程',f:'飞行'},RNGI={r:'🏹',f:'✈️'};
+const RNGN={r:'远程',f:'飞行'},RNGI={r:'💣',f:'🛩️'};
 const RNG=u=>{const d=u.mon?MON[u.id]:CARDS[u.cid||u.id];return (d&&d.rng)||'m'};
 // Melee fighters move up to an empty front slot; ranged and 非战斗 units stay where they were placed.
 const ADV=u=>{const d=u.mon?MON[u.id]:CARDS[u.cid||u.id];return RNG(u)==='m'&&!(d&&d.noAtk)};
 const KWHELP={'后勤':'在场时，每回合补给 + 后勤的数值','非战斗':'不攻击，放在哪排就留在哪排','大型':'占相邻两条战线的前排，两条战线都攻击，两条战线的部队也都能打它','远程':'前后排都能攻击，攻击不会被反击','飞行':'前后排都能攻击，越过前排直接打后排，后排没有部队就打将领；会被反击','冲锋':'进场当回合就攻击'};
 const KW=d=>[d.noAtk?'非战斗':'',d.mana?'后勤'+d.mana:'',d.wide?'大型':'',RNGN[d.rng]||'',d.charge?'冲锋':''].filter(Boolean).join(' · ');
-const KWG={'非战斗':'🚫','后勤':'🌾','大型':'🐘','远程':'🏹','飞行':'✈️','冲锋':'🐎'};
+const KWG={'非战斗':'🧺','后勤':'🌾','大型':'🚂','远程':'💣','飞行':'🛩️','冲锋':'📯'};
 const lvNeed=k=>10+20*k;const FIGHT_XP=[12];
 const RX_KEEP=0.6;
 const MANA={};
@@ -1805,7 +1806,9 @@ const W=16,H=12;
 /* ================= CARD TEXT =================
    One description of each card's effects (enter / onAtk / sp / order) generates both the symbol rows on the
    compact card and the full Chinese text, so the two never disagree. */
-const SYMG={cell:'📍',sup:'🌾',li:'🎖️',hd:'🌫️',pos:'🧱',zc:'🔭',ya:'💥',ku:'💫',bw:'🌀',dy:'😰',J:'📣',K:'✊',dong:'🚩',chuan:'🗡️',T:'👉',L:'🛤️',S:'🙋',side:'↔️',A:'👥'};
+/* The signs of the card language, one code point each. The shape a sign gets in our own font has to be a picture of the same thing.
+   Flags belong together: ours is 🚩, that of the enemy commander 🏴, a wavering unit shows 🏳️. No sign may stand for two things. */
+const SYMG={cell:'📍',sup:'🌾',li:'🎖️',hd:'🌿',pos:'🧱',zc:'🔭',ya:'💥',ku:'📉',bw:'🌀',dy:'🏳️',J:'📰',K:'📜\u200d❌',T:'🎯',L:'↕️',S:'🚩',side:'↔️',A:'👥',cmd:'🏴',near:'🪖',kill:'❌',loss:'🩸',flee:'🏃',next:'⏱️',to:'➡\uFE0E'};
 const SYMNAME={};Object.keys(ST).forEach(k=>SYMNAME[k]=ST[k].n);
 const SKABIL={};
 const ZG=(g,html)=>html?`<i class="zg">${g}</i>`:'';
@@ -1820,10 +1823,10 @@ const effG=k=>k==='laneLi'?SYMG.A+SYMG.li:k==='sideDy'?SYMG.side+SYMG.dy:SYMG[k]
 // Spell cards that spend 捷报 or 抗命. Each needs its resource and one more condition on its target, so it joins the
 // 战术 network at two points like a 战术 node would.
 const ACTS={
- guwu:{n:'整风运动',self:1,use:'J',need:'选一个我方部队',d:'林彪每有 1 层📣捷报，这条战线的我方部队⏳「整风运动」各 +1（下回合每层变成 1 层🎖️立功）',sym:SYMG.li},
- zhengzhi:{n:'政治攻势',use:'J',need:'选一个有溃乱的前排敌军',d:'林彪每有 1 层📣捷报，敌方将领⏳「政治攻势」+1（下回合每层变成 1 层✊抗命）',sym:SYMG.K},
- fenhua:{n:'分化瓦解',use:'K',need:'选一个有动摇的前排敌军',d:'它两侧战线的前排敌军⏳「分化瓦解」各 +1（下回合每层变成 1 层💫溃乱）；敌方将领每有 1 层✊抗命，林彪⏳「分化瓦解」+1（下回合每层变成 1 层📣捷报）',sym:SYMG.ku+SYMG.J},
- zhanshou:{n:'穿插令',use:'K',need:'选一个有压制的前排敌军',d:'目标的💥压制乘以将领的✊抗命（抗命不足 2 层按 2 层算），得数是几，敌方将领⏳「穿插令」就 +几；下回合每层使敌方将领的卫队减员 1',sym:'🎯'},
+ guwu:{n:'整风运动',self:1,use:'J',need:'选一个我方部队',d:'林彪每有 1 层📰捷报，这条战线的我方部队⏱️「整风运动」各 +1（下回合每层变成 1 层🎖️立功）',sym:SYMG.li},
+ zhengzhi:{n:'政治攻势',use:'J',need:'选一个有溃乱的前排敌军',d:'林彪每有 1 层📰捷报，敌方将领⏱️「政治攻势」+1（下回合每层变成 1 层📜‍❌抗命）',sym:SYMG.K},
+ fenhua:{n:'分化瓦解',use:'K',need:'选一个有动摇的前排敌军',d:'它两侧战线的前排敌军⏱️「分化瓦解」各 +1（下回合每层变成 1 层📉溃乱）；敌方将领每有 1 层📜‍❌抗命，林彪⏱️「分化瓦解」+1（下回合每层变成 1 层📰捷报）',sym:SYMG.ku+SYMG.J},
+ zhanshou:{n:'穿插令',use:'K',need:'选一个有压制的前排敌军',d:'目标的💥压制乘以将领的📜‍❌抗命（抗命不足 2 层按 2 层算），得数是几，敌方将领⏱️「穿插令」就 +几；下回合每层使敌方将领的卫队减员 1',sym:SYMG.cmd},
 };
 // An upgraded command card multiplies every amount of its effect.
 const actD=(A,m)=>!m||m===1?A.d:A.d.replace(/\+1(?!：)/g,'+'+m).replace(/（抗命不足/,`，再乘以 ${m}（抗命不足`);
@@ -1846,22 +1849,25 @@ function playAct(i,t){const B=S.battle,c=CARDS[B.hand[i]];if(actWhy(c,t)){toast(
 // One row per effect, so a card with several effects of the same timing lists them one under another.
 function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
  if(c.enter)Object.keys(c.enter).forEach(k=>out.push({fr:'in',zh:`上场时：${ZG(effG(k),true)}${EFZ[k]} +${c.enter[k]}`,sym:SPI('',effG(k)+'<b>'+c.enter[k]+'</b>')}));
- if(c.enterAct){const A=ACTS[c.enterAct];const z=`${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;out.push({fr:'in',zh:'上场时：'+z,sym:SPI('',SYMG[A.use]+'→⏳'+A.sym)})}
+ if(c.enterAct){const A=ACTS[c.enterAct];const z=`${c.enterAct==='zhanshou'?A.d.replace('目标','本战线前排敌军'):c.enterAct==='fenhua'?A.d.replace('它两侧','两侧'):A.d}。${c.keepAct?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`;out.push({fr:'in',zh:'上场时：'+z,sym:SPI('',SYMG[A.use]+SYMG.to+'⏱️'+A.sym)})}
  if(c.onAtk)Object.keys(c.onAtk).forEach(k=>out.push({fr:'atk',zh:`攻击时：${ZG(effG(k),true)}${ATKZ[k]} +${c.onAtk[k]}`,sym:SPI('',SYMG.T)+SPI('',effG(k)+'<b>'+c.onAtk[k]+'</b>')}));
  if(c.sp)Object.keys(c.sp).forEach(k=>out.push({fr:'play',zh:SPZ[c.tgt]+`${ZG(SYMG[k],true)}${ST[k].n} +${c.sp[k]}`,sym:SPI('',c.tgt==='lane'?SYMG.L:c.tgt==='enemy'?SYMG.T:SYMG.S)+SPI('',SYMG[k]+'<b>'+c.sp[k]+'</b>')}));
- if(c.burst){const b=c.burst;out.push({fr:'play',zh:`选一个前排敌军：打掉它全部的${ZG(SYMG[b.st],true)}${ST[b.st].n}，每层减员 ${b.mul}${b.leave?`；它所在战线${ZG(SYMG[b.leave],true)}${ST[b.leave].n}加上层数的一半`:''}`,sym:SPI('',SYMG.T)+SPI('',SYMG[b.st]+'→🩸<b>×'+b.mul+'</b>')})}
- if(c.conv){const v=c.conv;out.push({fr:'play',zh:`选一个前排敌军：拿走它全部的${ZG(SYMG[v.from],true)}${ST[v.from].n}，本战线我方每个部队${ZG(SYMG[v.to],true)}${ST[v.to].n}加上同样的层数`,sym:SPI('',SYMG.T)+SPI('',SYMG[v.from]+'→'+SYMG[v.to])})}
- if(c.scale)out.push({zh:`在场时：所在格子每有 1 层${ZG(SYMG[c.scale],true)}${ST[c.scale].n}，攻击 +1`,sym:SPI('',SYMG[c.scale]+'→⚔️')});
- if(c.wf)out.push({fr:'aura',zh:'在场时：望风而逃。敌军被消灭时，它的压制、溃乱、混乱、动摇传给场上最近的敌军；场上每有一个这样的部队，传过去的多一半',sym:SPI('','🏳️')});
- if(c.act){const A=ACTS[c.act];out.push({fr:'play',zh:`${c.free?(c.act==='guwu'?"选一个我方部队":"选一个前排敌军"):A.need}：${actD(A,c.mul)}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+'→⏳'+A.sym+(c.mul>1?'<b>×'+c.mul+'</b>':''))})}
+ if(c.burst){const b=c.burst;out.push({fr:'play',zh:`选一个前排敌军：打掉它全部的${ZG(SYMG[b.st],true)}${ST[b.st].n}，每层减员 ${b.mul}${b.leave?`；它所在战线${ZG(SYMG[b.leave],true)}${ST[b.leave].n}加上层数的一半`:''}`,sym:SPI('',SYMG.T)+SPI('',SYMG[b.st]+SYMG.to+SYMG.loss+'<b>×'+b.mul+'</b>')})}
+ if(c.conv){const v=c.conv;out.push({fr:'play',zh:`选一个前排敌军：拿走它全部的${ZG(SYMG[v.from],true)}${ST[v.from].n}，本战线我方每个部队${ZG(SYMG[v.to],true)}${ST[v.to].n}加上同样的层数`,sym:SPI('',SYMG.T)+SPI('',SYMG[v.from]+SYMG.to+SYMG[v.to])})}
+ if(c.scale)out.push({zh:`在场时：所在格子每有 1 层${ZG(SYMG[c.scale],true)}${ST[c.scale].n}，攻击 +1`,sym:SPI('',SYMG[c.scale]+SYMG.to+'⚔️')});
+ if(c.wf)out.push({fr:'aura',zh:'在场时：望风而逃。敌军被消灭时，它的压制、溃乱、混乱、动摇传给场上最近的敌军；场上每有一个这样的部队，传过去的多一半',sym:SPI('',SYMG.flee)});
+ if(c.act){const A=ACTS[c.act];out.push({fr:'play',zh:`${c.free?(c.act==='guwu'?"选一个我方部队":"选一个前排敌军"):A.need}：${actD(A,c.mul)}。${c.keep?'':`之后${A.use==='J'?'林彪捷报':'敌方将领抗命'}减半。`}`,sym:SPI('',SYMG[A.use]+SYMG.to+'⏱️'+A.sym+(c.mul>1?'<b>×'+c.mul+'</b>':''))})}
  return out}
 function symHTML(cid){return clauses(cid).map(x=>`<span class="sr${x.fr?' '+FRAME[x.fr]:''}">${x.sym}</span>`).join('')}
 function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span class="zl${x.fr?' z'+FRAME[x.fr]:''}">${x.zh}</span>`).join(''):'没有特殊能力。'}
 const kwHTML=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="zg">${KWG[k.replace(/\d+$/,'')]}</i>${k}<span class="small" style="font-weight:normal">：${KWHELP[k.replace(/\d+$/,'')]}</span>`).join('<br>'),symKw=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="st kwg">${KWG[k.replace(/\d+$/,'')]}${/\d/.test(k)?'<b>'+k.replace(/\D/g,'')+'</b>':''}</i>`).join('');
 function symLegend(){const row=(g,n)=>`<span><i class="sy">${g}</i>${n}</span>`;
- return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${Object.keys(ST).map(k=>row(SYMG[k],ST[k].n)).join('')}${row(SYMG.T,'目标')}${row(SYMG.L,'战线')}${row(SYMG.S,'我方部队')}${row(SYMG.A,'本战线我方部队')}${row(SYMG.side,'两侧')}${row(SYMG.cell,'攻击者所在格子')}${row('💀','消灭目标 / 敌军被消灭')}${row('🎯','突破打到敌方将领')}${row('🪖','最近的敌军')}${row('⏳','下回合开始时生效，名字和产生它的战术或命令相同；部队先被打散就作废')}</div>`}
+ return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${Object.keys(ST).map(k=>row(SYMG[k],ST[k].n)).join('')}${row(SYMG.T,'目标')}${row(SYMG.L,'战线')}${row(SYMG.S,'我方部队')}${row(SYMG.A,'本战线我方部队')}${row(SYMG.side,'两侧')}${row(SYMG.cell,'攻击者所在格子')}${row(SYMG.kill,'消灭目标 / 敌军被消灭')}${row(SYMG.cmd,'敌方将领 / 突破打到敌方将领')}${row(SYMG.near,'最近的敌军')}${row('⏱️','下回合开始时生效，名字和产生它的战术或命令相同；部队先被打散就作废')}</div>`}
 function frameCls(){return ''}
-let RXRE=null;const rxIcon=n=>{const r=REACT.find(x=>x[2]===n);return r?(SYMG[r[0]]||'')+(SYMG[r[1]]||''):''};
+let RXRE=null;// The sign of a 战术 is one emoji ZWJ sequence of its conditions, 🎖️+ZWJ+🧱: Unicode's way to say "these are one sign". A font without that
+// sign shows the parts side by side; ours can join them in a ligature. Two signs next to each other without a joiner stay two words.
+const JSIGN={};Object.keys(JI).forEach(k=>{const J=JI[k];JSIGN[J.n]=(k==='wangfeng'?['flee']:J.in.length<2?['kill',...J.in]:J.in).map(x=>SYMG[x]).join('\u200d')});
+const rxIcon=n=>JSIGN[n]||'';
 function rxIconize(parts){if(!RXRE)RXRE=new RegExp('('+REACT.map(r=>r[2]).join('|')+')','g');let prev='';
  return parts.map((x,i)=>{if(i%2)return x;const out=x.replace(RXRE,(m,n,off)=>{const ic=rxIcon(n);const before=(prev+x.slice(0,off)).replace(/[\s「]+$/,'');return ic&&!before.endsWith(ic)?ic+m:m});prev=(prev+x).slice(-40);return out})}
 /* ================= STATE ================= */
@@ -2182,7 +2188,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.2.10','卡牌上的部队名写成一行，例如“铁甲车队步兵班”；名字前面的小图标去掉，图案已经画出来了。'],['v2.2.9','侧栏和窗口做成横排的旧报纸：粗细线框、居中的标题、栏线，长对话分成两栏。大地图侧栏顶上印着当天的日期和星期，跟着剧情走。'],['v2.2.8','按钮改成当时的样子：白纸条上盖木戳，拍板的动作用朱红印油，其他的用黑墨。所有按钮用同一种字体。侧栏和窗口的标题也换成旧铅字宋体。'],['v2.2.7','叶家祠会议的一句台词改得更简单。'],['v2.2.6','构筑工事降到 1 点补给，开局 3 点补给正好够出一个步兵班和一张构筑工事。挑夫队这类带补给的部队按补给的价值重新定价：挑夫队要 2 点补给，兵力也低了。买牌和操练升级变便宜，扩建根据地变贵，先造满建筑、买齐牌再扩建的玩家也不会比急着扩建的玩家晚太多。新增两张只随盟友出战的牌：老工兵班和机枪工事组，一个部队就能凑齐一个战术的两个条件。第一章的战利品、补给箱和农民协会只给已经在战斗中见过的东西。命令牌也有库存了。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.2.5','剧情不再写死主角的职务：刚登场是战士，没有手下；别人怎么称呼你，随你当时的职务变。'],['v2.2.4','自己部队的番号随剧情改变：起初是铁甲车队步兵班，在肇庆整编以后是独立团步兵班，以后的章节才是红军步兵班；机枪班、工兵排等也一样。友军借来的部队不带番号。剧情里交代了整编和改名。'],['v2.2.3','没有友军来助阵的战斗，战前不再说「带了 0 张牌来助阵」。'],['v2.2.2','改正广宁一战的旁白：炮楼是二月才围住的，围了两个多星期，不是从冬天一直围到二月。'],['v2.2.1','农会送牌时不再说「又多了一张」。'],['v2.2.0','东征北伐不再一场接一场自动往下推。打完仗要去复命，领了新任务才能出发：回广州复命，去肇庆编入新团，练一个冬天的兵，接到电报去叶家祠开会，再翻过南岭进湖南。到江西和贵池也要自己走过去。路上的地点不再一开始全摆出来，剧情走到那一步才出现，一路引向下一个目的地；其中新添了十一处，每处帮忙都有自己的说法。地图上「！」是任务地点。地名和地点的文字不再互相重叠。'],['v2.1.13','战前界面有了自己的音乐：一支誓师曲。点「开战」直接接上战斗主题，点「先不打」回到地图时，行军曲从刚才停下的地方继续。'],['v2.1.12','修正「三三制」和重击称号没有声音：浏览器可能还留着旧的录音文件，现在录音一更新就会重新下载。'],['v2.1.11','我方部队兵力减到 0 时不再叫「阵亡」，改叫「被打散」：撤下去整补，这张牌进入弃牌堆。'],['v2.1.10','主菜单的音乐在打开网页时就准备好，第一次点击立刻响起。删掉了所有电子合成的配乐，以及电子音和浏览器语音的备用：没有录音的地方保持安静。'],['v2.1.9','点到去不了的地方，会按那里归谁说明原因：敌军地盘是未奉命令，友军防地要有调令，没开战的军队和外国占着的地方不能派兵进去。'],['v2.1.8','地图上各省的地方军不再共用灰色，每一家都有自己的颜色，相邻的不会撞色；缩略图的颜色也更鲜明。平时只画各势力的完整地盘，要进攻的那一块只在画交战前线时才用深蓝色标出。'],['v2.1.7','战法「三三制」和重击的称号（锐不可当、所向披靡、势如破竹、摧枯拉朽）也由前线指挥员喊出来了。'],['v2.1.6','战斗评分的评级后面不再写与约定回合的差数。'],['v2.1.5','战前选「先不打」，或在战斗中撤退，林彪会退回自己地界上最近的地方，不再停在敌军门口。'],['v2.1.4','大地图上的变化一律排队，一件一件用手改：交战前线先擦掉原来的边界再画，据点和部队的旗号、物资、缩略图也等前一处改完才变。预览路线和林彪的旗子不用等。'],['v2.1.3','部队、战线、战术和状态的提示框改成和卡牌一样的黑边和黄油体；手机上点开友军带来的战术，不再误写成「已学会」。'],['v2.1.2','卡牌和战场部队加上一圈黑边，像老火柴盒贴画；手机上战场部队的底边不再被文字盖住。'],['v2.1.1','大标题改用放大、不加粗的旧铅字宋体；卡牌说明文字试用黄油体，并放大；手机上「菜单」按钮不再被切掉。'],['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
+const CHANGELOG=[['v2.2.12','能力符号换成自己画的一套字体：红色是我方的好处，蓝色是敌方的状态和减员，赭色是位置和兵种。每个战术合成一个带框的图标。“抗命”改成一张打叉的命令，“动摇”是折断的旗。'],['v2.2.11','能力符号换成更贴合年代和意思的：远程是炮弹，冲锋是军号，捷报是报纸，动摇是白旗，望风而逃是逃跑的人。每个符号只表示一个意思。“缴获”和“望风而逃”两个战术有了自己的图标。'],['v2.2.10','卡牌上的部队名写成一行，例如“铁甲车队步兵班”；名字前面的小图标去掉，图案已经画出来了。'],['v2.2.9','侧栏和窗口做成横排的旧报纸：粗细线框、居中的标题、栏线，长对话分成两栏。大地图侧栏顶上印着当天的日期和星期，跟着剧情走。'],['v2.2.8','按钮改成当时的样子：白纸条上盖木戳，拍板的动作用朱红印油，其他的用黑墨。所有按钮用同一种字体。侧栏和窗口的标题也换成旧铅字宋体。'],['v2.2.7','叶家祠会议的一句台词改得更简单。'],['v2.2.6','构筑工事降到 1 点补给，开局 3 点补给正好够出一个步兵班和一张构筑工事。挑夫队这类带补给的部队按补给的价值重新定价：挑夫队要 2 点补给，兵力也低了。买牌和操练升级变便宜，扩建根据地变贵，先造满建筑、买齐牌再扩建的玩家也不会比急着扩建的玩家晚太多。新增两张只随盟友出战的牌：老工兵班和机枪工事组，一个部队就能凑齐一个战术的两个条件。第一章的战利品、补给箱和农民协会只给已经在战斗中见过的东西。命令牌也有库存了。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.2.5','剧情不再写死主角的职务：刚登场是战士，没有手下；别人怎么称呼你，随你当时的职务变。'],['v2.2.4','自己部队的番号随剧情改变：起初是铁甲车队步兵班，在肇庆整编以后是独立团步兵班，以后的章节才是红军步兵班；机枪班、工兵排等也一样。友军借来的部队不带番号。剧情里交代了整编和改名。'],['v2.2.3','没有友军来助阵的战斗，战前不再说「带了 0 张牌来助阵」。'],['v2.2.2','改正广宁一战的旁白：炮楼是二月才围住的，围了两个多星期，不是从冬天一直围到二月。'],['v2.2.1','农会送牌时不再说「又多了一张」。'],['v2.2.0','东征北伐不再一场接一场自动往下推。打完仗要去复命，领了新任务才能出发：回广州复命，去肇庆编入新团，练一个冬天的兵，接到电报去叶家祠开会，再翻过南岭进湖南。到江西和贵池也要自己走过去。路上的地点不再一开始全摆出来，剧情走到那一步才出现，一路引向下一个目的地；其中新添了十一处，每处帮忙都有自己的说法。地图上「！」是任务地点。地名和地点的文字不再互相重叠。'],['v2.1.13','战前界面有了自己的音乐：一支誓师曲。点「开战」直接接上战斗主题，点「先不打」回到地图时，行军曲从刚才停下的地方继续。'],['v2.1.12','修正「三三制」和重击称号没有声音：浏览器可能还留着旧的录音文件，现在录音一更新就会重新下载。'],['v2.1.11','我方部队兵力减到 0 时不再叫「阵亡」，改叫「被打散」：撤下去整补，这张牌进入弃牌堆。'],['v2.1.10','主菜单的音乐在打开网页时就准备好，第一次点击立刻响起。删掉了所有电子合成的配乐，以及电子音和浏览器语音的备用：没有录音的地方保持安静。'],['v2.1.9','点到去不了的地方，会按那里归谁说明原因：敌军地盘是未奉命令，友军防地要有调令，没开战的军队和外国占着的地方不能派兵进去。'],['v2.1.8','地图上各省的地方军不再共用灰色，每一家都有自己的颜色，相邻的不会撞色；缩略图的颜色也更鲜明。平时只画各势力的完整地盘，要进攻的那一块只在画交战前线时才用深蓝色标出。'],['v2.1.7','战法「三三制」和重击的称号（锐不可当、所向披靡、势如破竹、摧枯拉朽）也由前线指挥员喊出来了。'],['v2.1.6','战斗评分的评级后面不再写与约定回合的差数。'],['v2.1.5','战前选「先不打」，或在战斗中撤退，林彪会退回自己地界上最近的地方，不再停在敌军门口。'],['v2.1.4','大地图上的变化一律排队，一件一件用手改：交战前线先擦掉原来的边界再画，据点和部队的旗号、物资、缩略图也等前一处改完才变。预览路线和林彪的旗子不用等。'],['v2.1.3','部队、战线、战术和状态的提示框改成和卡牌一样的黑边和黄油体；手机上点开友军带来的战术，不再误写成「已学会」。'],['v2.1.2','卡牌和战场部队加上一圈黑边，像老火柴盒贴画；手机上战场部队的底边不再被文字盖住。'],['v2.1.1','大标题改用放大、不加粗的旧铅字宋体；卡牌说明文字试用黄油体，并放大；手机上「菜单」按钮不再被切掉。'],['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 function titleHTML(){
  const slots=slotList();
@@ -2206,7 +2212,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失兵力的一半。</p>
 <p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${supNow()}，场上带后勤的部队每回合再加补给，抽 ${HAND_N} 张牌，没出的牌回合结束时弃掉。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的卫队反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
-<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出先挂成一个和战术同名的⏳状态，下回合开始时才生效；部队在那之前被打散，身上的⏳状态就作废（有望风而逃的部队在场时，敌军身上的会转走），所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
+<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发，产出先挂成一个和战术同名的⏱️状态，下回合开始时才生效；部队在那之前被打散，身上的⏱️状态就作废（有望风而逃的部队在场时，敌军身上的会转走），所以一回合只前进一步；几个战术首尾相接，就能连成长链，链越长伤害越大。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 // Sources the licences require the game to name (game/map/README.md), kept off the map itself. OSM allows a credits page in games.
@@ -2870,10 +2876,10 @@ function battleBeat(B){if(B.over)return;const R=B.rhythm;
   while(B.phase+1<P.length&&fr<=P[B.phase+1].at){B.phase++;const p=P[B.phase];B.seq=p.seq.slice();B.seqI=0;B.spawn=p.spawn||B.spawn;
    log(`${B.cmd.n}换了打法。`);if(p.wipe){const us=[...new Set(B.p.filter(Boolean))];castBanner(B,'💥',`${B.cmd.n}全线反扑`);us.forEach(u=>hurt(u,p.wipe));log(`${B.cmd.n}全线反扑：我方每个部队减员 ${p.wipe}。`);cleanup(true)}}}}
 // ---------- rendering ----------
-// A ⏳ status, named after the 战术 or command that made it, is an effect already decided that lands at the start of the next turn; it is shown on what it lands on.
-const PENDG={cmd:'🩸',sup:'🌾'};
+// A ⏱️ status, named after the 战术 or command that made it, is an effect already decided that lands at the start of the next turn; it is shown on what it lands on.
+const PENDG={cmd:SYMG.loss,sup:'🌾'};
 function pendChips(f){const B=S&&S.battle;if(!B||!B.pend)return '';const m={};B.pend.forEach(e=>{if(f(e)){const q=(e[4]||'')+'|'+e[0];m[q]=(m[q]||0)+e[2]}});
- return Object.keys(m).map(q=>{const [nm,k]=q.split('|');return `<span class="chip pend" data-tip="${nm?`「${nm}」：`:''}下回合开始时生效"><i class="zg">⏳${SYMG[k]||PENDG[k]||''}</i>${nm?`<small>${nm}</small>`:''}${m[q]}</span>`}).join('')}
+ return Object.keys(m).map(q=>{const [nm,k]=q.split('|');return `<span class="chip pend" data-tip="${nm?`「${nm}」：`:''}下回合开始时生效"><i class="zg">⏱️${PENDG[k]||SYMG[k]||''}</i>${nm?`<small>${nm}</small>`:''}${m[q]}</span>`}).join('')}
 const pendOn=x=>e=>e[1]===x&&!['J','K','cmd','sup'].includes(e[0]);
 function chips(e){return Object.keys(e.st||{}).filter(k=>ST[k]&&e.st[k]).map(k=>`<span class="chip ${ST[k].g?'g':'b'}"><i class="zg">${SYMG[k]||ST[k].s}</i>${e.st[k]}</span>`).join('')}
 function popsHTML(u){if(!u.pops||!u.pops.length)return '';const now=Date.now();u.pops=u.pops.filter(p=>now-p.at<(p.dur||1300)||(HOLD_SP()&&p.at>=SPSTART-300));if(!u.pops.length)return '';const h=u.pops.slice(-3).map(p=>`<span class="pop pop-${p.k}" style="animation-delay:-${now-p.at}ms">${p.t}</span>`).join('');return `<span class="pops">${h}</span>`}
