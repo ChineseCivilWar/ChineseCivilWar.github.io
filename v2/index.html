@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.4.23</title>
+<title>中国内战 v2.4.24</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1403,7 +1403,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.4.23';
+const VERSION='v2.4.24';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2513,7 +2513,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
+const CHANGELOG=[['v2.4.24','「手牌上限」改叫「补牌数」：它只管每回合开始时补到几张，回合中途抽的牌不受它限制。'],['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
 ['v2.4.4','「总攻」牌有了「待命」：回合结束时不弃，留在手里，等补给够了再打；手里还有这张「总攻」时，同一个战术的「扩大战果」不会再洗入一张。「总攻」打掉敌方将领的份额相应调低，各场敌方将领的兵力也调低了，仗打得更短。'],['v2.4.3','地图上我方的地盘插上了自己的旗：先是孙中山的革命政府，1925 年 7 月起是国民政府。'],
 ['v2.4.2','广宁的炮楼要到来信之后，地图上才算打下。鼠标光标换成版画样式：能点的东西是手，查看说明是问号，选目标是准星，等待是沙漏。'],
 ['v2.4.1','更多部队会送补给：解放战士班、工兵排、宣传队、主力连、主力营在场时每回合补给 +1（后勤 1），兵力相应低一些，和炊事班、挑夫队一样。命令牌「穿插令」改名「穿插」。东征的淡水、棉湖、惠州三仗，敌方会派出民团大队：几支民团编成一支，攻击高、兵力厚，先进后排，前排空出才顶上来；敌军按少量弱兵、一支强兵、成批弱兵轮流上来。各场敌军和敌将兵力重新校准，总攻的减员比例也重算了。'],['v2.4.0','「总攻」更贵也更狠：每张都要 6 点补给，比不带后勤部队时一回合的补给多 1 点，所以要先让炊事班、挑夫队这样的后勤部队上场才打得出。减员改按敌方将领满员兵力算：得数每有 1，打掉他满员兵力的几分之一（牌上写着几分之一），场面摆好时一两张就能逼近斩杀线。打出后，算到得数的每一处都会留下一层状态，正好是别的战术的「总攻」要算的：火力封锁留下压制，依托阵地留下溃乱，敌退我进留下立功，缴获留下工事。参谋处拆成一张命令牌一个建筑：工程科（构筑工事）、教育科（整风运动）、敌工科（政治攻势）、联络科（分化瓦解）、组织科（火线入党）、作战科（穿插令）；打完第一次用到这张牌的那一仗以后才能建，扩编以后可以直接领取和操练升级版。旧存档里建好的参谋处，同一级的这些科都算建好。精锐建筑便宜了一些，再扩建根据地贵了。南京最后阶段的全线反扑，我方每个部队减员从 4 改为 2。各场敌将的兵力按每场打出一两次总攻重新校准，战斗会比原来长一些。'],['v2.3.22','淡水一仗照史料重写：蔡光举攻城前的信。'],
@@ -2558,7 +2558,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与调令</b>：现在只有第一章，从广宁打到南京，共十四仗，按调令依次打。打输了，本章就失败，从头重来；身上有新兵花名册时，可以用掉一份重新集结，接着打。</p>
 <p><b>大地图</b>：点一下地图预览路线，再点一次同一处出发；拖动地图可以看全国。红边以内是我们的地盘，可以随便走；蓝边是下一个战场，走进那里就开战；别处没有命令不能去。打完广宁，主城在肇庆启用，有火车站的地方可以坐车来回。粮站一次性给银元。</p>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整；每打赢一场，林彪恢复损失兵力的一半。</p>
-<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${supNow()}，场上带后勤的部队每回合再加补给。每回合把手牌补到上限：上限是 ${HAND_N} 张，抽牌堆每多 8 张（从 16 张起）上限加 1。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也占上限。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
+<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${supNow()}，场上带后勤的部队每回合再加补给。每回合开始时把手牌补到「补牌数」：补牌数是 ${HAND_N} 张，抽牌堆每多 8 张（从 16 张起）加 1；回合中途抽的牌不受它限制。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也算在补牌数里。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。普通敌将每隔一回合对林彪放冷枪；守南京的褚玉璞会用炮轰林彪的本部。</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
 <p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，抽到打出时，上面记的状态才落下：记给哪个部队就给哪个；那个部队已经不在场时，那一份作废（有望风而逃的部队在场时，记给敌军的转给最近的敌军）。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：按场上这个战术的状态怎么摆计算减员，比如每个部队的立功乘以脚下的工事，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 6 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。林彪每升一级学会一个战术；每场战斗的友军还会带来这一场用的战术。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
@@ -2659,7 +2659,7 @@ function mapHTML(){if(CH().world)return WM.html();
   <div class="box"><h3>${esc(heroName()||'主将')} · ${rankOf(h.lv)}</h3>
    <div class="small">兵力 ${h.hp}/${h.maxHp}</div><div class="bar"><i style="width:${h.hp/h.maxHp*100}%"></i></div>
    <div class="small" style="margin-top:4px">${`经验 ${h.xp}/${need}`}</div><div class="bar g"><i style="width:${Math.min(100,h.xp/need*100)}%"></i></div>
-   <div class="small" style="margin-top:4px">${S.lives>0?`重新集结 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中每回合把手牌补到 ${HAND_N+pileBonus(S.deck.length)} 张起</div>${(()=>{const c=infoChips(null);return c?`<div class="ichips" style="margin-top:6px">${c}</div>`:''})()}
+   <div class="small" style="margin-top:4px">${S.lives>0?`重新集结 ${S.lives} 次 · `:''}牌组 ${S.deck.length} 张，战斗中补牌数从 ${HAND_N+pileBonus(S.deck.length)} 张起</div>${(()=>{const c=infoChips(null);return c?`<div class="ichips" style="margin-top:6px">${c}</div>`:''})()}
    <div class="row" style="margin-top:8px"><button data-a="deck">查看牌组</button>${(()=>{const t=S.objs.find(o=>o.type==='town');return t&&t.x===h.x&&t.y===h.y?'<button data-a="openTown">进入根据地</button>':''})()}</div></div>
   <div class="box">${objInfo(selObj)}${plan?`<p class="small mute">再点一次目标格子出发。</p>`:''}</div>
   <div class="box"><h3>日志</h3><div class="log mlog">${MLOG.length?MLOG.slice().reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="mute">还没有发生什么。</div>'}</div></div>
@@ -2683,7 +2683,7 @@ function ratioHTML(){const tags=['burn','poison','curse','fear','weak','frozen',
  if(!rows.length)return '';
  return `<div class="ratio"><b>牌组比例</b><span class="small mute">（施加 = 能挂上这个状态的牌；受益 = 这个状态出现时变强的牌）</span><table>${rows.map(([t,g,p])=>`<tr class="${g&&p&&g*2>=p&&p*3>=g?'ok':'bad'}"><td>${TAGN[t]}</td><td>施加 ${g}</td><td>受益 ${p}</td><td>${!g?'没有施加的牌':!p?'没有受益的牌':g*2<p?'施加的牌偏少':p*3<g?'受益的牌偏少':'比例合适'}</td></tr>`).join('')}</table></div>`}
 function deckHTML(){const cnt=countDeck();
- return `<h3>牌组（${S.deck.length} 张）</h3><p class="small mute">战斗中每回合把手牌补到上限：上限 ${HAND_N} 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推；刚洗完牌时最高，这副牌组是 ${HAND_N+pileBonus(S.deck.length)} 张。没出的牌回合结束时弃掉（带「待命」的留在手里，也占上限）。牌库用完重新洗牌时，本部疲惫 +1。</p>${(S.relics||[]).length?`<p class="small"><b>物资</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</p>`:''}<div class="cards">${Object.entries(cnt).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div><div class="row" style="margin-top:10px">${S.battle?'':`<button data-a="removeMode" ${S.deck.length<=6?'disabled':''}>移除牌</button>`}<button data-a="closeModal">关闭</button></div>`}
+ return `<h3>牌组（${S.deck.length} 张）</h3><p class="small mute">战斗中每回合开始时把手牌补到「补牌数」：${HAND_N} 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推；刚洗完牌时最多，这副牌组是 ${HAND_N+pileBonus(S.deck.length)} 张。回合中途抽的牌不受它限制。没出的牌回合结束时弃掉（带「待命」的留在手里，也算在补牌数里）。</p>${(S.relics||[]).length?`<p class="small"><b>物资</b>：${S.relics.map(k=>`${RELICS[k].n}（${RELICS[k].d}）`).join('；')}</p>`:''}<div class="cards">${Object.entries(cnt).map(([c,n])=>cardHTML(c,{extra:`<span class="price">×${n}</span>`})).join('')}</div><div class="row" style="margin-top:10px">${S.battle?'':`<button data-a="removeMode" ${S.deck.length<=6?'disabled':''}>移除牌</button>`}<button data-a="closeModal">关闭</button></div>`}
 
 /* ================= TOWN ================= */
 // The castle screen lists its buildings; each building is opened to do its own job.
@@ -3331,7 +3331,7 @@ function battleHTML(){
 </div></div>
  ${inspHTML()}${B.over==='win'?`<div class="castbar"><span class="small">${winCall(B)}</span><button class="pri cast" data-a="claimWin">领取战利品</button></div>`:castHTML}<div class="hand">${hand||'<span class="mute">手牌已经打完</span>'}</div></div>
  <div class="side"><div class="box"><div class="row" style="justify-content:space-between"><span>补给 <b>${B.en}</b></span><span class="small mute"><button class="mini" data-a="pileView">牌库 ${B.draw.length} · 弃牌 ${B.disc.length}</button></span></div>
-  <p class="small" style="margin:6px 0 0">每回合补给 ${supNow()}${fieldMana()?`，后勤再加 ${fieldMana()}`:''}，手牌补到 ${handCap(B)} 张；回合结束时弃掉没出的牌，带「待命」的留在手里，也占上限。</p>
+  <p class="small" style="margin:6px 0 0">每回合补给 ${supNow()}${fieldMana()?`，后勤再加 ${fieldMana()}`:''}，补牌数 ${handCap(B)} 张；回合结束时弃掉没出的牌，带「待命」的留在手里，也算在补牌数里。</p>
   ${skillLabel(B)}
   <button style="width:100%;margin-top:8px" data-a="endTurn" ${busy||B.over?'disabled':''}>结束回合</button></div>
   <div class="box"><b class="small">本场的战术</b>${jiListHTML(B)}</div>
