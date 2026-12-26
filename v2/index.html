@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.5.14</title>
+<title>中国内战 v2.5.16</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -737,7 +737,7 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .card.skillcard{--g:#b8860f}.card.spell .nm{background:var(--g);color:var(--slip)}
 .card.spell .art.pic{box-shadow:inset 0 0 0 calc(1.8px*var(--k)) var(--slip),inset 0 0 0 calc(2.8px*var(--k)) var(--g)}
 .cards{gap:14px 12px;padding:8px 4px}
-.card.sel,.card.upnew{box-shadow:0 0 0 2px var(--slip),0 0 0 5.5px var(--gold),0 8px 16px #0006}
+.card.sel,.card.upnew{box-shadow:0 0 0 2px #f1e3bf,0 0 0 5.5px var(--gold),0 8px 16px #0006}
 .card.cant{filter:saturate(.35);opacity:.72}
 .card .cost,.card.skillcard .cost{left:-8px;top:-8px;width:27px;height:27px;z-index:2;background:var(--key);color:var(--slip);border:2px solid var(--slip);box-shadow:0 0 0 1.5px var(--key);font-family:var(--t-poster);font-weight:400;font-size:16px}
 .card .nm,.card .sym,.card .ah,.card .abt,.card .kw,.card .price{position:relative;z-index:1}
@@ -804,18 +804,32 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 /* the emoji sits on the paper roundel of the placeholder */
 .ph>b{position:absolute;left:50%;top:33.5%;transform:translate(-50%,-50%);font-size:calc(27px*var(--k,1));line-height:1;font-weight:400}
 .card.tipcard .ph>b{font-size:74px}.cr .ph>b{top:42%;font-size:calc(20px*var(--u,1))}
-.card .art.art-rifle{background-image:url(static/print/rifle-tall-s.svg)}.card.tipcard .art.art-rifle{background-image:url(static/print/rifle-tall.svg)}.cr .art-rifle{background-image:url(static/print/rifle-wide.svg)}
 .card .art.art-shell{background-image:url(static/print/shell-tall-s.svg)}.card.tipcard .art.art-shell{background-image:url(static/print/shell-tall.svg)}
 .card .art.art-sk_linbiao{background-image:url(static/print/sk_linbiao-tall-s.svg)}.card.tipcard .art.art-sk_linbiao{background-image:url(static/print/sk_linbiao-tall.svg)}
-/* layered pictures, front to back: badge, figure, emblem of the side; the ground is the ink of the card, the unit or the building */
+/* layered pictures, front to back: badge, figure, emblem of the side; the ground is the ink of the card, the unit or the building.
+   A building of the base wears no emblem and no badge */
 .pic.lay{background-image:var(--badge,none),var(--fig),var(--side,none)!important}.cr .pic.lay{background-color:transparent}
 .ph{--fig:url(static/print/ph-unit-tall.svg)}.cr .ph{--fig:url(static/print/ph-unit-wide.svg)}
 .spell .ph{--fig:url(static/print/ph-order-tall.svg);--side:url(static/print/order.svg)}.card.skillcard .ph{--fig:url(static/print/ph-skill-tall.svg);--side:none}
-.card .of-cpc,.mlabel .of-cpc{--side:url(static/print/side-cpc-tall.svg)}.cr .of-cpc{--side:url(static/print/side-cpc-wide.svg)}
-.card .ph.of-cpc,.mlabel .ph.of-cpc{--side:url(static/print/side-cpc-ph.svg)}.cr .ph.of-cpc{--side:url(static/print/side-cpc-ph-wide.svg)}.spell .art.pic.of-cpc{--side:url(static/print/order-cpc.svg)}
+.card .of-cpc{--side:url(static/print/side-cpc-tall.svg)}.cr .of-cpc{--side:url(static/print/side-cpc-wide.svg)}
+.card .ph.of-cpc{--side:url(static/print/side-cpc-ph.svg)}.cr .ph.of-cpc{--side:url(static/print/side-cpc-ph-wide.svg)}.card.spell .art.pic.of-cpc{--side:url(static/print/order-cpc.svg)}
 .art-mg{--fig:url(static/print/mg-tall-s.svg)}.tipcard .art-mg{--fig:url(static/print/mg-tall.svg)}.cr .art-mg{--fig:url(static/print/mg-wide.svg)}
-.art-mg.of-cpc{--badge:url(static/print/mg-cpc-tall.svg)}.cr .art-mg.of-cpc{--badge:url(static/print/mg-cpc-wide.svg)}
+.card .art-mg.of-cpc{--badge:url(static/print/mg-cpc-tall.svg)}.cr .art-mg.of-cpc{--badge:url(static/print/mg-cpc-wide.svg)}
+.art-rifle{--fig:url(static/print/rifle-tall-s.svg)}.tipcard .art-rifle{--fig:url(static/print/rifle-tall.svg)}.cr .art-rifle{--fig:url(static/print/rifle-wide.svg)}
+.card .art-rifle.of-cpc{--badge:url(static/print/rifle-cpc-tall.svg)}.cr .art-rifle.of-cpc{--badge:url(static/print/rifle-cpc-wide.svg)}
 .cr .art-pao{background-image:url(static/print/pao-wide.svg)}
+
+/* ---- upgraded cards ----
+   The same block printed on metal paper: the bare paper of the picture is bronze powder (print/metal.py). Inks stay, and so does every strip
+   with writing on it: name, figures, clauses.
+   The powder lies over the finished picture and `darken` keeps the darker of the two, so black, red and blue show through unchanged.
+   A figure and its emblem also cut it out (--mp, --ms: where they lie, when not as on a card), so that no grain falls on the ground.
+   A building that gives upgraded cards wears it once it stands. Another side: its own --metal and the middle tone of it. */
+.up{--slip:#e2ae3c;--metal:url(static/print/metal-gold.webp)}
+.up .pic{isolation:isolate}
+.up .pic::before{content:"";position:absolute;inset:0;background:var(--metal) 0 0/100% auto;mix-blend-mode:darken;pointer-events:none}
+.up:not(.spell) .pic.lay::before{--m:var(--mp,50% 45%)/var(--ms,cover) no-repeat;-webkit-mask:var(--fig) var(--m),var(--side,none) var(--m);mask:var(--fig) var(--m),var(--side,none) var(--m)}
+.card.up .nm,.card.up .ah,.card.up .price,.cr.up .nm,.mlabel.up .mn{--slip:#f1e3bf}
 
 /* ---- battlefield ---- */
 .field{background:#e6d3a6 url(static/map/field.webp) center/cover!important;border:2px solid var(--p-ink);box-shadow:inset 0 0 0 4px #f0e0b8,inset 0 0 0 5px var(--p-ink)}
@@ -979,14 +993,17 @@ body[data-busy="1"],body[data-busy="1"] *{cursor:var(--c-wait1)!important}body[d
 .bcard,.bmid{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
 .bmid{padding-top:120px;width:170px}.bmid .uparrow{font-size:40px;line-height:1}
 .bcard>.small.mute,.bmid>.small.mute{min-height:1.4em}.bcard.shut .card{opacity:.62}
-/* the base: a sheet of matchbox labels. A building wears the label of the card it trains on another ground (static/print/*-house.svg) */
+/* the base: a sheet of matchbox labels. A building wears the label of the card it trains on another ground */
 .modal>.box:has(>.dagwrap){width:auto;max-width:97vw}.dagwrap{display:flex;overflow:auto;padding:4px 2px 10px}.dag{flex:none;margin:auto}
 .dagf{fill:#f8efd6;stroke:var(--rule);stroke-width:1}.dagl{stroke:#a8926a;stroke-width:2}.dagl.on{stroke:#3f6f4c;stroke-width:3}
 .mlabel{--g:#3f6f4c;position:absolute;display:block;width:78px;height:102px;padding:0;border:3px solid var(--key);border-radius:0;background:var(--g);color:var(--key);box-shadow:0 2px 4px #0005;overflow:hidden}
-.mlabel.spell{--g:#a9691c}.mlabel.hq{--g:#8c2a1c}
+.mlabel.hq{--g:#8c2a1c}
 .mlabel .art.pic{position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;border-radius:0;background-color:var(--g);box-shadow:inset 0 0 0 1.4px var(--slip)}
-.mlabel .art.art-rifle{background-image:url(static/print/rifle-house.svg)}.mlabel .art.art-shell{background-image:url(static/print/shell-tall-s.svg)}
-.mlabel .art.ph{background-position:50% 0!important}.mlabel .ph>b{top:42%;font-size:21px}
+/* a building that gives orders is inverted as they are: paper printed in the green of the base */
+.mlabel.spell{background:var(--slip)}.mlabel.spell .mn{background:var(--g);color:var(--slip)}.mlabel.spell:not(.done) .mn{filter:grayscale(1) brightness(1.25)}
+.mlabel.spell .art.pic{box-shadow:inset 0 0 0 1.6px var(--slip),inset 0 0 0 2.6px var(--g)}
+.mlabel .art.art-shell{background-image:url(static/print/shell-tall-s.svg)}
+.mlabel .art.ph{--mp:50% 0;background-position:var(--mp)!important}.mlabel .ph>b{top:42%;font-size:21px}
 .mlabel .mn,.mlabel .mf{position:absolute;left:4px;right:4px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;text-align:center;white-space:nowrap;line-height:16px;height:18px}
 .mlabel .mn{top:4px;font-size:min(16px,calc(62px/var(--n,4)/.8))}.mlabel .mf{bottom:4px;font-size:min(13px,calc(62px/var(--n,4)/.8));overflow:hidden}
 .mlabel:not(.done) .art{filter:grayscale(1) brightness(1.35) sepia(.45);opacity:.82}.mlabel:not(.done) .ph>b{filter:brightness(.55) contrast(1.5)}.mlabel.lock{opacity:.66}
@@ -1033,6 +1050,8 @@ body[data-busy="1"],body[data-busy="1"] *{cursor:var(--c-wait1)!important}body[d
 .zl.zaura::before,.zl.zaura::after{content:"";position:absolute;top:0;bottom:0;width:12.5px}
 .zl.zaura::before{left:-12px;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMiAuN0gxME0yIDE5LjNIMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMTgxNCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==) 0 0/100% 100% no-repeat,url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMTAgMEgxTDcuNSAxMEwxIDIwSDEwIiBmaWxsPSIjZjBkNjkwIi8+PHBhdGggZD0iTTEgMEw3LjUgMTBMMSAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWYxODE0IiBzdHJva2Utd2lkdGg9IjEuNCIgdmVjdG9yLWVmZmVjdD0ibm9uLXNjYWxpbmctc3Ryb2tlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+) 0 0/100% 9px no-repeat round}
 .zl.zaura::after{right:-12px;background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAuN0g4TTAgMTkuM0g4IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZjE4MTQiIHN0cm9rZS13aWR0aD0iMS40IiB2ZWN0b3ItZWZmZWN0PSJub24tc2NhbGluZy1zdHJva2UiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=) 0 0/100% 100% no-repeat,url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMCAyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjIwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj48cGF0aCBkPSJNMCAwSDlMMi41IDEwTDkgMjBIMCIgZmlsbD0iI2YwZDY5MCIvPjxwYXRoIGQ9Ik05IDBMMi41IDEwTDkgMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMTgxNCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHZlY3Rvci1lZmZlY3Q9Im5vbi1zY2FsaW5nLXN0cm9rZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==) 0 0/100% 9px no-repeat round}
+.mlabel .art.pic.art-mg{background-size:72px auto!important;background-position:var(--mp)!important;--ms:72px auto;--mp:0 2.6px}
+.mlabel .art.pic.art-rifle{background-size:72px auto!important;background-position:var(--mp)!important;--ms:72px auto;--mp:0 2.7px}
 </style>
 </head>
 <body>
@@ -1544,7 +1563,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.5.14';
+const VERSION='v2.5.16';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2760,7 +2779,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.5.14','第一章按新规则重新校准：每张「总攻」每凑成一对，打掉敌方将领满员兵力的二分之一；各仗敌将的本部兵力改为 8、20、17、20、30、52、65、56、53、46、50、48、53、84（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、3、2、2、1、1、1。林彪开局兵力 65，晋升选兵力和练兵场各加 1 点兵力上限。野战医院共十一处，每处回复 40 兵力，每段路一处，只在那一段路上开着。'],['v2.5.13','剧情对话时打开或关上菜单，地图上的日历不再挪位；屏幕窄的时候，对话中也看得到日历了。'],
+const CHANGELOG=[['v2.5.16','升级过的牌一眼就能认出来：画面改印在铜金粉的纸上，人物、五角星和底纸都变成金色；阵营的红色不变，牌名和攻击、兵力的纸条仍是奶白，字照样清楚。手牌、牌组、详情和战场上的部队都是这样。根据地里出命令牌的建筑也和命令牌一样反色：白纸上印绿色；精锐和扩编的建筑建好以后也是铜金粉的。'],['v2.5.15','步兵班有了自己的版画：跪姿，左肘抵着左膝，脸贴着枪托瞄准。根据地的建筑不再放阵营标志，牌名也不会再挡住画上人的脸。'],
+ ['v2.5.14','第一章按新规则重新校准：每张「总攻」每凑成一对，打掉敌方将领满员兵力的二分之一；各仗敌将的本部兵力改为 8、20、17、20、30、52、65、56、53、46、50、48、53、84（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、3、2、2、1、1、1。林彪开局兵力 65，晋升选兵力和练兵场各加 1 点兵力上限。野战医院共十一处，每处回复 40 兵力，每段路一处，只在那一段路上开着。'],['v2.5.13','剧情对话时打开或关上菜单，地图上的日历不再挪位；屏幕窄的时候，对话中也看得到日历了。'],
 ['v2.5.12','窗口矮、只有一两个存档时，主菜单的存档不再被压扁。'],
 ['v2.5.11','给没起过名字的存档改名时，输入框里先填好它现在的名字，如「存档 1」，不再是「undefined」。'],
 ['v2.5.10','存档很多时，主菜单只有存档列表自己滚动，带滚动条；标题和下面的按钮留在原位。手机横过来时，存档列表排在标题和按钮的旁边。'],
@@ -2829,7 +2849,7 @@ function creditsHTML(){const a=(u,t)=>`<a href="${u}" target="_blank" rel="noope
 <p><b>字体</b>：地图是${a('https://github.com/TrionesType/zhuque','朱雀仿宋')}，电报的钢笔字是${a('https://github.com/googlefonts/longcang','龙藏体')}，手令和大标题是${a('https://github.com/googlefonts/mashanzheng','马善政毛笔楷书')}，卡牌上的美术字是${a('https://github.com/googlefonts/zcool-qingke-huangyou','站酷庆科黄油体')}，粗体和标点是${a('https://github.com/notofonts/noto-cjk','思源宋体')}，都按 SIL 开放字体许可证（OFL）使用；正文和大标题是复刻旧铅字的汇文明朝体，属公有领域，免费使用。</p>
 <p><b>枪声</b>：剪自 OpenGameArt 上的 The Free Firearm Sound Library（CC0）。</p>
 <p><b>人物肖像</b>：林彪、周恩来、叶挺等真实人物根据维基共享资源上的老照片刻成版画，摄影者大多不详；其中一些老照片先由图像模型 FLUX.2 klein 修复，表情也由它改出，都不是历史照片。廖乾五、蔡光举没有找到照片，相貌是虚构的；没有姓名的人物都是虚构的。</p>
-<p><b>卡面版画</b>：机枪班由图像模型 FLUX.2 klein 照三维场景画出，再刻成版画；人物是虚构的。</p>
+<p><b>卡面版画</b>：机枪班和步兵班由图像模型 FLUX.2 klein 照三维场景画出，再刻成版画；人物是虚构的。</p>
 <div class="row"><button data-a="closeModal">关闭</button></div>`}
 // The names of the speakers of a scene; the first time each speaks, also who he is, for players who know none of them.
 function whoSays(){const met=new Set();return ([sp,,role])=>{if(sp==='旁白')return ''; // what is told needs no label saying that it is told
@@ -2958,7 +2978,7 @@ const hpBar=u=>{const k=Math.max(0,Math.min(1,u.hp/(u.maxHp||u.hp||1)));return `
 function nmHTML(cid,c){const own=c.own&&!isAlly(cid),t=own?c.own+(c.up?'+':''):c.n;return `<span class="nm" style="--n:${nameW(c.n)};--s:${nameW(t)}">${own?`<i class="army">${ourArmy()}</i>`:''}${t}</span>`}
 function cardHTML(cid,{cls='',a='',i='',extra='',dis=false,cost=null}={}){
  const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'';
- return `<button class="card ${c.t==='spell'?'spell':'unit'} ${cls}" data-cid="${cid}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
+ return `<button class="card ${c.t==='spell'?'spell':'unit'}${c.up?' up':''} ${cls}" data-cid="${cid}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
  <span class="cost">${cost===null?c.cost:cost}</span><span class="origin">${ART.marked(baseOf(cid))?'':`<span class="ogt">${tagLine(cid)}</span>`}${isAlly(cid)?'<span class="allytag">友军</span>':''}</span>${nmHTML(cid,c)}${artHTML(baseOf(cid),c.ch)}<span class="sym">${c.t==='unit'?`<span class="sr">${symKw(c)}</span>`:''}${symHTML(cid)}</span>
  ${c.t==='unit'?`<span class="kw">${kwHTML(c)}</span>${clauses(cid).length?`<span class="abt">${fullText(cid)}</span>`:''}<span class="ah"><span class="a">⚔${c.atk}</span>${c.mana?`<span class="m">🌾${c.mana}</span>`:''}<span class="h">♥${c.hp}</span></span>`:`<span class="abt sp">${fullText(cid)}</span>`}${c.fin&&S&&S.battle&&!extra?`<span class="price">现在 ${SYMG.loss}${finDmg(S.battle,c.fin)}</span>`:''}${extra}</button>`;
 }
@@ -2989,7 +3009,7 @@ function buildGraph(){const N=allBuilds(),byK=Object.fromEntries(N.map(n=>[n.k,n
 const bldBase=k=>k.replace(/u$/,'');
 function labelHTML(n,x,y){const L=allBuilds(),done=S.built[n.k],why=done?'':buildBlock(n),c=n.hq?null:bldCards(bldBase(n.k))[0],plain=!done&&n.pre.find(k=>!S.built[k]&&!L.find(b=>b.k===k).hq);
  const foot=done?'':!preOpen(n)?n.opens===Infinity?'本章不用':opensAfter(n)+'之后':plain&&!n.hq?'先建'+L.find(b=>b.k===plain).n:yuan(n.cost);
- return `<button class="mlabel${n.hq?' hq':n.spell?' spell':''}${n.base?' plus':''}${done?' done':why?' lock':S.gold<n.cost?' poor':' can'}" style="left:${x}px;top:${y}px" data-a="townGo" data-i="${n.k}" aria-label="${esc(n.n)}${done?'，已建成':''}">${c?artHTML(baseOf(c),CARDS[c].ch):artHTML('hq','🚩')}<span class="mn" style="--n:${nameW(n.n)}">${esc(n.n)}</span>${foot?`<span class="mf" style="--n:${foot[0]==='<'?4:nameW(foot)}">${foot}</span>`:''}</button>`}
+ return `<button class="mlabel${n.hq?' hq':n.spell?' spell':''}${n.base?done?' plus up':' plus':''}${done?' done':why?' lock':S.gold<n.cost?' poor':' can'}" style="left:${x}px;top:${y}px" data-a="townGo" data-i="${n.k}" aria-label="${esc(n.n)}${done?'，已建成':''}">${c?artHTML(baseOf(c),CARDS[c].ch):artHTML('hq','🚩')}<span class="mn" style="--n:${nameW(n.n)}">${esc(n.n)}</span>${foot?`<span class="mf" style="--n:${foot[0]==='<'?4:nameW(foot)}">${foot}</span>`:''}</button>`}
 function buildScreenHTML(){const g=buildGraph(),W=78,H=102,PX=7,PY=7,PAD=9,GAP=34,ROWS=4;let x=0;const at={},boxes=[],stages=['',...g.hqs.map(h=>h.k)];
  const hi=[];stages.forEach(h=>{if(h){at[h]={x,w:W,h:H};x+=W+GAP}const G=g.groups.filter(q=>q.from===h);if(!G.length)return;let n=1;while(n<9&&G.reduce((a,q)=>a+Math.ceil(q.L.length/n),0)>ROWS)n++;let y=0;const st=[];
   G.forEach(q=>{const c=Math.min(n,q.L.length),r=Math.ceil(q.L.length/n),b={q,x,y,n,w:n*(W+PX)-PX+PAD*2,h:r*(H+PY)-PY+PAD*2};st.push(b);y+=b.h+12});y-=12;hi.push(y);st.forEach(b=>{b.sh=y;boxes.push(b)});x+=n*(W+PX)-PX+PAD*2+GAP});
@@ -3453,7 +3473,7 @@ function cleanup(noEnd){const B=S.battle;
    its kind ('ph'), with its emoji on the paper roundel. look.css ties the classes to the files.
    A layered picture ('lay') is a clear figure over the emblem of the card's side ('of-<f>'): look.css stacks them.
    CUT[id] = {lay: 1 when layered; tall, wide: 1 when that picture exists, m: [x, y] muzzle in the wide picture as it is shown}. */
-const CUT={mg:{lay:1,wide:1,tall:1,m:[191,23]},rifle:{wide:1,tall:1,m:[176,47]},pao:{wide:1,m:[24,38]},shell:{tall:1},'sk:linbiao':{tall:1}};
+const CUT={mg:{lay:1,wide:1,tall:1,m:[191,23]},rifle:{lay:1,wide:1,tall:1,m:[193,10]},pao:{wide:1,m:[24,38]},shell:{tall:1},'sk:linbiao':{tall:1}};
 const ART=(()=>{const sideOf=id=>(CARDS[id]||{}).f,of=id=>sideOf(id)?' of-'+sideOf(id):'';
 const cls=(id,k)=>{const c=CUT[id];return c&&c[k]?'art-'+id.replace(/[^\w-]/g,'_')+(c.lay?' lay'+of(id):''):'ph lay'+of(id)};
 return {
@@ -3678,7 +3698,7 @@ const restU=u=>u.sick&&(u.mon||!(CARDS[u.cid||u.id]||{}).noAtk);// waits a turn 
 function crHTML(u,e,i){if(!u)return '';const atk=effAtk(u);
  // The second lane of a large unit shows only that it is the same unit, its 兵力 and what it does in this lane.
  if(e&&i>0&&i<5&&S.battle.e[i-1]===u)return `<div class="cr e cont ${u.sick?'sick':''} ${fxOn(u.fx,u.fxAt)?'hit':''}">${chHTML(u)}<span class="nm">← <i class="opt">同一列</i>${esc(u.n)}</span><span class="ah"><span class="h">♥${Math.max(0,u.hp)}</span></span>${hpBar(u)}${!u.sick||!hitsFrom(u,i)?intentOf(u,i):WAITS}</div>`;
- return `<div class="cr ${e?'e':''} ${restU(u)?'sick':''} ${fxOn(u.fx,u.fxAt)?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''}">${chHTML(u)}<span class="nm${boardN(u).length>6?' long':''}">${RNG(u)!=='m'?`<i class="rng">${RNGI[RNG(u)]}</i>`:''}<b class="un" data-s="${esc(boardN(u))}">${esc(u.n)}</b>${u.mon&&MON[u.id].wide?'<i class="opt">（大型）</i>':''}</span>
+ return `<div class="cr ${e?'e':''} ${!u.mon&&(CARDS[u.cid||u.id]||{}).up?'up':''} ${restU(u)?'sick':''} ${fxOn(u.fx,u.fxAt)?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''}">${chHTML(u)}<span class="nm${boardN(u).length>6?' long':''}">${RNG(u)!=='m'?`<i class="rng">${RNGI[RNG(u)]}</i>`:''}<b class="un" data-s="${esc(boardN(u))}">${esc(u.n)}</b>${u.mon&&MON[u.id].wide?'<i class="opt">（大型）</i>':''}</span>
  <span class="ah">${(CARDS[u.cid||u.id]||{}).noAtk&&!u.mon?'':`<span class="a">⚔${atk}</span>`}${manaOf(u)?`<span class="m">🌾${manaOf(u)}</span>`:''}<span class="h">♥${Math.max(0,u.hp)}</span></span>${hpBar(u)}<span class="chips">${chips(u)}${pendChips(pendOn(u))}</span>${e?(!u.sick||!hitsFrom(u,i)?intentOf(u,i):WAITS):(CARDS[u.cid||u.id]||{}).noAtk?'':!hitsFrom(u,i)?FRONTW:restU(u)?WAITS:''}</div>${u.fx&&fxOn(u.fx,u.fxAt)?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++)h+=slot(row[r*5+l],r*5+l,e);return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function laneRowHTML(B){return `<div class="lanes lanest"><span class="rowlbl">战线</span>${B.ln.map((l,L)=>`<div class="lanecell" data-k="ln${L}" data-a="insp" data-i="ln${L}" role="button" tabindex="0" aria-label="第${L+1}线">${chips(l)||'<span class="mute small">第 '+(L+1)+' 线</span>'}</div>`).join('')}</div>`}
