@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.28</title>
+<title>中国内战 v2.6.30</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -332,10 +332,10 @@ html,body{height:100%;overflow:hidden}
 @media(max-height:850px){.slot{min-height:68px}.lanes{gap:6px}.field{gap:6px}}
 .bwrap>.side>.box [data-a=endTurn]{position:sticky;bottom:0;z-index:2}
 @media(max-width:860px){.bmain>.hand{max-height:32%}.bwrap>.side{max-height:24%}}
-/* Battlefield never scrolls: .fz is zoomed by fitField(); hand is one row that scrolls sideways. */
+/* Battlefield never scrolls: .fz is zoomed by fitField(); hand is a fan that always fits (fitHand). */
 .bmain>.field{overflow:hidden}
 .field>.fz{display:flex;flex-direction:column;gap:inherit}
-.bmain>.hand{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;min-height:0;max-height:none}
+.bmain>.hand{flex-wrap:nowrap;overflow:visible;justify-content:center;min-height:0;max-height:none}
 .bmain>.hand>.card{flex:none}
 @media(max-width:860px){
  .field .slot,.lanes.backrow .slot{min-height:58px}
@@ -480,10 +480,9 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .cardtipfloat .tipcard{width:min(340px,92vw);min-height:0;cursor:var(--c-arrow)}
 .cardtipfloat .tipcard .sym{display:none}
 .cardtipfloat .tipkw{background:#fdf6e3;color:#2a1c08;padding:5px 7px;margin-top:4px;font-size:14px;line-height:1.35}
-/* Hand cards are dragged, never text-selected (iPadOS starts a selection on a slow touch drag otherwise). They pan only when the hand overflows and scrolls. */
+/* Hand cards are dragged, never text-selected (iPadOS starts a selection on a slow touch drag otherwise). */
 .bmain>.hand .card,.bmain>.hand .skillcard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bmain>.hand .card[data-a=card],.bmain>.hand .skillcard{touch-action:none}
-.bmain>.hand.scrolls .card[data-a=card]{touch-action:pan-x}
 body.dragging,body.dragging *{cursor:var(--c-grabbing)!important;-webkit-user-select:none;user-select:none}
 body.dragging .bmain>.hand .card.sel{opacity:.35}
 .dropover{outline:3px solid #ffd24a!important;outline-offset:-2px;box-shadow:0 0 14px #ffd24a!important}
@@ -600,7 +599,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 .ichips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.ichip{cursor:var(--c-hand);background:#f6eedb;padding:0 4px;font-size:15px;line-height:22px;color:#2a1c0c}.ichip b{font-size:12px;margin-left:2px}
 
-.bmain>.hand>.card+.card{margin-left:var(--ov,4px)}.bmain>.hand>.card{position:relative;transition:transform .12s}.bmain>.hand>.card:hover,.bmain>.hand>.card.sel{z-index:5;transform:translateY(-6px)}.bmain>.hand{overflow-x:visible!important}
+/* A card under the pointer slides out along its own line and stays in its place in the fan (the full card shows beside it); the chosen one comes to the front, upright. */
+.bmain>.hand>.card+.card{margin-left:var(--ov,0px)}.bmain>.hand>.card{position:relative;transform:translateY(var(--dy,0px)) rotate(var(--a,0deg))}
+.bmain>.hand>.card:hover,.bmain>.hand>.card.sel{transition:transform .12s}.bmain>.hand>.card:hover{transform:translateY(var(--dy,0px)) rotate(var(--a,0deg)) translateY(-12px)}.bmain>.hand>.card.sel{z-index:5;transform:translateY(-10px)}
+.bmain>.hand>.card:hover::before{content:"";position:absolute;inset:0 0 -20px;z-index:-1}
 .topchips{display:inline-flex}.top .ichip{background:#f6eedb;color:#2a1c0c}
 
 .ichip.allyrx{background:#dbe8f5;box-shadow:inset 0 0 0 1px #3d6a96}
@@ -722,13 +724,13 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .card.cant{filter:saturate(.35);opacity:.72}
 .card .cost,.card.skillcard .cost{left:-8px;top:-8px;width:27px;height:27px;z-index:2;background:var(--key);color:var(--slip);border:2px solid var(--slip);box-shadow:0 0 0 1.5px var(--key);font-family:var(--t-poster);font-weight:400;font-size:16px}
 .card .nm,.card .sym,.card .ah,.card .abt,.card .kw,.card .price{position:relative;z-index:1}
-/* the name stays on one line: --n is its length, --s the length without the army of the time, which small hands leave out. Everything below the name is pushed to the foot. */
+/* the name stays on one line: --n is its length, --s the length without the army of the time, which a crowded hand leaves out. Everything below the name is pushed to the foot. */
 .card .nm{--w:calc(72px*var(--k));flex:none;margin:0 0 auto;padding:0 1px 0 15px;height:20px;background:var(--slip);border:1.2px solid var(--key);font-family:var(--t-poster);font-weight:400;text-align:center;font-size:min(16.5px,calc((var(--w) - 2px)/var(--n,4)/.78));line-height:18px;letter-spacing:0;white-space:nowrap}
-.card .nm .army{font-style:normal}.smallhand .hand .card .army,.hand.overlap .card .army{display:none}
-/* small or overlapping hand cards: the name goes below the cost, over the full width; on two lines where cards overlap */
-.smallhand .hand .card .nm,.hand.overlap .card .nm{margin-top:11px;padding:1px 0;height:auto;white-space:normal;text-align:center;line-height:1.15;font-size:max(12.5px,min(16px,calc((var(--w) + 3px)/var(--s,4)/.78)))}
-.hand.overlap .card .nm{margin-top:9px;font-size:15px}
-.hand.overlap .card:not(:last-child){padding-right:calc(5px - var(--ov))}
+.card .nm .army{font-style:normal}.hand.overlap .card .army{display:none}
+/* where a good part of each card is covered (fitHand) the name goes without the army, so that what tells the card stands in the part that shows */
+.hand.overlap .card .nm{font-size:min(16.5px,calc((var(--w) - 2px)/var(--s,4)/.78))}
+/* small hand cards: the name goes below the cost, over the full width */
+.smallhand .hand .card .nm{margin-top:11px;padding:1px 0;height:auto;white-space:normal;text-align:center;line-height:1.15;font-size:max(12.5px,min(16px,calc((var(--w) + 3px)/var(--s,4)/.78)))}
 
 .pic{background-repeat:no-repeat!important;background-size:cover!important;background-position:50% 45%!important}
 .card .art.pic{display:block!important;position:absolute;inset:0;width:100%;height:100%!important;z-index:0;margin:0;border:0;border-radius:0;background-color:var(--g);overflow:hidden}
@@ -749,10 +751,8 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .card .price{flex:none;background:var(--slip);border:1.2px solid var(--key);color:#5b2a12;font-family:var(--t-poster);font-weight:400;font-size:14px;line-height:1.35;padding:0 5px}
 .card:not(.tipcard) .price{position:absolute;right:-7px;top:-15px;font-size:12px}
 .bmain>.hand .card{--k:var(--v,1)}
-.bmain>.hand{padding:16px 6px 8px;gap:5px;scrollbar-width:none}
+.bmain>.hand{padding:16px 6px calc(4px + 18px*var(--v,1));gap:0}
 .smallhand .hand .card .ah{font-size:calc(16px*var(--k));padding:2px 1px}.smallhand .hand .card .ah span.a,.smallhand .hand .card .ah span.h,.smallhand .hand .card .ah span.m{padding:1px .2em}.smallhand .hand .card:not(.tipcard) .ah:has(.m){font-size:calc(12.5px*var(--k))}
-.smallhand .hand.overlap .card:not(:last-child) .ah{padding:0;border:0;background:none;gap:1px;font-size:max(10px,min(calc(16px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/4.8)))}.smallhand .hand.overlap .card:not(:last-child) .ah span{padding:1px}
-.smallhand .hand.overlap .card:not(:last-child):not(.tipcard) .ah:has(.m){font-size:max(8.5px,min(calc(12.5px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/6.2)))}.smallhand .hand.overlap .card:not(:last-child) .ah:has(.m) span{padding:1px 0}
 .bmain>.hand .skillcard .price{display:none}
 /* the full card */
 /* a card that is no button (cardHTML): its text is not marked under a finger, as on those that are */
@@ -824,11 +824,14 @@ div.card{-webkit-user-select:none;user-select:none}
 .card.up .nm,.card.up .ah,.card.up .price,.cr.up .nm,.mlabel.up .mn{--slip:#f1e3bf}
 /* A star hangs from the cost, one piece with its ring (print/cuts.js medal). It stands for the mark in the name, which the card leaves out. In the field the metal alone tells. */
 .card.up .cost{background:none;border:0;box-shadow:none}
-.card.up .cost{--medal:url(static/print/medal.svg);--rim:url(static/print/medal-rim.svg);--mw:133.33%;--mh:177.78%}
-.card.up .cost::before,.card.up .cost::after{content:"";position:absolute;z-index:-1;left:-16.67%;top:-16.67%;width:var(--mw);height:var(--mh);background:var(--key);-webkit-mask:var(--medal) 0 0/100% 100%;mask:var(--medal) 0 0/100% 100%}
+.card.up .cost{--medal:url(static/print/medal.svg);--rim:url(static/print/medal-rim.svg)}
+.card.up .cost::before,.card.up .cost::after{content:"";position:absolute;z-index:-1;left:-16.67%;top:-16.67%;width:133.33%;height:177.78%;background:var(--key);-webkit-mask:var(--medal) 0 0/100% 100%;mask:var(--medal) 0 0/100% 100%}
 .card.up .cost::after{background:var(--slip);-webkit-mask-image:var(--rim);mask-image:var(--rim)}
-/* where the name lies below the cost the star stands beside it */
-.smallhand .hand .card.up .cost,.hand.overlap .card.up .cost{--medal:url(static/print/medal-side.svg);--rim:url(static/print/medal-side-rim.svg);--mw:177.78%;--mh:133.33%}
+/* with the army it stays on one line, in smaller letters */
+.smallhand .hand:not(.overlap) .card .nm:has(.army){white-space:nowrap;line-height:1.35;font-size:max(8px,min(16px,calc((var(--w) + 5px)/var(--n,7)/.78)))}
+/* where the name lies below the cost it makes room for the star on its left */
+.smallhand .hand .card.up .nm{padding-left:13px;font-size:max(12px,min(15px,calc((var(--w) - 10px)/var(--s,4)/.78)))}
+.smallhand .hand:not(.overlap) .card.up .nm:has(.army){padding-left:11px;font-size:max(8px,min(15px,calc((var(--w) - 5px)/var(--n,7)/.78)))}
 
 /* ---- battlefield ---- */
 .field{background:#e6d3a6 url(static/map/field.webp) center/cover!important;border:2px solid var(--p-ink);box-shadow:inset 0 0 0 4px #f0e0b8,inset 0 0 0 5px var(--p-ink)}
@@ -857,7 +860,9 @@ div.card{-webkit-user-select:none;user-select:none}
 .cr.e,.slot>.cr.e{background:#2f5f86;border-color:var(--key)}
 .cr .ch.pic{position:relative;flex:0 1 auto;width:100%;height:calc(58px*var(--u,1) - 3px);min-height:0;filter:none!important;font-size:0}
 .cr .ah{order:1;width:100%;justify-content:space-between;margin-top:-1.45em;padding:0 2px;position:relative;z-index:1;font-family:var(--t-poster);font-weight:400;font-size:max(11px,calc(16px*var(--u,1)));line-height:1}
-.cr .ah .a,.cr .ah .h,.cr .ah .m{padding:1px 4px}.cr .ah span{white-space:nowrap}.smallunit .cr .ah:has(.m) span{padding:1px 2px}
+.cr .ah .a,.cr .ah .h,.cr .ah .m{padding:1px 4px}.cr .ah span{white-space:nowrap}
+/* on a narrow unit the figures share its width: --ch is how many ems they take (battle.js) */
+.smallunit .cr .ah{padding:0;gap:1px;font-size:max(8px,min(16px*var(--u,1),12px,calc((var(--cw) - 18px)/var(--ch,4))))}.smallunit .cr .ah span{padding:1px 1px;border-width:1px}
 .cr .hpb{order:2;display:block;flex:none;width:100%;height:6px;margin-top:1px;border-block:1px solid var(--key);background:#33271d;overflow:hidden}
 .cr .hpb>b{display:block;height:100%;background:#6f9c4d}
 .cr .hpb>b.mid2{background:#d39a2c}.cr .hpb>b.low{background:#c2452f}
@@ -1739,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.28';
+const VERSION='v2.6.30';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2061,13 +2066,19 @@ function metCard(c){const k=metConcepts();if(!k)return true;const C=CH1_CONCEPTS
  const st=new Set([...k].flatMap(x=>C[x].statuses||[]));return (d.give||[]).every(g=>st.has(g)||g==='sup'||g==='cmd')}
 function neutralStarters(n){const pool=Object.keys(CARDS).filter(c=>isNeutral(c)&&RARITY[c]==='C'&&!['arrow','heal'].includes(c));const out=[];for(let k=0;k<n;k++)out.push(pick(pool));return out}
 // Statuses. on: who holds it (our unit, lane, enemy unit, our commander, enemy commander). All stack; every stack counts.
+// holder (v2.6.30, enemy statuses only): 'cell' = held by the enemy's cell, as our 工事 is by ours: the enemy standing there has it (its
+// attack and defence, and every reader: 战术, 总攻, cards), it stays on the cell when that enemy dies or steps up, and the next enemy in
+// the cell has it; an empty cell loses 1 a turn (the rule of our cells). Absent = held by the unit and gone with it. Chosen: 压制 and 溃乱
+// are a position's (fire laid on it, a broken position), 混乱 and 动摇 the unit's own (its men confused, wavering), 抗命 the commander's.
+// Why: the 总攻 read the enemy's 压制 / 溃乱, and an enemy holding them mostly died to our attacks the turn it got them (docs/METRICS.md,
+// 总攻 formation), so the configurations the 总攻 count never formed.
 const ST={
  li:{n:'立功',s:'功',g:1,mode:'stack',on:'our',d:'每层使攻击 +1'},
  hd:{n:'隐蔽',s:'隐',g:1,mode:'stack',on:'our',d:'每层使它被打时少减员 1'},
  pos:{n:'工事',s:'工',g:1,mode:'stack',on:'cell',get d(){return `在我方格子里。每层使站在这一格的部队被敌军部队打时少减员 1（敌方将领的${[CNTR_IGN.includes('pos')&&'本部反击',VOLLEY_IGN.includes('pos')&&VOLLEY.skill.n+'、'+VOLLEY.wipe.n].filter(Boolean).join('、')}挡不住）；带「破垒」的敌军打中这一格的部队时，工事减少的层数等于破垒的数值；格子空着时每回合减 1 层`}},
  zc:{n:'侦察',s:'侦',g:1,mode:'stack',on:'cell',d:'在我方格子里。每层使站在这一格的部队攻击 +1；格子空着时每回合减 1 层'},
- ya:{n:'压制',s:'压',g:0,mode:'stack',on:'foe',d:'每层使它被打时多减员 1'},
- ku:{n:'溃乱',s:'溃',g:0,mode:'stack',on:'foe',d:'每层使攻击 -1'},
+ ya:{n:'压制',s:'压',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军被打时多减员 1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
+ ku:{n:'溃乱',s:'溃',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军攻击 -1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
  bw:{n:'混乱',s:'混',g:0,mode:'stack',on:'foe',d:'每层使它攻击时，相邻战线的前排敌军各减员 1'},
  dy:{n:'动摇',s:'摇',g:0,mode:'stack',on:'foe',d:'每层使它在回合开始时减员 1'},
  J:{n:'捷报',s:'捷',g:1,mode:'stack',on:'hero',d:'在林彪身上。每层使林彪的本部反击时多减员 1。整风运动、政治攻势用掉一半捷报，换成立功或抗命'},
@@ -2077,6 +2088,8 @@ const ST={
  K:{n:'抗命',s:'抗',g:0,mode:'stack',on:'cmd',d:'在敌方将领身上。每层使将领的本部反击时少减员 1。分化瓦解、穿插用掉一半抗命，换成溃乱、捷报或将领本部的减员'},
 };
 const LANE_ST=['pos','zc'],FOE_ST=['ya','ku','bw','dy'];
+// the enemy statuses held by the enemy's cell (holder 'cell'), and those held by the enemy unit
+const ECELL_ST=FOE_ST.filter(k=>ST[k].holder==='cell'),EUNIT_ST=FOE_ST.filter(k=>ST[k].holder!=='cell');
 const DEBUFFS=FOE_ST.slice();
 /* The signs of the card language, one code point each. The shape a sign gets in our own font has to be a picture of the same thing.
    Flags belong together: ours is 🚩, that of the enemy commander 🏴, a wavering unit shows 🏳️. No sign may stand for two things. */
@@ -2156,7 +2169,9 @@ Object.assign(JI,{
 //         a next-turn status with no enemy left gives every rest.div stacks as 1 rest.st to the enemy commander
 // 望风而逃 is no 战术 (his words, Dec 24 2026: 我以为我已经说了很多次要删掉这个战术，改成卡片): it is the on-board ability of
 // cards that carry aura:'wangfeng' (红军宣传队), read here by the death, breakthrough and lapse code.
-const AURA={wangfeng:{n:'望风而逃',g:'flee',sts:FOE_ST,death:{div:2,rest:{st:'K',div:2}},miss:{st:'K',div:2,rem:'kRem'},lapse:{rest:{st:'K',div:2}}}};
+// v2.6.30: sts (what a death passes on) are the enemy unit's own statuses only: those its cell holds stay there for the next enemy
+// (ECELL_ST), so passing them too would count them twice; the breakthrough part (miss.sts) still reads every enemy status.
+const AURA={wangfeng:{n:'望风而逃',g:'flee',sts:EUNIT_ST,death:{div:2,rest:{st:'K',div:2}},miss:{st:'K',div:2,rem:'kRem',sts:FOE_ST},lapse:{rest:{st:'K',div:2}}}};
 const auraN=(B,k)=>B?[...new Set(B.p.filter(Boolean))].filter(u=>(CARDS[u.cid||u.id]||{}).aura===k).length:0;
 const lapseOn=B=>Object.keys(AURA).find(k=>AURA[k].lapse&&auraN(B,k)>0);
 // Every 战术 reads like a card ability: one frame for when it fires (攻击时 / 消灭目标时 / 敌军被消灭时), the
@@ -2234,9 +2249,9 @@ const inT=J=>['，就把一张',BR,TO,BR,extT(J),'洗入牌库；打出它时，
 // The text of an aura, read off AURA: the clause on the unit card, and the rows of its JI entry (codex, battle legend).
 const partW=d=>d===2?'一半':`${d} 分之一`,partC=d=>d===2?'½':`/${d}`,divW=d=>d===2?'减半':`除以 ${d}`;
 function auraClause(k){const A=AURA[k];return mkCl('aura',['在场时：',tg(SYMG[A.g],A.n),`。敌军被消灭时，它的${A.sts.map(x=>ST[x].n).join('、')}传给场上最近的敌军：场上每有一个有${A.n}的部队，就传过去层数的${partW(A.death.div)}`])}
-function auraRows(k){const A=AURA[k],D=A.death,M=A.miss,n=A.n;const fs=A.sts.flatMap((x,i)=>[i?'、':'',BR,tSt(x)]);
+function auraRows(k){const A=AURA[k],D=A.death,M=A.miss,n=A.n;const fl=a=>a.flatMap((x,i)=>[i?'、':'',BR,tSt(x)]),fs=fl(A.sts),ms=fl(M.sts||A.sts);
  return [mkCl('aura',['它身上的',...fs,'传给',BR,TO,BR,tg(SYMG.near,'最近的敌军'),'，层数',{c:'×',z:'乘以'},tg(SYMG[A.g],`场上有${n}的部队数`),{c:`<b>${partC(D.div)}</b>`,z:`，再${divW(D.div)}`},'（四舍五入，至少 1 层）；还没生效的下回合状态原样转过去，在下回合开始时转给那时最近的敌军（先找前排，战线离它最近的；一样近时取左边的；前排没有敌军才找后排）。场上没有别的敌军时，这些状态合计每',BR,{c:`｜${D.rest.div}`,z:` ${D.rest.div}`},' 层，',BR,TO,BR,'敌方将领',tSt(D.rest.st),tn(1)],['敌军被',tg(SYMG.kill,'消灭'),'时']),
-  mkCl('aura',['攻击本该给目标的',...fs,'合计每',BR,{c:`｜${M.div}`,z:` ${M.div}`},' 层，',BR,TO,BR,'敌方将领',tg(SYMG.next,`「${n}」`),{z:' +1'},'（下回合每层变成 1 层',tSt(M.st),{c:'<b>1</b>'},'）'],['我方部队突破打到',tg(SYMG.cmd,'敌方将领'),'时'])]}
+  mkCl('aura',['攻击本该给目标的',...ms,'合计每',BR,{c:`｜${M.div}`,z:` ${M.div}`},' 层，',BR,TO,BR,'敌方将领',tg(SYMG.next,`「${n}」`),{z:' +1'},'（下回合每层变成 1 层',tSt(M.st),{c:'<b>1</b>'},'）'],['我方部队突破打到',tg(SYMG.cmd,'敌方将领'),'时'])]}
 // rows: {fr, when (the trigger's words), zh (the effect), sym, toks}; html false gives the words alone.
 function jiRows(k,html){const J=JI[k];const fin=r=>({fr:r.fr,when:tokZh(r.whenT,html),zh:tokZh(r.toks,html),sym:html?r.sym:false,toks:r.toks,whenT:r.whenT});
  if(AURA[k])return auraRows(k).map(fin);
@@ -2569,7 +2584,7 @@ function takeToks(d){const hurts=d.out.some(o=>o.hurt);const t=['选',tg(SYMG.T,
   else t.push(i?'；':'，',...(i?[BR]:[TO]),...TAKEW[o.who].w,{c:TAKEA[o.amt].c,z:TAKEA[o.amt].z},tSt(o.st))});return t}
 const takeWhy=(c,t)=>{const B=S.battle,T=t!=null&&t<5?B.e[t]:null;if(!T)return '要选前排的敌军。';return stN(T,c.take.st)?'':`${T.n}身上没有${ST[c.take.st].n}。`};
 function playTake(i,t){const B=S.battle,c=CARDS[B.hand[i]],d=c.take;{const w=takeWhy(c,t);if(w){toast(w,true);return false}}const T=B.e[t],n=stN(T,d.st);
- spend(i);sfx('spell');T.st[d.st]=0;const msg=[];let hit=false;
+ spend(i);sfx('spell');stClear(T,d.st);const msg=[];let hit=false;
  d.out.forEach(o=>{if(o.hurt){hurt(T,n*o.hurt);hit=true;if(c.hitFx)fxHit(T,'e',c.hitFx);msg.push(`减员 ${n*o.hurt}`)}else{const a=TAKEA[o.amt].n(n);SEL[TAKEW[o.who].to].on({B,L:LN(t),T}).forEach(x=>addSt(x,o.st,a));msg.push(TAKEW[o.who].log(LN(t),ST[o.st].n,a))}});
  log(`${c.n}：${T.n}的${ST[d.st].n}全部${hit?'打掉':'没了'}，${msg.join('，')}。`);if(hit){cleanup(true);checkEnd()}render();return true}
 // Spell cards that spend 捷报 or 抗命 (ACTS). Each needs its resource and one more condition on its target, so it joins the
@@ -2916,7 +2931,7 @@ G.render=render;
 function fitCards(){const R=document.documentElement.style,set=(k,v)=>R.setProperty(k,v),b=app.querySelector('.bwrap'),m=app.querySelector('.bmain');
  set('--t',Math.min(1,(innerHeight-16)/436,(innerWidth-16)/306).toFixed(3));set('--tm',Math.min(1,(innerHeight-190)/436,(innerWidth-70)/306).toFixed(3));if(!b||!m)return;
  const W=m.clientWidth,side=b.querySelector('.side'),col=getComputedStyle(b).flexDirection==='column',H=b.clientHeight-(col&&side?side.offsetHeight+12:0),land=innerWidth>innerHeight;
- const v=Math.max(.7,Math.min(land?1.15:1,(W-12)/(6*110),H*.25/164)),room=H-164*v-24-16,rh=u=>58*u+Math.max(11,13*u)*1.25+Math.max(9.5,11*u)*1.25+14,wide=W-62-(land?Math.max(120,W*.17)+6:0);
+ const v=Math.max(.7,Math.min(land?1.15:1,(W-12)/(6*110),H*.25/164)),room=H-182*v-20-16,rh=u=>58*u+Math.max(11,13*u)*1.25+Math.max(9.5,11*u)*1.25+14,wide=W-62-(land?Math.max(120,W*.17)+6:0);
  let u=1.6;for(;u>.4;u-=.01)if(5*120*u<=wide&&4*rh(u)+26+(land?50:innerWidth<=500?172:212)<=room)break;
  // where height is the limit a unit may be wider than 120:58, up to a third, so that its name has room
  const cw=Math.floor(Math.min(wide/5,160*u)),cl=document.documentElement.classList;set('--cw',cw+'px');cl.toggle('smallhand',v<.95);cl.toggle('smallunit',cw<100);
@@ -3025,24 +3040,23 @@ document.addEventListener('pointermove',e=>{const d=DRAG;
  if(!d){if(selFollow(e.clientX,e.clientY))return;if(e.pointerType==='mouse'&&S&&S.screen==='battle'&&!modal){const fk=fieldKeyAt(e.clientX,e.clientY);HOVERK=fk?fk.dataset.k:null;if(fk)showTip2(fk);else hideTip2();const sk=e.target.closest&&e.target.closest('.hand .skillcard');if(sk){HOVER=null;SKH=true;const r=sk.getBoundingClientRect();showTipRaw(skillCardHTML(S.battle,true),r.left+r.width/2,r.top,true);return}if(SKH){SKH=false;syncTip()}const el=e.target.closest&&e.target.closest('.hand .card[data-a=card]');const h=el&&app.contains(el)?{i:+el.dataset.i,cid:S.battle.hand[+el.dataset.i]}:null;if((h&&h.i)!==(HOVER&&HOVER.i)||(h&&h.cid)!==(HOVER&&HOVER.cid)){HOVER=h;syncTip()}}return}
  if(e.pointerId!==d.id)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.on){if(Math.hypot(dx,dy)<10)return;
-  // On touch, a sideways swipe scrolls the hand only when the hand overflows; otherwise any direction starts a drag.
-  if(e.pointerType!=='mouse'&&Math.abs(dx)>Math.abs(dy)&&handScrolls()){DRAG=null;return}
   if(!dragStart()){DRAG=null;return}try{tipEl().setPointerCapture(e.pointerId)}catch(_){}}
  e.preventDefault();if(d.sk)showTipRaw(skillCardHTML(S.battle,true),e.clientX,e.clientY,false);else showTip(d.cid,d.i,e.clientX,e.clientY,false);if(!d.look)markDrop(dropAt(e.clientX,e.clientY));{const fk=fieldKeyAt(e.clientX,e.clientY);if(fk)showTip2(fk,e.clientX,e.clientY,'left');else hideTip2()}},{passive:false});
 document.addEventListener('pointerup',e=>{if(DRAG&&e.pointerId===DRAG.id){if(DRAG.on)dragEnd(e.clientX,e.clientY,false);else DRAG=null}});
-const handScrolls=()=>{const h=app.querySelector('.bmain>.hand');return !!h&&h.scrollWidth>h.clientWidth+1};
 document.addEventListener('selectstart',e=>{const t=e.target&&e.target.nodeType===3?e.target.parentElement:e.target;if(DRAG||(t&&t.closest&&t.closest('.bmain>.hand')))e.preventDefault()});
 document.addEventListener('pointercancel',e=>{if(DRAG&&e.pointerId===DRAG.id){if(DRAG.on)dragEnd(0,0,true);else DRAG=null}});
 document.addEventListener('pointerleave',()=>{if(HOVER){HOVER=null;syncTip()}HOVERK=null;hideTip2()});
-// The hand fans out: cards overlap just enough to fit the row without a scrollbar; the card under the pointer comes to the front.
-function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;requestAnimationFrame(()=>h.classList.toggle('scrolls',h.scrollWidth>h.clientWidth+1));const cs=[...h.children].filter(x=>x.classList.contains('card'));if(cs.length<2){h.style.removeProperty('--ov');h.classList.remove('overlap');return}
- const cw=cs[0].getBoundingClientRect().width;const cst=getComputedStyle(h);const W=h.clientWidth-parseFloat(cst.paddingLeft)-parseFloat(cst.paddingRight)-6;const ov=Math.min(4,(W-cs.length*cw)/(cs.length-1));h.style.setProperty('--ov',Math.max(-cw*0.72,ov)+'px');
- const hr=h.getBoundingClientRect(),last=cs[cs.length-1].getBoundingClientRect();if(last.right>hr.right+1){const ov2=Math.max(-cw*0.72,ov-(last.right-hr.right+2)/(cs.length-1));h.style.setProperty('--ov',ov2+'px')}
- // cards that lie on each other keep everything in the part that shows (look.css)
- h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
+// The hand is held as a fan: every card is whole and lies on an arc, turned about a point far below; the next card covers its right side.
+// With more cards they lie closer and the arc gets flatter, so that the outer cards never sink below the room kept for them (look.css, --v).
+function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const cs=[...h.children].filter(x=>x.classList.contains('card')),n=cs.length;if(!n)return;
+ const cw=cs[0].offsetWidth,k=cw/104,m=(n-1)/2,st=getComputedStyle(h),W=h.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight)-18*k;
+ const p=n>1?Math.min(cw,(W-cw)/(n-1)):cw,rad=Math.PI/180,a=n>1?Math.min(3,16/(n-1),32*k/(p*m*m)/rad):0;h.style.setProperty('--ov',p-cw+'px');h.classList.toggle('overlap',p<cw*.72);
+ cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.28','汀泗桥盟友多借一张乘乱，贺胜桥盟友借出咸宁那部战地电话。贺胜桥吴佩孚的本部兵力 67 → 54，让仗的长短和以前一样。'],
+const CHANGELOG=[['v2.6.30','压制和溃乱改为留在敌方格子里：敌军被消灭或顶上前排后，这些状态不跟着消失，下一个站进这一格的敌军就有它们；格子空着时每回合减 1 层。望风而逃只传混乱和动摇。'],
+  ['v2.6.29','手牌像握在手里一样排成扇形，牌多时叠得更密，每张牌的版面都是完整的，鼠标移上去会抽出一截。手机上升级牌的星也挂在费用圆圈的下面，像一枚勋章；战场上小部队的数字不再超出色块。'],
+  ['v2.6.28','汀泗桥盟友多借一张乘乱，贺胜桥盟友借出咸宁那部战地电话。贺胜桥吴佩孚的本部兵力 67 → 54，让仗的长短和以前一样。'],
   ['v2.6.27','只供查看的卡牌不再像按钮：鼠标移上去、点下去都不会变色，也不会被键盘选中；能点的卡牌照旧。窄屏上，建筑里的两张卡牌改为上下排列，不再互相遮住，也不再盖住「操练一张」。'],
   ['v2.6.26','部队放在哪一排就站在哪一排：近战部队（比如工兵排）也能放进空战线的后排，只有前排部队被打散时才顶上前排。'],
   ['v2.6.25','长沙：林彪称蒋介石为校长，不再问他是谁。'],
@@ -3535,9 +3549,23 @@ const handCap=B=>HAND_N+pileBonus(B.draw.length||B.disc.length);
 // Chapter 1 on the big map starts at 3 supply and each 扩建根据地 adds 1, as the castle upgrades in 三国与沙盘 do
 // (his words, Dec 24 2026: 你把三国沙盘升级基地获得补给+1的设定搞丢了).
 const supNow=()=>S&&CHAPTERS[S.ch]&&CHAPTERS[S.ch].world?SUP0+hqBuilt():SUPPLY;
-const stN=(e,k)=>(e&&e.st&&e.st[k])||0;
+// An enemy status whose holder is the cell (ST[..].holder, v2.6.30) is read from, and written to, the cells the enemy unit stands
+// on (B.eln, as B.ln for ours): a large unit stands on two and has the sum; an enemy that is gone reads the cell it stood on last
+// (u.ci), so a 战术's output written for it lands there.
+const eCells=(B,u)=>{const r=[];B.e.forEach((x,i)=>{if(x===u)r.push(i)});if(r.length)u.ci=r[0];else if(u.ci!=null)r.push(u.ci);return r};
+const cellHeld=(e,k)=>e&&e.mon&&ST[k]&&ST[k].holder==='cell';
+// a battle saved before v2.6.30 has no enemy cells: they are made, and what its enemy units held of a cell's statuses moves there
+function eCellsOf(B){if(B.eln)return B.eln;B.eln=Array.from({length:10},()=>({st:{},d:{}}));
+ B.e.forEach(u=>{if(u&&u.st)ECELL_ST.forEach(k=>{const n=u.st[k];if(!n)return;delete u.st[k];addSt(u,k,n,(u.d||{})[k])})});return B.eln}
+const stN=(e,k)=>{if(cellHeld(e,k)){const B=S.battle;if(!B)return 0;const C=eCellsOf(B);return eCells(B,e).reduce((a,i)=>a+(C[i].st[k]||0),0)}return (e&&e.st&&e.st[k])||0};
+// its chain depth, read where the status is held
+const dN=(e,k)=>{if(cellHeld(e,k)){const B=S.battle;if(!B)return 0;const C=eCellsOf(B);return Math.max(0,...eCells(B,e).map(i=>C[i].d[k]||0))}return (e&&e.d&&e.d[k])||0};
+// the holder a status of e is written to: e itself, or the (first) cell it stands on
+const stAt=(e,k)=>{if(!cellHeld(e,k))return e;const B=S.battle,is=B?eCells(B,e):[];return is.length?eCellsOf(B)[is[0]]:null};
+// take all of a status off e (e.g. 乘乱): off every cell that holds it for e
+function stClear(e,k){if(cellHeld(e,k)){const B=S.battle,C=eCellsOf(B);eCells(B,e).forEach(i=>delete C[i].st[k]);return}if(e&&e.st)delete e.st[k]}
 const isDebuff=k=>!ST[k].g;
-const hasDebuff=e=>Object.keys(e.st||{}).some(k=>ST[k]&&isDebuff(k));
+const hasDebuff=e=>Object.keys(ST).some(k=>isDebuff(k)&&stN(e,k)>0);
 function debuffCount(e){return FOE_ST.reduce((a,k)=>a+stN(e,k),0)}
 const debuffKinds=e=>FOE_ST.filter(k=>stN(e,k)).length;
 function occ(row,l,r){if(l<0||l>4)return null;return row[r*5+l]||null}
@@ -3560,9 +3588,9 @@ function holder(c,k){const h=HOLDER[k];return h==='a'?c.a:h==='t'?c.t:h==='L'?S.
 function hold(c,k){const h=HOLDER[k];return h==='a'?c.a:h==='t'?c.t:h==='L'?cellOf(c.a):h==null?null:h}
 // Our cell index of a unit, and the cell next to cell i in the same row (-1 off the edge).
 const cellOf=u=>S.battle.p.indexOf(u);const nextCell=(i,d)=>{const L=LN(i)+d;return i<0||L<0||L>4?-1:i-LN(i)+L};
-function val(c,k){const o=holder(c,k);return [stN(o,k),(o&&o.d&&o.d[k])||0]}
+function val(c,k){const o=holder(c,k);return [stN(o,k),o?dN(o,k):0]}
 // Add stacks. dep is the length of the chain that produced them (0 for cards).
-function addSt(e,k,n,dep){if(!e||n<=0)return;if(e.hp!==undefined&&e.hp<=0&&!e.isCmd)return;e.st=e.st||{};e.d=e.d||{};
+function addSt(e,k,n,dep){if(!e||n<=0)return;if(cellHeld(e,k))return addSt(stAt(e,k),k,n,dep);if(e.hp!==undefined&&e.hp<=0&&!e.isCmd)return;e.st=e.st||{};e.d=e.d||{};
  e.st[k]=(e.st[k]||0)+n;e.d[k]=Math.max(e.d[k]||0,dep||0);
  if(S.battle&&!G.sim)(e.pops=e.pops||[]).push({t:`+${n} ${ST[k].n}→${e.st[k]}层`,k,at:Date.now()})}
 function lnAdd(i,k,n,dep){const B=S.battle;if(!(i>=0&&i<10))return;addSt(B.ln[i],k,n,dep)}
@@ -3656,7 +3684,7 @@ const LAND={
  cmd:(B,k,x,n,dep)=>addSt(B.cmd,k,n,dep),
  guard:(B,k,x,n)=>{const d=hurt(B.cmd,n);fxHit(null,'e','pistol');log(`斩首：${B.cmd.n}的本部减员 ${d}。`)},
  sup:(B,k,x,n)=>{B.en+=n;log(`缴获：本回合补给 +${n}。`)},
- unit:(B,k,x,n,dep)=>{if(x&&x.hp>0){addSt(x,k,n,dep);return}const a=x&&x.mon&&lapseOn(B);if(!a)return;const e=nearestFoe(B,x.L),R=AURA[a].lapse.rest;if(e)addSt(e,k,n,dep);else addSt(B.cmd,R.st,Math.floor(n/R.div),dep)}};
+ unit:(B,k,x,n,dep)=>{if(x&&(x.hp>0||cellHeld(x,k))){addSt(x,k,n,dep);return}const a=x&&x.mon&&lapseOn(B);if(!a)return;const e=nearestFoe(B,x.L),R=AURA[a].lapse.rest;if(e)addSt(e,k,n,dep);else addSt(B.cmd,R.st,Math.floor(n/R.div),dep)}};
 const OUTK={cmd:'guard',sup:'sup'},landOf=k=>OUTK[k]||(LAND[ST[k].on]?ST[k].on:'unit');
 function applyOut(B,[k,x,n,dep]){if(n<=0)return;LAND[landOf(k)](B,k,x,n,dep)}
 function nearestUs(B,L){let b=null,bd=99;B.p.forEach((u,i)=>{if(u&&u.hp>0&&Math.abs(LN(i)-L)<bd){b=u;bd=Math.abs(LN(i)-L)}});return b}
@@ -3670,7 +3698,7 @@ function startBattle(o){
  if(!G.sim){PRE={txt:JSON.stringify({...S,battle:null}),oid:o.id}}
  plan=null;const en=encOf(o)||{seq:['inf'],spawn:2,cmd:60};const st=storyOf(o)||{};const hp=cmdHp(o);
  const B={obj:o.id,name:o.name,boss:!!o.boss,cmd:{n:chiefName(o),hp,max:hp,st:{},d:{},isCmd:true,fx:0},hst:{st:{},d:{}},
-  e:Array(10).fill(null),p:Array(10).fill(null),ln:Array.from({length:10},()=>({st:{},d:{}})),seq:en.seq.slice(),seqI:0,spawn:en.spawn||2,once:!!en.once,
+  e:Array(10).fill(null),p:Array(10).fill(null),ln:Array.from({length:10},()=>({st:{},d:{}})),eln:Array.from({length:10},()=>({st:{},d:{}})),seq:en.seq.slice(),seqI:0,spawn:en.spawn||2,once:!!en.once,
   draw:shuffle([...S.deck,...(st.cards||[]).map(c=>ALLY+c)]),allyCards:[...(st.cards||[])],allyRx:allyRx(st),hand:[],disc:[],en:0,turn:0,log:[],selCard:null,over:null,
   tactic:'none',pend:[],ext:{},fired:{},maxChain:0,hpStart:S.hero.hp,played:0,units:0,spells:0,sig:{unit:0,spell:0}};
  B.k=en.k||1;B.shotMul=en.shot??1;B.rhythm=en.rhythm||null;B.phases=en.phases||null;if(en.par)B.par=en.par;
@@ -3688,18 +3716,18 @@ function aimLanes(B,d){if(!monTier(d).aim||d.wide)return null;let best=null,bl=[
   if(!best||v[0]>best[0]||(v[0]===best[0]&&v[1]>best[1])){best=v;bl=[LN(i)]}else if(v[0]===best[0]&&v[1]===best[1]&&!bl.includes(LN(i)))bl.push(LN(i))});
  return bl.length?bl:null}
 function spawnOne(B){if(B.once&&B.seqI>=B.seq.length)return;const id=B.seq[B.seqI%B.seq.length];B.seqI++;
- if(MON[id].wide){const pairs=[0,1,2,3].filter(k=>!B.e[k]&&!B.e[k+1]);if(!pairs.length){B.seqI--;return}const k=pick(pairs);const u=mkUnit(id,1);u.L=k;B.e[k]=u;B.e[k+1]=u;log(`${u.n}开进第 ${k+1}、${k+2} 线（大型，占两条战线；下回合开始攻击）。`);return}
+ if(MON[id].wide){const pairs=[0,1,2,3].filter(k=>!B.e[k]&&!B.e[k+1]);if(!pairs.length){B.seqI--;return}const k=pick(pairs);const u=mkUnit(id,1);u.L=k;u.ci=k;B.e[k]=u;B.e[k+1]=u;log(`${u.n}开进第 ${k+1}、${k+2} 线（大型，占两条战线；下回合开始攻击）。`);return}
  const aim=aimLanes(B,MON[id]),inL=a=>aim?a.filter(i=>aim.includes(LN(i))):a;
  let front=[0,1,2,3,4].filter(i=>!B.e[i]),back=[5,6,7,8,9].filter(k=>!B.e[k]);let i;
  const aimed=aim&&(inL(front).length||inL(back).length);if(aimed){front=inL(front);back=inL(back)}
  const first=MON[id].rng||MON[id].rear?[back,front]:[front,back];if(first[0].length)i=pick(first[0]);else if(first[1].length)i=pick(first[1]);else return;
- const u=MON[id].mass?massUnit(id):mkUnit(id,1);u.L=LN(i);B.e[i]=u;log(`${u.n}${aimed?'寻敌，':''}进入第 ${LN(i)+1} 线${RW(i)?'后排':''}${aimed?'，对着我方攻击最高的部队':''}${enterNote(u,i,MON[id].charge)}。`)}
+ const u=MON[id].mass?massUnit(id):mkUnit(id,1);u.L=LN(i);u.ci=i;B.e[i]=u;log(`${u.n}${aimed?'寻敌，':''}进入第 ${LN(i)+1} 线${RW(i)?'后排':''}${aimed?'，对着我方攻击最高的部队':''}${enterNote(u,i,MON[id].charge)}。`)}
 // n units of the massed unit's kind, each made (and scaled) as one, merged into one card; a massed card is a mid unit (v2.4.32: its
 // attack is the mid attack, its 兵力 the sum)
 function massUnit(id){const d=MON[id],P=[...Array(d.mass)].map(()=>mkUnit(d.of,1)),u=P[0];u.id=id;u.n=d.n;u.atk=monStats(d,1).atk;u.hp=u.maxHp=P.reduce((a,x)=>a+x.hp,0);return u}
 // The rule (menu.js): 前排被消灭时，后排的近战部队顶上. lanes: only those lanes (our side: where a front unit was just destroyed), so a
 // melee unit the player put in the back of an empty lane stays there (v2.6.26: it used to be moved to the front at once).
-function stepUp(row,lanes){for(let L=0;L<5;L++)if((!lanes||lanes.includes(L))&&!row[L]&&row[L+5]&&ADV(row[L+5])){row[L]=row[L+5];row[L+5]=null;if(row[L].mon)row[L].L=L}}
+function stepUp(row,lanes){for(let L=0;L<5;L++)if((!lanes||lanes.includes(L))&&!row[L]&&row[L+5]&&ADV(row[L+5])){row[L]=row[L+5];row[L+5]=null;if(row[L].mon){row[L].L=L;row[L].ci=L}}}
 function startTurn(beat){
  const B=S.battle;B.turn++;B.fired={};B.dmgTurn=0;B.selCard=null;B.played=0;B.units=0;B.spells=0;
  B.en=supNow()+fieldMana()+(B.enNext||0);B.enNext=0;
@@ -3707,6 +3735,8 @@ function startTurn(beat){
  const p=B.pend;B.pend=[];p.forEach(e=>applyOut(B,e));cleanup(true);
  // Units of both sides attack from the turn after they enter, unless they charge.
  B.ln.forEach((c,i)=>{if(!B.p[i])LANE_ST.forEach(k=>{if(c.st[k]){c.st[k]--;if(!c.st[k])delete c.st[k]}})});
+ // the enemy's cells by the same rule (v2.6.30): an empty one loses 1 of each status it holds
+ eCellsOf(B).forEach((c,i)=>{if(!B.e[i])ECELL_ST.forEach(k=>{if(c.st[k]){c.st[k]--;if(!c.st[k])delete c.st[k]}})});
  B.p.forEach(u=>{if(u)u.sick=false});B.e.forEach(u=>{if(u)u.sick=false});
  // 动摇: damage at the start of the turn, front and back rows alike.
  {const seen=new Set();B.e.forEach((u,i)=>{if(u&&!seen.has(u))seen.add(u);else return;if(u.hp>0&&stN(u,'dy')){const d=hurt(u,stN(u,'dy'));log(`动摇：第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}减员 ${d}。`)}});}cleanup(true);
@@ -3988,7 +4018,9 @@ function crHTML(u,e,i){if(!u)return '';const atk=effAtk(u);
  // The second lane of a large unit shows only that it is the same unit, its 兵力 and what it does in this lane.
  if(e&&i>0&&i<5&&S.battle.e[i-1]===u)return `<div class="cr e cont ${u.sick?'sick':''} ${fxOn(u.fx,u.fxAt)?'hit':''}">${chHTML(u)}<span class="nm">← <i class="opt">同一列</i>${esc(u.n)}</span><span class="ah"><span class="h">♥${Math.max(0,u.hp)}</span></span>${hpBar(u)}${!u.sick||!hitsFrom(u,i)?intentOf(u,i):WAITS}</div>`;
  return `<div class="cr ${e?'e':''} ${!u.mon&&(CARDS[u.cid||u.id]||{}).up?'up':''} ${restU(u)?'sick':''} ${fxOn(u.fx,u.fxAt)?'hit':''} ${u.lunge?'lunge-'+u.lunge:''} ${u.tgt?'tgtd':''}">${chHTML(u)}<span class="nm${boardN(u).length>6?' long':''}">${RNG(u)!=='m'?`<i class="rng">${RNGI[RNG(u)]}</i>`:''}<b class="un" data-s="${esc(boardN(u))}">${esc(bareN(u.n))}</b>${u.mon?'':upVH(CARDS[u.cid||u.id])}${u.mon&&MON[u.id].wide?'<i class="opt">（大型）</i>':''}</span>
- <span class="ah">${(CARDS[u.cid||u.id]||{}).noAtk&&!u.mon?'':`<span class="a">⚔${atk}</span>`}${manaOf(u)?`<span class="m">🌾${manaOf(u)}</span>`:''}<span class="h">♥${Math.max(0,u.hp)}</span></span>${hpBar(u)}<span class="chips">${chips(u)}${pendChips(pendOn(u))}</span>${e?(!u.sick||!hitsFrom(u,i)?intentOf(u,i):WAITS):(CARDS[u.cid||u.id]||{}).noAtk?'':!hitsFrom(u,i)?FRONTW:restU(u)?WAITS:''}</div>${u.fx&&fxOn(u.fx,u.fxAt)?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
+ <span class="ah" style="--ch:${ahW([(CARDS[u.cid||u.id]||{}).noAtk&&!u.mon?null:atk,manaOf(u)||null,Math.max(0,u.hp)])}">${(CARDS[u.cid||u.id]||{}).noAtk&&!u.mon?'':`<span class="a">⚔${atk}</span>`}${manaOf(u)?`<span class="m">🌾${manaOf(u)}</span>`:''}<span class="h">♥${Math.max(0,u.hp)}</span></span>${hpBar(u)}<span class="chips">${chips(u)}${pendChips(pendOn(u))}</span>${e?(!u.sick||!hitsFrom(u,i)?intentOf(u,i):WAITS):(CARDS[u.cid||u.id]||{}).noAtk?'':!hitsFrom(u,i)?FRONTW:restU(u)?WAITS:''}</div>${u.fx&&fxOn(u.fx,u.fxAt)?`<span class="dmg">-${u.fx}</span>`:''}${popsHTML(u)}`}
+// the width of a unit's figures in ems: a sign is about one, a digit .6
+const ahW=a=>a.filter(x=>x!==null).reduce((n,x)=>n+1+.6*String(x).length,0).toFixed(1);
 function rowHTML(row,r,e,slot){let h='';for(let l=0;l<5;l++)h+=slot(row[r*5+l],r*5+l,e);return `<div class="lanes ${r?'backrow':'frontrow'}"><span class="rowlbl">${e?'敌方':'我方'}${r?'后排':'前排'}</span>${h}</div>`}
 function laneRowHTML(B){return `<div class="lanes lanest"><span class="rowlbl">战线</span>${B.ln.map((l,L)=>`<div class="lanecell" data-k="ln${L}" data-a="insp" data-i="ln${L}" role="button" tabindex="0" aria-label="第${L+1}线">${chips(l)||'<span class="mute small">第 '+(L+1)+' 线</span>'}</div>`).join('')}</div>`}
 function jiListHTML(B){const ks=learned(B);if(!ks.length)return '<p class="small mute">还没有学会战术。</p>';const own=S.hero.rx||[];
@@ -3996,7 +4028,9 @@ function jiListHTML(B){const ks=learned(B);if(!ks.length)return '<p class="small
 function battleHTML(){
  const B=S.battle,h=S.hero,tg=targets()||{};
  const slot=(u,i,e)=>{const t=e?tg.eSlots&&tg.eSlots[i]:tg.pSlots&&tg.pSlots[i];const ik=(e?'e':'p')+i;
-  return `<div data-k="${ik}" class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''}" ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:u||(!e&&chips(B.ln[i]))?`data-a="insp" data-i="${ik}" role="button" tabindex="0"${u?'':` aria-label="第${LN(i)+1}线${RW(i)?'后排':'前排'}格子"`}`:''}>${!e&&(chips(B.ln[i])||pendChips(x=>x[1]===i&&(x[0]==="pos"||x[0]==="zc")))?`<span class="cellst">${chips(B.ln[i])}${pendChips(x=>x[1]===i&&(x[0]==="pos"||x[0]==="zc"))}</span>`:''}${crHTML(u,e,i)||`<span class="mute small">${t?'放这里':''}</span>`}</div>`};
+  // the cell's own statuses (ours: 工事, 侦察; the enemy's, v2.6.30: 压制, 溃乱) sit on the cell, apart from the unit's
+  const cl=e?eCellsOf(B)[i]:B.ln[i],cc=chips(cl)+(e?'':pendChips(x=>x[1]===i&&(x[0]==="pos"||x[0]==="zc")));
+  return `<div data-k="${ik}" class="slot ${RW(i)?'back':'front'} ${t?'tg':''} ${B.insp===ik?'insp':''}" ${t?`data-a="${e?'tgE':'tgP'}" data-i="${i}" role="button" tabindex="0"`:u||chips(cl)?`data-a="insp" data-i="${ik}" role="button" tabindex="0"${u?'':` aria-label="第${LN(i)+1}线${RW(i)?'后排':'前排'}${e?'敌方':''}格子"`}`:''}>${cc?`<span class="cellst">${cc}</span>`:''}${crHTML(u,e,i)||`<span class="mute small">${t?'放这里':''}</span>`}</div>`};
  const hand=skillCardHTML(B)+B.hand.map((c,i)=>{if(isSkill(c))return '';const k=costOf(i);return cardHTML(c,{a:'card',i,cost:k,cls:(B.selCard===i?'sel ':'')+(k>B.en?'cant':'')})}).join('');
  let mid='',castHTML='';
  if(B.selCard!==null&&B.hand[B.selCard]){const c=CARDS[B.hand[B.selCard]];
@@ -4030,10 +4064,10 @@ function inspHTML(kk,tip){const B=S.battle;const k=kk||B.insp;if(!k)return '';
   return `<div class="inspbox ${tip?'tip':''}" ${tip?'':'data-a="insp" data-i="" role="button" tabindex="0"'}><b>第 ${L+1} 线</b><br><span class="small">${sts||'这条战线上没有阵地或侦察。'}</span></div>`}
  // Our cells hold 工事 and 侦察. Inspecting one of our units shows its cell's statuses too, and an empty cell of ours that holds
  // any is inspected as the cell (v2.3.1; his words, Dec 24 2026: 我期待tooltip同时显示地形的buff和单位的buff，就像三国沙盘一样).
- const ci=k[0]==='p'?+k.slice(1):-1,cl=ci>=0?B.ln[ci]:null,cname=ci>=0?`第 ${LN(ci)+1} 线${RW(ci)?'后排':'前排'}的格子`:'';
+ const ep=k[0]==='e',ci=k[0]==='p'||ep?+k.slice(1):-1,cl=ci>=0?(ep?eCellsOf(B):B.ln)[ci]:null,cname=ci>=0?`第 ${LN(ci)+1} 线${RW(ci)?'后排':'前排'}的${ep?'敌方':''}格子`:'';
  const cst=cl?Object.keys(cl.st||{}).filter(s=>ST[s]&&cl.st[s]).map(s=>`<b>${ZG(SYMG[s],true)}${ST[s].n} ${cl.st[s]}</b>：${ST[s].d}`).join('<br>'):'';
  const u=k==='cmd'?B.cmd:k==='hero'?B.hst:(k[0]==='e'?B.e:B.p)[+k.slice(1)];
- if(!u){if(cst)return `<div class="inspbox ${tip?'tip':''}" ${tip?'':'data-a="insp" data-i="" role="button" tabindex="0"'}><b>${cname}</b>${tip?'':'<span class="small mute">（再点一下收起）</span>'}<br><span class="small">这个格子上没有我方部队。站到这里的部队得到：</span><div class="small" style="margin-top:4px">${cst}</div></div>`;if(!tip)B.insp=null;return ''}
+ if(!u){if(cst)return `<div class="inspbox ${tip?'tip':''}" ${tip?'':'data-a="insp" data-i="" role="button" tabindex="0"'}><b>${cname}</b>${tip?'':'<span class="small mute">（再点一下收起）</span>'}<br><span class="small">${ep?'这个格子上没有敌军。站进来的敌军得到：':'这个格子上没有我方部队。站到这里的部队得到：'}</span><div class="small" style="margin-top:4px">${cst}</div></div>`;if(!tip)B.insp=null;return ''}
  let ab='',head='';if(k==='cmd'){head=`${esc(u.n)} 本部兵力 ${Math.max(0,u.hp)}/${u.max}`;ab=cmdDesc(B)+`近战和飞行部队打到将领时，被将领的本部反击，${cntrWhat()}。`+volleyLines(B).map(x=>`<br>${x}。`).join('')}
  else if(k==='hero'){head=`${esc(heroName()||'林彪')} 本部兵力 ${Math.max(0,S.hero.hp)}/${S.hero.maxHp}`;ab=`本部兵力打光就失败。没有我方部队的战线，敌军会直接打到林彪；打到林彪的近战和飞行部队被本部反击，减员 ${CNTR()}。`}
  else if(u.mon){head=`${esc(u.n)} ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`;ab='北洋军部队。在前排时每回合打对面的我方前排部队；对面没有我方部队就打林彪。'}
@@ -4241,7 +4275,7 @@ let codexDirty=false;
 function see(kind,id){if(G.sim||!id)return;if(kind==='card')id=baseOf(id);const c=codex();if(!c[kind][id]){c[kind][id]=1;codexDirty=true}}
 function seeAll(){if(G.sim||!S)return;(S.deck||[]).forEach(c=>see('card',c));(S.relics||[]).forEach(r=>see('relic',r));((S.hero&&S.hero.rx)||[]).forEach(n=>see('rx',rxNew(n)));
  if(S.screen==='map'){see('map','town');S.objs.forEach(o=>{if(S.seen[o.x+','+o.y]&&!o.gone&&MAPINFO[o.type]){see('map',o.type);if(o.elite)see('map','elite')}if(S.seen[o.x+','+o.y]&&(o.type==='monster'||o.type==='castle')){armyOf(o).forEach(u=>see('mon',u));if(o.etac)see('etac',o.etac)}});allBuilds().forEach(b=>see('bld',S.faction+':'+b.k))}
- const B=S.battle;if(B){[...B.e,...B.p,B.cmd].forEach(u=>{if(u&&u.st)Object.keys(u.st).forEach(k=>see('st',k));if(u&&u.mon)see('mon',u.id)});B.hand.forEach(c=>see('card',c));if(B.etac)see('etac',B.etac)}
+ const B=S.battle;if(B){[...B.e,...B.p,B.cmd,...(B.eln||[]),...(B.ln||[])].forEach(u=>{if(u&&u.st)Object.keys(u.st).forEach(k=>see('st',k));if(u&&u.mon)see('mon',u.id)});B.hand.forEach(c=>see('card',c));if(B.etac)see('etac',B.etac)}
  if(S.rw&&S.rw.cards)S.rw.cards.forEach(c=>see('card',c));if(S.lvCards)S.lvCards.forEach(c=>see('card',c));
  if(codexDirty){codexDirty=false;try{STORE.setItem(CKEY,JSON.stringify(CODEX))}catch(e){}}}
 let codexTab='card',codexFac=null;
