@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.1</title>
+<title>中国内战 v2.6.2</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1077,7 +1077,7 @@ body[data-busy="1"],body[data-busy="1"] *{cursor:var(--c-wait1)!important}body[d
 .tall .mmver,.low .mmver{display:none}
 .tall .mmsheet{left:12px;right:12px;width:auto;top:auto;bottom:12px;height:62%}
 .tall .mmside,.tall .mmnew{height:auto;max-height:calc(100% - 24px)}
-.big .mmsheet{max-width:620px;margin:0 auto}
+.big .mmsheet:not(.mmload){max-width:620px;margin:0 auto} /* the list goes from side to side: the map may end below it */
 .phone .mmmenu{padding:16px}
 .phone .mmlabel{width:240px}
 .phone .mmlabel h1{font-size:52px;padding:11px 4px 7px}
@@ -1686,7 +1686,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.1';
+const VERSION='v2.6.2';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2935,7 +2935,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.1','手令、电报和来信的阴影贴着纸的四边，像平放在地图上；阴影的下沿不再被切断。'],
+const CHANGELOG=[['v2.6.2','手机和平板上读取存档时，地图上总能看到林彪在哪里；选中列表最下面的存档，「继续」等按钮会自己滚出来。'],
+ ['v2.6.1','手令、电报和来信的阴影贴着纸的四边，像平放在地图上；阴影的下沿不再被切断。'],
  ['v2.6.0','主菜单换成一整张钢笔地图：你打下的地方用红铅笔涂满，还标着林彪在哪里、下一仗打哪里。「继续」直接接着打最近的存档；全部存档在「读取存档」里，选中哪一个，地图就画哪一个的进度。音乐、音效、云端存档、更新日志和致谢都收进右上角的「设置」。'],
  ['v2.5.20','「总攻」不再都靠凑对，各有各的算法，写在牌上：依托阵地照旧数每条战线上的工事和对面敌军的压制凑成几对；火力封锁数我方有立功、对面敌军有压制的战线相邻连成的最长一段；缴获要对面敌军同时有溃乱和压制，每条战线凑齐一套算一次；敌退我进数身上有溃乱、同一条战线上又有我方工事的敌军有几个，前后排都算。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线照旧不算。'],['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
  ['v2.5.17','地图上有人说话时，不再挡住别的操作：地图可以照样拖动、看路线，侧栏、牌组和菜单也都能打开，关上就回到刚才那句话。点对话框才翻到下一句；出发、报到、坐车和进根据地，要等话说完。手令、电报和来信也一样，后面不再有黑幕，点一下纸面收起。手机上，电报的字不再挤在一起。'],
@@ -4697,8 +4698,8 @@ const mmSize=(w,h)=>{const c=mmShape(w,h);return c.includes('phone')?.82:c[0]===
 // where the camera stands: the middle of the ground, or, where that is larger than the screen, 林彪 and where he goes next
 function mmAim(v){const[t,r,b,l]=mmInsets(),w=innerWidth,h=innerHeight,z=mmZoom(w,h),[x0,y0,x1,y1]=MM_BOX,n=MAP_CH1.battles[v.won],to=n?[n.lon,n.lat]:v.pos,K=[150*z,180*z],room=[w-l-r,h-t-b],lo=[x0,y1],hi=[x1,y0],pad=30;
  const c=[0,1].map(i=>{const half=room[i]/2/K[i],a=lo[i]+half-pad/K[i],e=hi[i]-half+pad/K[i];return a>=e?(lo[i]+hi[i])/2:Math.max(a,Math.min(e,(v.pos[i]+to[i])/2))});
- // the sheet ends in the south: no bare table below it
- c[1]=Math.max(c[1],54-6660/180+(h-t-room[1]/2)/K[1]);return c}
+ // the sheet of the map ends in the south: no bare table below it, unless a list covers most of the window; then what he looks for comes first
+ if(b<h/2)c[1]=Math.max(c[1],54-6660/180+(h-t-room[1]/2)/K[1]);return c}
 // Flags and names. What matters most is placed first; what finds no room is left out. MM_ROAD: from Guangdong into Hunan the army
 // marched by these places, and the battles of 1925 are no longer on its way
 const MM_ROAD=[[113.6,24.8],[113.27,26.71]],MM_FIRST=['guangzhou','nanjing-city','wuhan','nanchang-city','changsha'],MM_THEN=['shanghai','fuzhou','chongqing','guiyang','kunming','nanning','guilin','jiujiang','hangzhou','hengyang','shantou','hongkong','chengdu','taipei','xinyang','xuzhou'];
@@ -4747,7 +4748,7 @@ MM.sync=function(){if(typeof document==='undefined'||G.sim)return;const on=!S;do
   const glide=MM.shown===id&&!mmStill();if(MM.shown!==id){if(MM.shown)mmVeil(c);MM.now=v;MM.shown=id;MM.map.resize();MM.map.set({owned:v.owned,target:'',marks:[],hero:null,route:null,clash:false,factions:v.lands,banners:[],tracks:[]})}else MM.map.resize();
   MM.map.lookAt(...mmAim(v),glide)}catch(e){MM.dead=true;if(MM.el)MM.el.style.display='none';if(typeof console!=='undefined')console.error(e)}};
 // ---- what the buttons do. New game, rename and delete are the game's own (events.js)
-Object.assign(ACT,{mmGo(el){MM.screen=el.dataset.i;MM.edit=null;MM.pick=null;MM.row=0;delArm=null;render()},mmPick(el){if(MM.pick===el.dataset.i)return;MM.pick=el.dataset.i;MM.edit=null;delArm=null;render()},mmUnedit(){MM.edit=null;render()}});
+Object.assign(ACT,{mmGo(el){MM.screen=el.dataset.i;MM.edit=null;MM.pick=null;MM.row=0;delArm=null;render()},mmPick(el){if(MM.pick===el.dataset.i)return;MM.pick=el.dataset.i;MM.edit=null;delArm=null;render();const on=app.querySelector('.mmsave.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})},mmUnedit(){MM.edit=null;render()}});
 if(typeof document!=='undefined'){
  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||S||modal)return;if(MM.edit)ACT.mmUnedit();else if(MM.screen!=='menu')ACT.mmGo({dataset:{i:'menu'}})});
  addEventListener('resize',()=>{const m=!S&&app.querySelector('.mm');if(!m)return;m.className='mm '+mmShape();MM.foot=null;if(MM.map&&MM.now){MM.map.resize();MM.map.lookAt(...mmAim(MM.now))}})}
