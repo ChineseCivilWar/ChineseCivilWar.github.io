@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.35</title>
+<title>中国内战 v2.6.36</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.35';
+const VERSION='v2.6.36';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1904,7 +1904,7 @@ G.music=M;
 // One faction for now: the Communist Party's 独立团 under 叶挺, the vanguard of the 1926 Northern Expedition.
 // The other 国民革命军 units fight beside it as allies and lend their cards for single battles.
 const FACTIONS={
- cpc:{n:'共产党',lord:'林彪',d:'叶挺的独立团，北伐的先锋。部队靠立功、工事和压制一步步把敌军打垮，战术连成长链时一回合就能击溃敌将。',trait:'',
+ cpc:{n:'共产党',lord:'林彪',d:'叶挺的独立团，北伐的先锋。部队靠立功、工事和火网一步步把敌军打垮，战术连成长链时一回合就能击溃敌将。',trait:'',
   start:['rifle','rifle','porter','porter','mg','mg','sapper','jiefang'],
   builds:[{k:'g0',n:'步兵营',cost:0},{k:'g1',n:'机枪连',cost:0},{k:'g2',n:'工兵连',cost:0},{k:'g3',n:'战俘营',cost:200},{k:'g4',n:'宣传科',cost:250},{k:'g5',n:'侦察队',cost:250},{k:'g6',n:'掷弹训练场',cost:250},{k:'g7',n:'党支部',cost:300},{k:'g8',n:'炊事房',cost:150},
    // v2.4.0 (his words, Dec 25 2026: 参谋处拆成一张牌一个建筑): one command card per building, as a unit building has its unit
@@ -2077,15 +2077,17 @@ const ST={
  hd:{n:'隐蔽',s:'隐',g:1,mode:'stack',on:'our',d:'每层使它被打时少减员 1'},
  pos:{n:'工事',s:'工',g:1,mode:'stack',on:'cell',get d(){return `在我方格子里。每层使站在这一格的部队被敌军部队打时少减员 1（敌方将领的${[CNTR_IGN.includes('pos')&&'本部反击',VOLLEY_IGN.includes('pos')&&VOLLEY.skill.n+'、'+VOLLEY.wipe.n].filter(Boolean).join('、')}挡不住）；带「破垒」的敌军打中这一格的部队时，工事减少的层数等于破垒的数值；格子空着时每回合减 1 层`}},
  zc:{n:'侦察',s:'侦',g:1,mode:'stack',on:'cell',d:'在我方格子里。每层使站在这一格的部队攻击 +1；格子空着时每回合减 1 层'},
- ya:{n:'压制',s:'压',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军被打时多减员 1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
- ku:{n:'溃乱',s:'溃',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军攻击 -1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
+// v2.6.36 display names (his words, Dec 26 2026: 敌方状态挂在格子上…这很合理。但从RP角度需要改名): 压制 -> 火网 (fire laid on a position),
+// 溃乱 -> 缺口 (a breach in it); ids ya / ku and every rule unchanged.
+ ya:{n:'火网',s:'网',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军被打时多减员 1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
+ ku:{n:'缺口',s:'缺',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军攻击 -1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
  bw:{n:'混乱',s:'混',g:0,mode:'stack',on:'foe',d:'每层使它攻击时，相邻战线的前排敌军各减员 1'},
  dy:{n:'动摇',s:'摇',g:0,mode:'stack',on:'foe',d:'每层使它在回合开始时减员 1'},
  J:{n:'捷报',s:'捷',g:1,mode:'stack',on:'hero',d:'在林彪身上。每层使林彪的本部反击时多减员 1。整风运动、政治攻势用掉一半捷报，换成立功或抗命'},
  // 疲惫 (his words, Dec 25 2026: 重新洗牌时有没有debuff，我希望有。就像三国沙盘那样): shuffle, the stacks each reshuffle adds;
  // heroHit, the 减员 each stack adds to every hit that lands on 林彪's 本部 (hitHero). Battle-only, as every status.
  fat:{n:'疲惫',s:'疲',g:0,mode:'stack',on:'hero',shuffle:1,heroHit:1,get d(){return `在林彪身上。每层使敌军每次打到林彪的本部时多减员 ${this.heroHit}。牌库用完、弃牌堆洗回牌库时 +${this.shuffle}`}},
- K:{n:'抗命',s:'抗',g:0,mode:'stack',on:'cmd',d:'在敌方将领身上。每层使将领的本部反击时少减员 1。分化瓦解、穿插用掉一半抗命，换成溃乱、捷报或将领本部的减员'},
+ K:{n:'抗命',s:'抗',g:0,mode:'stack',on:'cmd',d:'在敌方将领身上。每层使将领的本部反击时少减员 1。分化瓦解、穿插用掉一半抗命，换成缺口、捷报或将领本部的减员'},
 };
 const LANE_ST=['pos','zc'],FOE_ST=['ya','ku','bw','dy'];
 // the enemy statuses held by the enemy's cell (holder 'cell'), and those held by the enemy unit
@@ -2690,7 +2692,7 @@ function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span c
 // 后勤 has its own box in the foot of the card, so the strip of kinds leaves it out
 const kwHTML=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="zg">${KWG[k.replace(/\d+$/,'')]}</i>${k}<span class="small" style="font-weight:normal">：${KWHELP[k.replace(/\d+$/,'')]}</span>`).join('<br>'),symKw=d=>KW(d).split(' · ').filter(k=>k&&!k.startsWith('后勤')).map(k=>`<i class="st kwg">${KWG[k.replace(/\d+$/,'')]}${/\d/.test(k)?'<b>'+k.replace(/\D/g,'')+'</b>':''}</i>`).join('');
 function symLegend(){const row=(g,n)=>`<span><i class="sy">${g}</i>${n}</span>`;
- return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${LEGEND.map(([k,n])=>row(SYMG[k],n)).join('')}${row(pairHTML([SYMG.pos],[SYMG.ya]),'两种状态凑成一对，例如工事和压制')}${row(pairHTML([SYMG.li],[SYMG.ya],'all'),'两种状态都在就算，不管层数')}${row(pairHTML([SYMG.li],[SYMG.ya],'run'),'两种状态都在的战线相邻连成一段')}</div>`}
+ return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${LEGEND.map(([k,n])=>row(SYMG[k],n)).join('')}${row(pairHTML([SYMG.pos],[SYMG.ya]),`两种状态凑成一对，例如${ST.pos.n}和${ST.ya.n}`)}${row(pairHTML([SYMG.li],[SYMG.ya],'all'),'两种状态都在就算，不管层数')}${row(pairHTML([SYMG.li],[SYMG.ya],'run'),'两种状态都在的战线相邻连成一段')}</div>`}
 function frameCls(){return ''}
 let RXRE=null;// The sign of a 战术 is one emoji ZWJ sequence of its conditions, 🎖️+ZWJ+🧱: Unicode's way to say "these are one sign". A font without that
 // sign shows the parts side by side; ours can join them in a ligature. Two signs next to each other without a joiner stay two words.
@@ -3064,7 +3066,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.35','野战医院又可以攒着了：没用过的野战医院不会再在下一仗之后消失，什么时候回来都能用，踩上去照旧先问要不要休整。相应地野战医院少了，第一章只有 3 处（淡水之后、石龙、汉口），每处回复 65 兵力。'],
+const CHANGELOG=[['v2.6.36','敌方格子上的两个状态改名：压制改叫「火网」，溃乱改叫「缺口」。规则不变，战术、总攻、百科和帮助里的写法一起改了。'],
+  ['v2.6.35','野战医院又可以攒着了：没用过的野战医院不会再在下一仗之后消失，什么时候回来都能用，踩上去照旧先问要不要休整。相应地野战医院少了，第一章只有 3 处（淡水之后、石龙、汉口），每处回复 65 兵力。'],
   ['v2.6.34','敌军更经打了：从醴陵起，每一仗的普通敌军步兵要挨我方大约三次攻击才会被消灭（以前一两次），所以敌军能在阵地上站住，火力封锁和依托阵地的总攻更容易凑成。'],
   ['v2.6.33','冷枪可以防了：敌将双数回合结束时放冷枪，只打一条战线，从第 3 线起依次打第 3、2、4、1、5 线，轮流。下一枪打哪条线，提前一回合写在敌方将领下面。那条战线前排有我方部队就由它挨这一枪（工事和隐蔽照常减免），没有才打到林彪的本部。'],
   ['v2.6.32','敌军上场时先进后排（大型的和带冲锋的进前排）。后排的敌方近战部队在本战线前排空着时，用一回合走上前排，走上来的那一回合不攻击；敌方前排被消灭时，后排的敌军不再马上顶上。敌军下面的小字会写「走上前排」。'],
@@ -3977,7 +3980,7 @@ async function endTurn(){
    const c={a,t,L,B},hit=dmg+stN(t,'ya'),killing=t.hp-hit<=0;let effs=[];
    for(const k of learned(B)){const J=JI[k];if(J.kill&&!killing)continue;if(ready(c,k))effs=effs.concat(fire(B,c,k))}
    effs=effs.concat(fxOf((CARDS[a.cid]||{}).onAtk||{},{B,u:a,at:cellOf(a),L,T:t}).out.map(([st,x,n])=>[st,x,n,0,a.n]));
-   B.hit={a:a.cid||a.id,t:t.id,L,ya:stN(t,'ya'),back:ti>=5};const d=hurt(t,hit);log(`${a.n}（第 ${L+1} 线）打中${ti>=5?'后排的':''}${t.n}，减员 ${d}${stN(t,'ya')?`（含压制 ${stN(t,'ya')}）`:''}。`);
+   B.hit={a:a.cid||a.id,t:t.id,L,ya:stN(t,'ya'),back:ti>=5};const d=hurt(t,hit);log(`${a.n}（第 ${L+1} 线）打中${ti>=5?'后排的':''}${t.n}，减员 ${d}${stN(t,'ya')?`（含${ST.ya.n} ${stN(t,'ya')}）`:''}。`);
    if(r!=='r'&&t.hp>0){const raw=effAtk(t),cd=Math.max(0,raw-posHit(B,cellOf(a),raw,t)-stN(a,'hd'));if(cd){if(!G.sim){render();await sleep(200)}await anim(t,a,'e');hurt(a,cd);log(`${t.n}反击，${a.n}减员 ${cd}。`)}}
    B.pend.push(...effs);if(t.hp<=0){killFoe(B,ti)}
    if(!G.sim){render();await sleep(240)}}}
@@ -3992,9 +3995,9 @@ async function endTurn(){
   if(stN(e,'bw'))[L-1,L+1].forEach(x=>{const ne=x>=0&&x<5?B.e[x]:null;if(ne&&ne!==e&&ne.hp>0){hurt(ne,stN(e,'bw'));log(`混乱：第 ${L+1} 线的${e.n}误伤第 ${x+1} 线的${ne.n}，${stN(e,'bw')} 点。`)}});
   aoeHit(B,e,L,raw,r);
   if(u){const d=Math.max(0,raw-posHit(B,ui,raw,e)-stN(u,'hd'));hurt(u,d);if(d)log(`${e.n}（第 ${L+1} 线）打中${ui>=5?'后排的':''}${u.n}，减员 ${d}。`);
-   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}}
+   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含${ST.ya.n} ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}}
   else if(raw>0){const hd=hitHero(B,raw);log(`第 ${L+1} 线没有我方部队，${e.n}打到林彪，本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return;
-   if(r!=='r'){const cd=CNTR()+stN(B.hst,'J')+stN(e,'ya');hurt(e,cd);fxCounter(e,'e');log(`林彪的本部反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}
+   if(r!=='r'){const cd=CNTR()+stN(B.hst,'J')+stN(e,'ya');hurt(e,cd);fxCounter(e,'e');log(`林彪的本部反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含${ST.ya.n} ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}
   if(!G.sim){render();await sleep(220)}}
  unAnim();cleanup(true);if(checkEnd())return;
  B.e.forEach(u=>{if(u)u.lunge=null});B.p.forEach(u=>{if(u)u.lunge=null});
@@ -4352,7 +4355,7 @@ async function simBattle(o){const B0=S.battle;startBattle(o);const B=S.battle;
 const rTitle=r=>r.kind==='chest'||r.kind==='recruit'?'挑一张牌':r.title||'';
 const unitName=(id,mon)=>id==='cmd'?((S&&S.battle&&S.battle.cmd.n)||'敌方将领'):((mon?MON[id]:CARDS[id])||MON[id]||CARDS[id]||{}).n||'';
 const fightName=r=>r.o?((S.objs||[]).find(x=>x.key===r.o)||{}).name||r.o:r.n||'';
-function maxLineText(m){if(!m)return '';const cn=m.cn||'敌方将领';return m.t==='cmd'?(m.L>=0?`${unitName(m.a)}（第 ${m.L+1} 线）突破，${cn}的本部减员 ${m.d}。`:`「${unitName(m.a)}」：${cn}的本部减员 ${m.d}。`):`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，减员 ${m.d}${m.ya?`（含压制 ${m.ya}）`:''}。`}
+function maxLineText(m){if(!m)return '';const cn=m.cn||'敌方将领';return m.t==='cmd'?(m.L>=0?`${unitName(m.a)}（第 ${m.L+1} 线）突破，${cn}的本部减员 ${m.d}。`:`「${unitName(m.a)}」：${cn}的本部减员 ${m.d}。`):`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，减员 ${m.d}${m.ya?`（含${ST.ya.n} ${m.ya}）`:''}。`}
 function scOf(B){return B.sc||(B.sc={dealt:0,maxHit:0,kills:0,lost:0,combos:0,maxTurn:0,td:{}})}
 const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor((b.length-1)/2)]};
 // Par is the number of turns the auto battle needs to win this fight from the same starting state.
