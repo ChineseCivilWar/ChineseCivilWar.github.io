@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.3</title>
+<title>中国内战 v2.6.4</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -889,6 +889,14 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .paper .sheet{position:relative;margin:0;border:0;box-shadow:none;padding-bottom:36px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--fold)),calc(100% - var(--fold)) 100%,0 100%)}
 .paper .sheet::after{content:'';position:absolute;right:0;bottom:0;width:var(--fold);height:var(--fold);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 40C1 27 3 12 6 5 13 8 27 5 40 0Z' fill='%23e2dcc4' stroke='%238d866f' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M9 27 21 9M14 24 28 8M5 33 12 20' stroke='%238d866f' stroke-width='.8' opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .paper .t-letter{padding:26px 34px 40px}.paper .t-letter .sign{padding-right:26px}
+/* three papers (print/papers.py), all machine-made and cut straight, each folded as it came: an order torn from a pad, carried by a messenger,
+   folded both ways; a letter on ruled note paper, folded twice for its envelope; a telegram folded once. A fold is a dark line with a light one beside it, and the paper falls away a little towards it */
+.paper .pad,.paper .note,.paper .t-wire{background:var(--folds),var(--lines,linear-gradient(#0000 0 0)),var(--made)}
+.paper .pad{--made:#f6eeda url(static/print/paper-order.webp);--folds:linear-gradient(90deg,#0000 calc(50% - 34px),#46321413 calc(50% - 1.5px),#46321433 calc(50% - .7px),#ffffffbf calc(50% + .4px),#ffffff47 calc(50% + 3px),#fff0 calc(50% + 26px)),linear-gradient(#0000 calc(52% - 34px),#46321411 calc(52% - 1.5px),#4632142e calc(52% - .7px),#ffffffac calc(52% + .4px),#ffffff40 calc(52% + 3px),#fff0 calc(52% + 26px));
+ padding-top:32px;--torn:url(static/print/paper-torn.svg) 0 0/1000px 8px repeat-x,linear-gradient(#000 0 0) 0 7.5px/100% 100% no-repeat;-webkit-mask:var(--torn);mask:var(--torn)}
+.paper .note{--made:#faf5e7 url(static/print/paper-letter.webp);--folds:linear-gradient(90deg,#0000 calc(33.6% - 34px),#46321411 calc(33.6% - 1.5px),#4632142e calc(33.6% - .7px),#ffffffac calc(33.6% + .4px),#ffffff40 calc(33.6% + 3px),#fff0 calc(33.6% + 26px)),linear-gradient(90deg,#0000 calc(66.8% - 34px),#46321411 calc(66.8% - 1.5px),#4632142e calc(66.8% - .7px),#ffffffac calc(66.8% + .4px),#ffffff40 calc(66.8% + 3px),#fff0 calc(66.8% + 26px));
+ --lines:repeating-linear-gradient(#0000 0 calc(1.4em - 1px),#7d93ad66 calc(1.4em - 1px) 1.4em) 0 21px/100% calc(100% - 40px) no-repeat}.paper .note .sign{margin-top:0}
+.paper .t-wire{--made:#f1f0e4 url(static/print/paper-wire.webp);--folds:linear-gradient(90deg,#0000 calc(50% - 34px),#4632140f calc(50% - 1.5px),#46321429 calc(50% - .7px),#ffffff99 calc(50% + .4px),#ffffff39 calc(50% + 3px),#fff0 calc(50% + 26px))}
 .whead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border:2px solid var(--wi);border-bottom-width:1px;padding:9px 14px 8px;font-size:24px}
 .whead b{font:400 27px/1.1 var(--t-head);letter-spacing:.5em;margin-right:-.5em;color:var(--wi)}.whead span:last-child{text-align:right}
 .wgrid{display:grid;grid-template-columns:repeat(12,1fr);border:2px solid var(--wi);border-top:0}
@@ -1690,7 +1698,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.3';
+const VERSION='v2.6.4';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2939,7 +2947,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.3','所有对话都有头像了：开场、每一仗之前和本章结局原来漏掉了；地图上和根据地里的路人（挑夫、军医、司务长、机枪手……）也有了自己的脸。照每个人当时的处境重新选了表情，多了「坚决」和「温和」两种。姓名移到头像外侧的下角，不再挡住脸。头像的轮廓重新抠过，帽子和头发不再缺角。'],
+const CHANGELOG=[['v2.6.4','手令、来信和电报各用各的纸：手令是从本子上撕下来的书写纸，来信是印着横格的信笺，电报是光滑的薄纸，都带着浅浅的折痕。'],
+ ['v2.6.3','所有对话都有头像了：开场、每一仗之前和本章结局原来漏掉了；地图上和根据地里的路人（挑夫、军医、司务长、机枪手……）也有了自己的脸。照每个人当时的处境重新选了表情，多了「坚决」和「温和」两种。姓名移到头像外侧的下角，不再挡住脸。头像的轮廓重新抠过，帽子和头发不再缺角。'],
   ['v2.6.2','手机和平板上读取存档时，地图上总能看到林彪在哪里；选中列表最下面的存档，「继续」等按钮会自己滚出来。'],
  ['v2.6.1','手令、电报和来信的阴影贴着纸的四边，像平放在地图上；阴影的下沿不再被切断。'],
  ['v2.6.0','主菜单换成一整张钢笔地图：你打下的地方用红铅笔涂满，还标着林彪在哪里、下一仗打哪里。「继续」直接接着打最近的存档；全部存档在「读取存档」里，选中哪一个，地图就画哪一个的进度。音乐、音效、云端存档、更新日志和致谢都收进右上角的「设置」。'],
@@ -3024,7 +3033,7 @@ function wireHTML(o){const t=youT(o.text),cs=t.match(/[^，。、；：？！][�
  const stop=c=>!c?'':'，、；：'.includes(c)?'<u class="comma"></u>':'<u></u>';
  return `<div class="sheet t-wire">${head}<div class="wgrid" role="img" aria-label="${esc(t+(o.note?`（${o.note}）`:''))}">${cs.map((c,i)=>`<span${i===day?' class="day"':''}><i>${GameText.code(c[0])}</i>${esc(c.slice(0,1))}${i===day?`<em class="t-reader${i%WIRE_COLS>WIRE_COLS-4?' under':''}">${esc(o.note)}</em>`:stop(c[1])}</span>`).join('')}</div></div>`}
 // An order, a letter or a telegram lies on the map by itself: the paper is the button (.paper), wherever one taps. It says whose it is, so the title is only read out.
-function dialogHTML(d){const says=whoSays();if(d.order)return `<div class="paper" role="button" tabindex="0" data-a="closeModal" aria-label="${esc(`${d.t}。${youT(d.order.text)}${d.order.note?`（${d.order.note}）`:''}`)}">${d.order.kind==='wire'?wireHTML(d.order):`<div class="sheet t-letter"><p>${esc(youT(d.order.text))}</p><p class="sign">${esc(d.order.from)}</p></div>`}</div>`;
+function dialogHTML(d){const says=whoSays();if(d.order)return `<div class="paper" role="button" tabindex="0" data-a="closeModal" aria-label="${esc(`${d.t}。${youT(d.order.text)}${d.order.note?`（${d.order.note}）`:''}`)}">${d.order.kind==='wire'?wireHTML(d.order):`<div class="sheet t-letter ${d.order.kind==='letter'?'note':'pad'}"><p>${esc(youT(d.order.text))}</p><p class="sign">${esc(d.order.from)}</p></div>`}</div>`;
  return `<h3 class="t-head">${esc(d.t)}</h3><div class="story" style="margin:10px 0">${(d.lines||[]).map(l=>`<p>${says(l)}${refs(esc(youT(l[1])))}</p>`).join('')}</div>
  ${d.extra?`<p class="quest side"><b>任务目标</b>${esc(d.extra)}</p>`:''}${d.reward?`<p class="quest"><b>获得奖励</b>${esc(d.reward)}</p>`:''}
  <div class="row stickbar"><button class="pri" data-a="closeModal">${d.then?'迎战':'继续'}</button></div>`}
