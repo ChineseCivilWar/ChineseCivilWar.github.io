@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.7</title>
+<title>中国内战 v2.6.8</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1460,12 +1460,12 @@ const WorldMap=(()=>{
    if(as===shown){const a=mid(was),b=mid(box);cam=[0,1].map(i=>cam[i]+(b[i]-a[i])/z);dirty();return}shown=as;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);z=k;if(minimap){const m=minimap.getBoundingClientRect();minimap.width=Math.round(m.width*dpr);minimap.height=Math.round(m.width*MH/MW*dpr)}redo();clamp();dirty()}
   const dirty=()=>{if(!raf&&!dead)raf=requestAnimationFrame(frame)};
   let last=0;
-  function frame(t){raf=0;if(!w)return;const dt=Math.min(50,t-last);last=t;let more=false;
+  function frame(t){raf=0;if(!w)return;const dt=Math.max(0,Math.min(50,t-last));last=Math.max(last,t);let more=false; // a busy browser may hand over a time from before the glide began
    if(walk){walk.at+=dt*walk.speed;let left=walk.at,i=0;while(i<walk.seg.length&&left>walk.seg[i])left-=walk.seg[i++];
     if(i>=walk.seg.length){const k=walk;state.hero={...state.hero,lon:k.end[0],lat:k.end[1]};walk=null;state.route=null;k.done(true)}else{const a=walk.pts[i],b=walk.pts[i+1],q=left/walk.seg[i];walk.now=[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]}
     more=true}
    const f=glide||(walk&&{to:walk.now,slack:.16});
-   if(f&&!drag){const a=vw()/z*(f.slack||0),b=vh()/z*(f.slack||0),dx=f.to[0]-cam[0],dy=f.to[1]-cam[1],mx=Math.abs(dx)>a?dx-Math.sign(dx)*a:0,my=Math.abs(dy)>b?dy-Math.sign(dy)*b:0,k=1-Math.exp(-dt/200),old=[...cam];cam[0]+=mx*k;cam[1]+=my*k;clamp();if(Math.hypot(cam[0]-old[0],cam[1]-old[1])<.05){if(glide)glide=null}else more=true}
+   if(f&&!drag){const a=vw()/z*(f.slack||0),b=vh()/z*(f.slack||0),dx=f.to[0]-cam[0],dy=f.to[1]-cam[1],mx=Math.abs(dx)>a?dx-Math.sign(dx)*a:0,my=Math.abs(dy)>b?dy-Math.sign(dy)*b:0,k=1-Math.exp(-dt/200),old=[...cam];cam[0]+=mx*k;cam[1]+=my*k;clamp();if(dt>0&&Math.hypot(cam[0]-old[0],cam[1]-old[1])<.05){if(glide)glide=null}else more=true}
    if(anim){work(t);more=true}paint();mini();if(queue.length&&!anim)begin();if(build())more=true;if(more)dirty()}
   const FADE=350,HAND=.7; // map pixels in a millisecond: the speed of the pencil, whatever the length of the border
   // One edge after the other: first the eraser goes along the borders that are no more, then the pencil along the new ones.
@@ -1698,7 +1698,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.7';
+const VERSION='v2.6.8';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2947,7 +2947,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.7','八处剧情里有人开怀大笑：沙鱼涌的饭、平江的麻将、咸宁的电话、贺胜桥的大刀队、雨花台上的歌……'],['v2.6.6','补齐了对话里最后九张表情：总攻南京前夜，第六军老兵说「给他们也听听」，淡水攻城前夜蔡光举让林彪去睡，两人都换上了温和的神情。'],
+const CHANGELOG=[['v2.6.8','镜头移动时，地图不再偶尔一下子跳到东北去。'],
+ ['v2.6.7','八处剧情里有人开怀大笑：沙鱼涌的饭、平江的麻将、咸宁的电话、贺胜桥的大刀队、雨花台上的歌……'],['v2.6.6','补齐了对话里最后九张表情：总攻南京前夜，第六军老兵说「给他们也听听」，淡水攻城前夜蔡光举让林彪去睡，两人都换上了温和的神情。'],
   ['v2.6.5','第一章按新的晋升、扩大战果和总攻规则重新校准：各仗敌将的本部兵力改为 8、20、17、20、30、42、49、56、86、44、41、43、64、44（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、2、1、2、1、1、1，南京的敌军更结实一些。野战医院改为八处，每处回复 50 兵力，分别在第 2、3、4、5、7、9、11、12 仗之后的路上。林彪开局兵力 65 和每次晋升加的 1 点兵力上限不变。'],
  ['v2.6.4','手令、来信和电报各用各的纸：手令是从本子上撕下来的书写纸，来信是印着横格的信笺，电报是光滑的薄纸，都带着浅浅的折痕。'],
  ['v2.6.3','所有对话都有头像了：开场、每一仗之前和本章结局原来漏掉了；地图上和根据地里的路人（挑夫、军医、司务长、机枪手……）也有了自己的脸。照每个人当时的处境重新选了表情，多了「坚决」和「温和」两种。姓名移到头像外侧的下角，不再挡住脸。头像的轮廓重新抠过，帽子和头发不再缺角。'],
