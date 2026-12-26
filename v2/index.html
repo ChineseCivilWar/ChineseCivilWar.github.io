@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.40</title>
+<title>中国内战 v2.6.41</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.40';
+const VERSION='v2.6.41';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -3079,7 +3079,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.40','第一章按新规则（敌军先进后排、更经打、冷枪可挡、建筑按章开放）重新校准：从醴陵起各仗敌将的本部兵力重新定了，冷枪改为 7、7、1、1、5、4、4、6、7、3、1、1、1、1（广宁到南京），林彪开局兵力 65 → 72。野战医院改为 6 处（淡水之后到汀泗桥之前，每仗之间一处），每处回复 50 兵力，用不完可以攒着。'],
+const CHANGELOG=[['v2.6.41','冷枪恢复成固定打林彪的本部：敌将双数回合结束时放冷枪，直接打林彪的本部，不再打某一条战线，前排的部队挡不住。疲惫照常加伤害。'],
+  ['v2.6.40','第一章按新规则（敌军先进后排、更经打、冷枪可挡、建筑按章开放）重新校准：从醴陵起各仗敌将的本部兵力重新定了，冷枪改为 7、7、1、1、5、4、4、6、7、3、1、1、1、1（广宁到南京），林彪开局兵力 65 → 72。野战医院改为 6 处（淡水之后到汀泗桥之前，每仗之间一处），每处回复 50 兵力，用不完可以攒着。'],
   ['v2.6.39','根据地建筑改为按章开放：第一章只有 8 座（约四分之一：步兵营、机枪连、工兵连、工程科、掷弹训练场、党支部，以及掷弹训练场和党支部的精锐），其余的到第二至第四章才有。扩建根据地要先建成本级的全部建筑，各科不再等打完某一仗才开。第一章的价钱和战斗银元相应重算：扩建根据地 600 银元，再扩建 1560 银元，精锐建筑更贵，战斗得到的银元少一些。'],
   ['v2.6.38','铁路工人背稻草挡铁甲车的任务，办成后不再给银元，改为给一张「构筑工事」（把稻草堆上铁轨，就是一道工事）。这一段原来的 60 银元挪到前一段地图上的事件里，全章总数不变。'],
   ['v2.6.37','删去命令牌「政治攻势」和敌工科。宣传队上场不再借政治攻势把捷报换成抗命，而是直接给敌方将领加 1 层抗命（升级后：捷报 1、立功 3、抗命 1）。旧存档里的政治攻势会被移出牌组。'],
@@ -3160,7 +3161,7 @@ function factionHTML(){
 // What the enemy commanders do beyond their units, from the chapter's own battle list (ch1.js): who fires 冷枪, the final battle's
 // cannon and changes of plan, and the 齐射 beats.
 function helpFoeHTML(){const L=typeof CH1_BATTLES!=='undefined'?CH1_BATTLES:[];if(!L.length)return '';const fin=L[L.length-1],rest=L.slice(0,-1),boss=CHAPTERS[0].boss;
- const out=[];if(rest.some(b=>b.shot>0))out.push(`有的敌将在双数回合结束时放冷枪，打一条战线（从第 ${SHOT.lanes[0]+1} 线起轮流，下一枪打哪条线提前一回合写在敌方将领下面）：那条战线前排有我方部队就打它，没有就打林彪的本部`);
+ const out=[];if(rest.some(b=>b.shot>0))out.push('有的敌将在双数回合结束时对林彪放冷枪');
  if(fin.shot>0)out.push(`最后一仗的${boss?boss.n:'敌将'}每回合结束时开炮打林彪的本部`);
  if((fin.phases||[]).some(p=>p.at<1))out.push(`最后一仗的敌将本部兵力降到一定程度时会换打法${(fin.phases||[]).some(p=>p.wipe)?`，有一次还会${VOLLEY.wipe.n}`:''}`);
  if(L.some(b=>b.rhythm&&b.rhythm.beats.some(x=>x.includes('SKILL'))))out.push(`不少敌将按固定的节奏下令${VOLLEY.skill.n}，在那一回合开始时打我方每个部队，${VOLLEY_IGN.map(k=>ST[k].n).join('、')}都挡不住`);
@@ -3962,21 +3963,6 @@ function checkEnd(){const B=S.battle;if(B.over)return true;
 // The commander's fire is fixed per fight: the calibrated shot (B.shotMul, the encounter's shot), rounded; 0 fires nothing. It does not
 // grow with the turn (his words, Dec 24 2026: 不要搞逐轮放大。应该固定).
 const shotDmg=B=>Math.max(0,Math.round(B.shotMul??1));
-// 冷枪 (v2.6.33; his words, Dec 26 2026: 我感觉敌方将领的技能有点赖皮了。无法防守只能掉血。有没有更好的调节难度的办法？): one descriptor for
-// the resolution, the commander's words and the preview. every: it fires at the end of every second turn; lanes: the lane of its n-th
-// shot, a fixed rotation from the middle lane outward (the same in every fight, so nothing reads how the player is doing); the lane of
-// the next shot is shown from the turn before. Our unit in the front row of that lane takes it, its cell's 工事 and its 隐蔽 lessen it
-// as any enemy hit; with none there it hits 林彪's 本部 (疲惫 adds to it, as to every hit on him).
-const SHOT={every:2,lanes:[2,1,3,0,4]};
-const shotNow=B=>!B.boss&&shotDmg(B)>0&&B.turn%SHOT.every===0;
-const shotLane=(B,t)=>SHOT.lanes[(Math.ceil(t/SHOT.every)-1)%SHOT.lanes.length];// the lane of the shot at the end of turn t (or of the next one after t)
-const shotNext=B=>{const t=B.turn%SHOT.every===0?B.turn:B.turn+SHOT.every-B.turn%SHOT.every;return {t,L:shotLane(B,t)}};
-const shotRule=n=>`双数回合结束时放冷枪，打一条战线（从第 ${SHOT.lanes[0]+1} 线起依次打第 ${SHOT.lanes.map(L=>L+1).join('、')} 线，轮流）：那条战线前排有我方部队就打它，减员 ${n}（工事和隐蔽照常减免）；没有就打林彪的本部，减员 ${n}。`;
-// the preview: when and where the next shot lands, and on whom as the board stands
-function shotPreview(B){const {t,L}=shotNext(B),u=B.p[L]&&B.p[L].hp>0?B.p[L]:null;return `冷枪：${t===B.turn?'本回合':'下回合'}结束时打第 ${L+1} 线，${u?`前排的${u.n}减员 ${Math.max(0,shotDmg(B)-stN(B.ln[L],'pos')-stN(u,'hd'))}`:`前排没有我方部队，林彪的本部减员 ${shotDmg(B)}`}`}
-function coldShot(B){const n=shotDmg(B),L=shotLane(B,B.turn),u=B.p[L]&&B.p[L].hp>0?B.p[L]:null;
- if(u){const d=Math.max(0,n-posHit(B,L,n,null)-stN(u,'hd'));hurt(u,d);fxHit(u,'p','rifle');log(`敌军向第 ${L+1} 线放冷枪，${u.n}减员 ${d}。`);cleanup(true);return}
- const hd=hitHero(B,n);log(`敌军向第 ${L+1} 线放冷枪，那里前排没有我方部队，林彪的本部减员 ${hd}${hsunNote(B)}。`)}
 function bossDmg(B){return Math.max(0,Math.round(CH().boss.dmg*(B.shotMul??1)))}
 // One attack's animation: whoever carries a gun fires from where it stands (FX draws the fire and the hit), blades lunge at
 // the target; the target is marked.
@@ -4005,7 +3991,7 @@ async function endTurn(){
  if(checkEnd())return;
  // enemy attacks: each front enemy hits our front unit in its lane, or 林彪 if the lane is empty
  if(B.boss&&bossDmg(B)>0){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);await cmdFire('heavy');const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
- else if(shotNow(B)){castBanner(B,'💥',`敌军向第 ${shotLane(B,B.turn)+1} 线放冷枪`);await cmdFire('rifle');coldShot(B);if(checkEnd())return}
+ else if(!B.boss&&B.turn%2===0&&shotDmg(B)>0){castBanner(B,'💥','敌军放冷枪');await cmdFire('rifle');const hd=hitHero(B,shotDmg(B));log(`敌军放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
  for(let L=0;L<5&&!B.over;L++)for(const ei of [L,L+5]){const e=B.e[ei];if(!e||e.hp<=0||e.sick||B.over)continue;const r=RNG(e);
   // ENTRY: an awake melee enemy in the back of a lane whose front is free walks up, and that is its turn
   if(ei>=5&&!B.e[L]&&ADV(e)){B.e[L]=e;B.e[ei]=null;e.L=L;e.ci=L;log(`第 ${L+1} 线后排的${e.n}走上前排（下回合开始攻击）。`);if(!G.sim){render();await sleep(160)}continue}if(!hitsFrom(e,ei))continue;const raw=effAtk(e),ui=tgtIdx(B.p,L,r),u=ui>=0?B.p[ui]:null;await anim(e,u,'e');if(B.over)return;
@@ -4038,7 +4024,7 @@ const phaseAt=(B,p)=>Math.floor(p.at*B.cmd.max);
 // Who the commander is and what he does to 林彪, read off the battle's own numbers: the final battle's cannon each turn, another
 // commander's 冷枪 every second turn, a final battle's changes of plan that bring no 全线反扑 (those are in volleyLines).
 function cmdDesc(B){const D=[B.boss?CH().boss.desc:'敌方将领。本部兵力打光就获胜。'];
- if(B.boss&&bossDmg(B)>0)D.push(`每回合结束时开炮，林彪的本部减员 ${bossDmg(B)}。`);else if(!B.boss&&shotDmg(B)>0)D.push(shotRule(shotDmg(B)));
+ if(B.boss&&bossDmg(B)>0)D.push(`每回合结束时开炮，林彪的本部减员 ${bossDmg(B)}。`);else if(!B.boss&&shotDmg(B)>0)D.push(`双数回合结束时放冷枪，林彪的本部减员 ${shotDmg(B)}。`);
  (B.phases||[]).forEach((p,i)=>{if(i>(B.phase||0)&&!p.wipe&&p.at<1)D.push(`本部兵力降到 ${phaseAt(B,p)} 及以下时换打法。`)});return D.join('')}
 // The enemy's fixed beat (v2.0; his words, Dec 24 2026: 敌方需要有节奏，不能均匀出牌…有时出强的单牌，有时出大量炮灰，还有时挨打).
 // From turn R.start on, each turn takes the next beat: SKILL is the commander's 齐射 on every one of our units, the rest are the
@@ -4094,7 +4080,7 @@ function battleHTML(){
  <div class="bwrap"><div class="bmain"><div class="field${B.shakeAt&&Date.now()-B.shakeAt<600?' shake':''}">${(()=>{const c=B.combo;if(!c||Date.now()-c.at>2200)return '';return `<div class="combobanner" style="animation-delay:-${Date.now()-c.at}ms;font-size:${Math.round(Math.min(46,16+5*c.n.length+(c.max||0)*0.4))}px">${comboTitle(c.n.slice(0,6))}</div>`})()}${castFxHTML(B)}<div class="fz">
   <div data-k="cmd" class="cmd foecmd ${fxOn(C.fx,C.fxAt)?'hit':''} ${C.tgt?'tgtd':''}" data-a="insp" data-i="cmd" role="button" tabindex="0"><span class="tok boss pic art-cmd" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 本部兵力 ${Math.max(0,C.hp)}/${C.max}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}${pendChips(x=>x[0]==="K"||x[0]==="cmd")}</span>${popsHTML(C)}</div>
-   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?(bossDmg(B)?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:''):shotDmg(B)?`<br>${shotPreview(B)}`:''}${volleyLines(B).map(x=>`<br>${x}`).join('')}</div></div>
+   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?(bossDmg(B)?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:''):shotDmg(B)?`<br>冷枪：${B.turn%2===0?'本回合':'下回合'}结束时对林彪 ${shotDmg(B)} 点`:''}${volleyLines(B).map(x=>`<br>${x}`).join('')}</div></div>
   ${rowHTML(B.e,1,1,slot)}${rowHTML(B.e,0,1,slot)}
   <div class="mid"><span></span><span>${mid}</span><span></span></div>
   ${rowHTML(B.p,0,0,slot)}${rowHTML(B.p,1,0,slot)}
