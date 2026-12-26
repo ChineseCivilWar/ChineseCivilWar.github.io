@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.18</title>
+<title>中国内战 v2.6.19</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -845,7 +845,7 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .cmd .bar{border:1px solid var(--p-ink);background:#fff6}
 .cmd.foecmd .bar>i{background:var(--blue)}
 .cmd .tok.pic{border-radius:0!important;border:1.5px solid var(--key)!important;filter:none!important;flex:none;box-shadow:0 0 0 2px var(--slip),0 0 0 3px var(--key)}
-.cmd .tok.pic.art-cmd{background:#2f5f86 url(static/print/cmd-wide.svg) 50% 50%/cover no-repeat!important}.cmd .tok.pic.art-hero{background:#efdfba var(--pic,url(static/portraits/linbiao-small.svg)) 50% 50%/cover no-repeat!important}
+.cmd .tok.pic.art-cmd{background:#2f5f86 url(static/print/cmd-wide.svg) 50% 50%/cover no-repeat!important}.cmd .tok.pic.art-hero{background:#efdfba var(--pic,url(static/portraits/linbiao-small.svg)) 50% 100%/140% auto no-repeat!important}
 .cmd.tg{border-color:var(--gold)}
 .energy i{border-color:#2f4f70;background:#fff5}.energy i.on{background:#2f4f70}
 /* the third size: a unit in the field. The picture is 120 x 58, below it name and intent; --u scales all units alike. */
@@ -972,15 +972,17 @@ body.world #app>.modal:is(.talk,:has(>.box>.paper)){pointer-events:none}body.wor
 .talkbox .face small{display:block;margin-top:9px;font-size:18px;line-height:1.25;color:var(--p-ink);text-wrap:balance}.talkbox .face small i{display:block;font-style:normal}
 /* whoever has a picture: it fills one end and is as wide as a head, which stands at the same place on every picture (portraits/faces.py, align); --side is the margin at
    that end. The name stands small on its lower edge, the post is told on hover. Turned: mirrored, so that he looks towards his words. */
-.talkbox .pic{width:158px;margin:-14px 0 -14px calc(0px - var(--px));position:relative;padding:0;border:0;overflow:hidden;background:#2b1f18}
-.talkbox.me .pic{margin:-14px calc(0px - var(--px)) -14px 0;--c:max(0px,calc(var(--fold) - 24px));clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%)}
-.talkbox .pic::before{content:'';position:absolute;inset:0;background:#efdfba var(--pic,url(static/portraits/linbiao-small.svg)) 34% 0/auto 100% no-repeat}
-.talkbox .pic{justify-content:flex-end;--ink:#2b1f18;--edge:#2b1f18}.talkbox .pic b{position:relative;align-self:flex-start;margin:0 0 5px 7px;font-size:20px;line-height:1.1;color:var(--slip)}
+.talkbox .pic{--h:180px;width:var(--h);margin:-14px 10px -14px calc(0px - var(--px));position:relative;padding:0;border:0;clip-path:inset(0 calc(var(--h)*-.2) 0 0)}
+.talkbox.me .pic{margin:-14px calc(0px - var(--px)) -14px 10px;--c:max(0px,calc(var(--fold) - 24px));clip-path:polygon(-20% 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,-20% 100%)}
+/* the whole head: the print has a fifth of the square to spare above and at both sides (portraits/faces.py, ROOM), so a cap is cut by the frame of the sheet
+   or not at all, and a broad hat reaches a little into the gap before the words */
+.talkbox .pic::before{content:'';position:absolute;left:-20%;right:-20%;bottom:0;height:calc(var(--h)*1.2);background:var(--pic,url(static/portraits/linbiao-small.svg)) 50% 100%/100% 100% no-repeat}
+.talkbox .pic{justify-content:flex-end}.talkbox .pic b{position:relative;align-self:flex-start;margin:0 0 5px 7px;font-size:20px;line-height:1.1}
 /* the name stands in the outer corner, behind the neck, clear of the chin, as far from the edge at either end (less the letter-spacing after
    the last letter); the corner of the paper that turns up at the right may cover it */
 .talkbox.me .pic b{align-self:flex-end;margin:0 calc(7px - .07em) 5px 0}
 .talkbox .turned::before{transform:scaleX(-1)}
-@media(max-width:700px){.talkbox .pic{width:116px}}
+@media(max-width:700px){.talkbox .pic{--h:136px}}
 @media(max-width:900px){.talkbox{left:14px;right:14px;gap:14px;--px:16px}.talkbox .say{font-size:18px}}
 
 /* Mouse cursors (print/cursors.py). Everywhere else they are named by state: arrow (a rifle), hand (a stamp: does something when clicked), help (a click explains
@@ -1731,7 +1733,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.18';
+const VERSION='v2.6.19';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -3032,7 +3034,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.18','主菜单的地图画得更快：远看时用专门的大块底图，要画的地图块少了三分之二。红色虚线换成一根箭头，从最近打下的地方起，经过林彪所在的位置，指向下一仗。'],
+const CHANGELOG=[['v2.6.19','对话里的头像不再垫黑底，直接印在对话框的纸上，黑帽子和头发的轮廓看得清了。手机上头像不再切掉半边脸，帽子也是完整的。'],
+  ['v2.6.18','主菜单的地图画得更快：远看时用专门的大块底图，要画的地图块少了三分之二。红色虚线换成一根箭头，从最近打下的地方起，经过林彪所在的位置，指向下一仗。'],
  ['v2.6.17','战斗配乐《突击》加了几秒前奏：马蹄般的鼓点由轻到重，军号把主题引出来。'],['v2.6.16','汀泗桥战后的评价恢复原样：由战果表按回合数来夸。'],
   ['v2.6.15','构筑工事、工兵排、掷弹班、侦察排、宣传队有了自己的版画。升级过的牌不再在名字后面写加号，改为在费用的圆圈上连一颗星；战斗记录里写成「侦察排★」。'],
   ['v2.6.14','剧情里开怀大笑的几处，人物的笑脸都画好了：林彪、叶挺、周恩来、廖乾五、李宗仁、第六军老兵等十人。'],
