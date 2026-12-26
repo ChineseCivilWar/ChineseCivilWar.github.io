@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.26</title>
+<title>中国内战 v2.6.27</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -755,6 +755,8 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .smallhand .hand.overlap .card:not(:last-child):not(.tipcard) .ah:has(.m){font-size:max(8.5px,min(calc(12.5px*var(--k)),calc((108px*var(--k) + var(--ov,0px) - 14px)/6.2)))}.smallhand .hand.overlap .card:not(:last-child) .ah:has(.m) span{padding:1px 0}
 .bmain>.hand .skillcard .price{display:none}
 /* the full card */
+/* a card that is no button (cardHTML): its text is not marked under a finger, as on those that are */
+div.card{-webkit-user-select:none;user-select:none}
 .card.tipcard{width:300px;height:auto;min-height:430px;zoom:var(--z,1);--rim:9px;--k:1.6;padding:8px 7px 7px;gap:6px;font-size:14px}
 .cardtipfloat{--z:var(--t,1);max-width:none;z-index:210}.cardtipfloat .tipcard,.cardmodal .tipcard,.codexcards .tipcard{width:300px;max-width:none}
 .cardmodal{--z:var(--tm,1);padding:10px}.modal .box:has(>.cardmodal){max-width:min(460px,96vw)}
@@ -1015,6 +1017,8 @@ body[data-busy="1"],body[data-busy="1"] *{cursor:var(--c-wait1)!important}body[d
 .bcard,.bmid{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
 .bmid{padding-top:120px;width:170px}.bmid .uparrow{font-size:40px;line-height:1}
 .bcard>.small.mute,.bmid>.small.mute{min-height:1.4em}.bcard.shut .card{opacity:.62}
+/* too narrow for two full cards: one under the other, else they lie on each other and on 操练一张 */
+@media(max-width:680px){.bpair{flex-direction:column;align-items:center}.bmid{width:auto;padding-top:0}.bmid .uparrow{transform:rotate(90deg)}}
 /* the base: a sheet of matchbox labels. A building wears the label of the card it trains on another ground */
 .modal>.box:has(>.dagwrap){width:auto;max-width:97vw}.dagwrap{display:flex;overflow:auto;padding:4px 2px 10px}.dag{flex:none;margin:auto}
 .dagf{fill:#f8efd6;stroke:var(--rule);stroke-width:1}.dagl{stroke:#a8926a;stroke-width:2}.dagl.on{stroke:#3f6f4c;stroke-width:3}
@@ -1735,7 +1739,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.26';
+const VERSION='v2.6.27';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1924,7 +1928,7 @@ function skillCardHTML(B,full){const h=curHero();if(!h||!B.tactic||!skLearned())
  const sel=B.selCard!==null&&isSkill(B.hand[B.selCard]);
  const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':k.uses?`本场还剩 ${k.uses-st.used} 次`:'可以使用';
  const stat=k.uses&&st.used>=k.uses?'🚫':st.cd>0?`⏱️<b>${st.cd}</b>`:st.turn===B.turn?'✔️':k.uses?`×<b>${k.uses-st.used}</b>`:'';
- return `<button class="card spell skillcard ${full?'tipcard':''} ${sel?'sel':''} ${ready||sel||full?'':'cant'}" ${full?'':'data-a="skillCard"'}><span class="cost">★</span><span class="nm">${k.n}</span>${artHTML('sk:'+h.id,'⭐')}<span class="abt sp"><span class="zl zplay">${skillFull(h)}</span></span><span class="price">${why}</span><span class="sym">${stat?`<span class="sr"><i class="st">${stat}</i></span>`:''}</span><span class="tagl"><b>战法</b></span></button>`}
+ return `<${full?'div':'button'} class="card spell skillcard ${full?'tipcard':''} ${sel?'sel':''} ${ready||sel||full?'':'cant'}" ${full?'':'data-a="skillCard"'}><span class="cost">★</span><span class="nm">${k.n}</span>${artHTML('sk:'+h.id,'⭐')}<span class="abt sp"><span class="zl zplay">${skillFull(h)}</span></span><span class="price">${why}</span><span class="sym">${stat?`<span class="sr"><i class="st">${stat}</i></span>`:''}</span><span class="tagl"><b>战法</b></span></${full?'div':'button'}>`}
 function skillLabel(B){const h=curHero();if(!h||!skLearned())return '';const st=B.sk||{used:0,cd:0,turn:-1},k=h.sk;
  const left=k.uses?`剩 ${k.uses-st.used} 次`:'';const why=k.uses&&st.used>=k.uses?'本场已用完':st.cd>0?`冷却中，${st.cd} 回合后可用`:st.turn===B.turn?'本回合已用':'';
  return `<button class="mini skillbtn" data-a="useSkill" ${skillReady(B)&&!busy?'':'disabled'} style="width:100%;margin-top:6px">★ ${h.n}·${k.n}${why?`（${why}）`:left?`（${left}）`:''}</button><span class="small mute">${k.d}。${skLimit(k)}。</span>`}
@@ -3038,7 +3042,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.26','部队放在哪一排就站在哪一排：近战部队（比如工兵排）也能放进空战线的后排，只有前排部队被打散时才顶上前排。'],
+const CHANGELOG=[['v2.6.27','只供查看的卡牌不再像按钮：鼠标移上去、点下去都不会变色，也不会被键盘选中；能点的卡牌照旧。窄屏上，建筑里的两张卡牌改为上下排列，不再互相遮住，也不再盖住「操练一张」。'],
+  ['v2.6.26','部队放在哪一排就站在哪一排：近战部队（比如工兵排）也能放进空战线的后排，只有前排部队被打散时才顶上前排。'],
   ['v2.6.25','长沙：林彪称蒋介石为校长，不再问他是谁。'],
   ['v2.6.23','汀泗桥和贺胜桥的对白为「穿插」和「战地电话」铺路。'],
   ['v2.6.22','对话里人物头顶不再空出一大块：手机上对话框矮了，头像大了；不戴帽子的人往上提了一点。主菜单上林彪的头像也不再垫黑底。'],
@@ -3258,11 +3263,13 @@ const isPh=c=>c.startsWith('ph ');
 const artHTML=(id,ch)=>`<span class="art pic ${ART.card(id)}">${isPh(ART.card(id))?`<b>${ico(ch)}</b>`:''}</span>`,chHTML=u=>{const c=ART.unit(artOf(u));return `<span class="ch pic ${c}">${isPh(c)?`<b>${ico(u.ch)}</b>`:''}</span>`};
 const hpBar=u=>{const k=Math.max(0,Math.min(1,u.hp/(u.maxHp||u.hp||1)));return `<i class="hpb"><b class="${k<=.34?'low':k<=.67?'mid2':''}" style="width:${Math.round(k*100)}%"></b></i>`};
 function nmHTML(cid,c){const own=c.own&&!isAlly(cid),n=bareN(c.n),t=own?c.own:n;return `<span class="nm" style="--n:${nameW(n)};--s:${nameW(t)}">${own?`<i class="army">${ourArmy()}</i>`:''}${t}${upVH(c)}</span>`}
+// A full card that does nothing is no button: it does not answer the pointer and takes no focus. A small one without an action still
+// opens its full card (card_drag.js), so it stays a button.
 function cardHTML(cid,{cls='',a='',i='',extra='',dis=false,cost=null}={}){
- const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'';
- return `<button class="card ${c.t==='spell'?'spell':'unit'}${c.up?' up':''} ${cls}" data-cid="${cid}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
+ const c=CARDS[cid];const kw=c.t==='unit'?KW(c):'',tag=a||!/\btipcard\b/.test(cls)?'button':'div';
+ return `<${tag} class="card ${c.t==='spell'?'spell':'unit'}${c.up?' up':''} ${cls}" data-cid="${cid}" ${a?`data-a="${a}"`:''} ${i!==''?`data-i="${i}"`:''} ${dis?'disabled':''}>
  <span class="cost">${cost===null?c.cost:cost}</span><span class="origin">${ART.marked(baseOf(cid))?'':`<span class="ogt">${tagLine(cid)}</span>`}${isAlly(cid)?'<span class="allytag">友军</span>':''}</span>${nmHTML(cid,c)}${artHTML(baseOf(cid),c.ch)}<span class="sym">${c.t==='unit'?`<span class="sr">${symKw(c)}</span>`:''}${symHTML(cid)}</span>
- ${c.t==='unit'?`<span class="kw">${kwHTML(c)}</span>${clauses(cid).length?`<span class="abt">${fullText(cid)}</span>`:''}<span class="ah"><span class="a">⚔${c.atk}</span>${c.mana?`<span class="m">🌾${c.mana}</span>`:''}<span class="h">♥${c.hp}</span></span>`:`<span class="abt sp">${fullText(cid)}</span>`}${c.fin&&S&&S.battle&&!extra?`<span class="price">现在 ${SYMG.loss}${finDmg(S.battle,c.fin)}</span>`:''}${extra}</button>`;
+ ${c.t==='unit'?`<span class="kw">${kwHTML(c)}</span>${clauses(cid).length?`<span class="abt">${fullText(cid)}</span>`:''}<span class="ah"><span class="a">⚔${c.atk}</span>${c.mana?`<span class="m">🌾${c.mana}</span>`:''}<span class="h">♥${c.hp}</span></span>`:`<span class="abt sp">${fullText(cid)}</span>`}${c.fin&&S&&S.battle&&!extra?`<span class="price">现在 ${SYMG.loss}${finDmg(S.battle,c.fin)}</span>`:''}${extra}</${tag}>`;
 }
 const countDeck=()=>{const cnt={};S.deck.forEach(c=>cnt[c]=(cnt[c]||0)+1);return cnt};
 function ratioHTML(){const tags=['burn','poison','curse','fear','weak','frozen','sunder','mark','shield','guard','insp','str','holy','rage'];
