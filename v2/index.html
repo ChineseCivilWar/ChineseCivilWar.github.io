@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.38</title>
+<title>中国内战 v2.6.39</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.38';
+const VERSION='v2.6.39';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2735,13 +2735,22 @@ function cardOpens(c){if(!(typeof CH1_CONCEPTS!=='undefined'&&CH1_CONCEPTS&&CHAP
  const sts=[...(d.give||[]),...(A?[A.use,A.req]:[])].filter(x=>x&&ST[x]);const need=new Set(Object.keys(C).filter(x=>(C[x].cards||[]).includes(c)));
  for(const x of sts){const k=Object.keys(C).find(y=>(C[y].statuses||[]).includes(x));if(!k)return Infinity;need.add(k)}
  let w=0;for(const k of need){if(C[k].base)continue;const i=CH1_BATTLES.findIndex(b=>b.new===k);if(i<0)return Infinity;w=Math.max(w,i+1)}return w}
-const bOpens=b=>b.cmd?Math.max(0,...Object.keys(CARDS).filter(c=>CARDS[c].b===b.k&&!c.endsWith('+')).map(cardOpens)):0;
+// v2.6.39 (his words, Dec 26 2026: 原本规划每一章只有大概四分之一的根据地建筑，需要第4章才能解锁全部根据地建筑…原本规划的是每次扩建根据地需要
+// 全部其他建筑): a command building (科) no longer waits for a battle's concepts; it opens with its tier like any building. Which buildings
+// a chapter's base has at all is BUILD_CH: chapter c (0-based) adds BUILD_CH[c], so its base holds those and every earlier chapter's;
+// all 28 (14 buildings and their 精锐 / 扩编 versions) by chapter 4. Chapter 1 has 8, about a quarter, picked from what its fights teach
+// (docs/CAMPAIGN_PLAN.md, buildings by chapter); tools/build_graph_test.js checks the table.
+const bOpens=()=>0;
+const BUILD_CH=[['g0','g1','g2','s0','g6','g7','g6u','g7u'],['g8','g3','g5','s4','g1u','g0u','g2u'],['s0u','s5','s1','s3','g8u','g3u','g5u'],['g4','g4u','s1u','s3u','s4u','s5u']];
+const bChap=k=>BUILD_CH.findIndex(a=>a.includes(k));
 const wonNow=()=>typeof WM!=='undefined'&&WM.on()?WM.state().won:Infinity;
 // Unit buildings and expansions are scaled so one chapter's 银元 pays for every building, card and upgrade.
 const BUILD_K=0.6;
 // The economy's knobs (v2.1.2, tools/eval/economy.js): card and upgrade prices scale the listed ones, build scales every building
 // but the two expansions, elite the tier-3 精锐 buildings on top of that (they come after both expansions), hq1 and hq2 are the expansions' prices in 银元, goldK the 银元 per point of a beaten army.
-const ECON={card:0.2,up:0.15,build:0.95,elite:2.7,hq1:840,hq2:760,goldK:13};
+// v2.6.39: chapter 1's base has 8 buildings (BUILD_CH), so the knobs were searched again (economy.js targets E1-E8, tools/eval in
+// docs/METRICS.md): elite 2.7 -> 8, hq1 840 -> 600, hq2 760 -> 1560, goldK 13 -> 8 (the largest battle 银元 with a passing set).
+const ECON={card:0.2,up:0.15,build:0.95,elite:8,hq1:600,hq2:1560,goldK:8};
 const r5=v=>Math.max(5,Math.round(v/5)*5);
 const priceOf=c=>r5(CARDS[c].price*ECON.card);
 function allBuilds(){const bs=FAC().builds;const tier=bTierOf;const L=[];
@@ -2754,10 +2763,12 @@ function allBuilds(){const bs=FAC().builds;const tier=bTierOf;const L=[];
  L.push({k:'hq2',n:HQ_N[1],cost:ECON.hq2,tier:2,hq:1});
  bs.filter(b=>tier(b)===1).forEach(b=>L.push(adv(b,1)));
  bs.filter(b=>tier(b)===2).forEach(b=>L.push(adv(b,2)));
- // pre: an expansion comes after the buildings of its tier, any other building after the expansion before its tier and, if it is an
- // advanced one, after the plain one. A building that waits for a battle never holds an expansion up.
- L.forEach(b=>b.pre=b.hq?L.filter(x=>x.tier===b.tier&&!x.hq&&!x.opens).map(x=>x.k):[b.tier>1&&'hq'+(b.tier-1),b.base].filter(Boolean));
- return L}
+ // the chapter's base (BUILD_CH): only the buildings of this chapter and the ones before
+ const ch=(S&&S.ch)||0,C=L.filter(b=>b.hq||(bChap(b.k)>=0&&bChap(b.k)<=ch));
+ // pre: an expansion comes after every building of its tier in the base (v2.6.39: no building is left out of it), any other building
+ // after the expansion before its tier and, if it is an advanced one, after the plain one
+ C.forEach(b=>b.pre=b.hq?C.filter(x=>x.tier===b.tier&&!x.hq).map(x=>x.k):[b.tier>1&&'hq'+(b.tier-1),b.base].filter(Boolean));
+ return C}
 const BUILD_TOTAL={castle:[8000,8400,8850],necro:[7160,7550,7970],strong:[7990,8360,8750],dragon:[6780,7140,7450],dwarf:[7030,7430,7800],sylvan:[7030,7430,7800]};
 const TIER12_SHARE=0.32;
 // Why a building can't be built yet, or '' when it can.
@@ -3068,7 +3079,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.38','铁路工人背稻草挡铁甲车的任务，办成后不再给银元，改为给一张「构筑工事」（把稻草堆上铁轨，就是一道工事）。这一段原来的 60 银元挪到前一段地图上的事件里，全章总数不变。'],
+const CHANGELOG=[['v2.6.39','根据地建筑改为按章开放：第一章只有 8 座（约四分之一：步兵营、机枪连、工兵连、工程科、掷弹训练场、党支部，以及掷弹训练场和党支部的精锐），其余的到第二至第四章才有。扩建根据地要先建成本级的全部建筑，各科不再等打完某一仗才开。第一章的价钱和战斗银元相应重算：扩建根据地 600 银元，再扩建 1560 银元，精锐建筑更贵，战斗得到的银元少一些。'],
+  ['v2.6.38','铁路工人背稻草挡铁甲车的任务，办成后不再给银元，改为给一张「构筑工事」（把稻草堆上铁轨，就是一道工事）。这一段原来的 60 银元挪到前一段地图上的事件里，全章总数不变。'],
   ['v2.6.37','删去命令牌「政治攻势」和敌工科。宣传队上场不再借政治攻势把捷报换成抗命，而是直接给敌方将领加 1 层抗命（升级后：捷报 1、立功 3、抗命 1）。旧存档里的政治攻势会被移出牌组。'],
   ['v2.6.36','敌方格子上的两个状态改名：压制改叫「火网」，溃乱改叫「缺口」。规则不变，战术、总攻、百科和帮助里的写法一起改了。'],
   ['v2.6.35','野战医院又可以攒着了：没用过的野战医院不会再在下一仗之后消失，什么时候回来都能用，踩上去照旧先问要不要休整。相应地野战医院少了，第一章只有 3 处（淡水之后、石龙、汉口），每处回复 65 兵力。'],
