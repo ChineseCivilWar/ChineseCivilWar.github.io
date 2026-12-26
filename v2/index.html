@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.0</title>
+<title>中国内战 v2.6.1</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -882,7 +882,7 @@ button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 
 .bare .why{margin:12px auto 0;width:fit-content;max-width:300px;padding:5px 12px;text-align:center;color:var(--key);background:var(--slip);border:1.5px solid var(--key)}
 /* a letter or a telegram is a button of its own (dialogHTML): no window round it */
 .modal>.box:has(>.paper){background:none!important;border:0;box-shadow:none!important;padding:0!important}
-.paper{cursor:var(--c-hand);filter:drop-shadow(0 0 1px #0006) drop-shadow(0 12px 16px #0006)}.paper:focus{outline:none}.paper:focus-visible .sheet{box-shadow:inset 0 0 0 2px var(--p-ink)}
+.paper{cursor:var(--c-hand);filter:drop-shadow(0 0 1px #0009) drop-shadow(0 0 4px #0004) drop-shadow(0 4px 7px #0005)}.paper:focus{outline:none}.paper:focus-visible .sheet{box-shadow:inset 0 0 0 2px var(--p-ink)}
 /* its lower corner turns up under the pointer, as if to be taken by the hand: that says it can be clicked. A finger turns it up by pressing and lets go to close */
 @property --fold{syntax:'<length>';inherits:true;initial-value:0px}
 .paper{--fold:0px;transition:--fold .16s ease-out}.paper.press{--fold:40px}@media(hover:hover){.paper:hover{--fold:40px}}.paper{-webkit-tap-highlight-color:transparent}
@@ -1686,7 +1686,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.0';
+const VERSION='v2.6.1';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2935,7 +2935,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.0','主菜单换成一整张钢笔地图：你打下的地方用红铅笔涂满，还标着林彪在哪里、下一仗打哪里。「继续」直接接着打最近的存档；全部存档在「读取存档」里，选中哪一个，地图就画哪一个的进度。音乐、音效、云端存档、更新日志和致谢都收进右上角的「设置」。'],
+const CHANGELOG=[['v2.6.1','手令、电报和来信的阴影贴着纸的四边，像平放在地图上；阴影的下沿不再被切断。'],
+ ['v2.6.0','主菜单换成一整张钢笔地图：你打下的地方用红铅笔涂满，还标着林彪在哪里、下一仗打哪里。「继续」直接接着打最近的存档；全部存档在「读取存档」里，选中哪一个，地图就画哪一个的进度。音乐、音效、云端存档、更新日志和致谢都收进右上角的「设置」。'],
  ['v2.5.20','「总攻」不再都靠凑对，各有各的算法，写在牌上：依托阵地照旧数每条战线上的工事和对面敌军的压制凑成几对；火力封锁数我方有立功、对面敌军有压制的战线相邻连成的最长一段；缴获要对面敌军同时有溃乱和压制，每条战线凑齐一套算一次；敌退我进数身上有溃乱、同一条战线上又有我方工事的敌军有几个，前后排都算。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线照旧不算。'],['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
  ['v2.5.17','地图上有人说话时，不再挡住别的操作：地图可以照样拖动、看路线，侧栏、牌组和菜单也都能打开，关上就回到刚才那句话。点对话框才翻到下一句；出发、报到、坐车和进根据地，要等话说完。手令、电报和来信也一样，后面不再有黑幕，点一下纸面收起。手机上，电报的字不再挤在一起。'],
  ['v2.5.16','升级过的牌一眼就能认出来：画面改印在铜金粉的纸上，人物、五角星和底纸都变成金色；阵营的红色不变，牌名和攻击、兵力的纸条仍是奶白，字照样清楚。手牌、牌组、详情和战场上的部队都是这样。根据地里出命令牌的建筑也和命令牌一样反色：白纸上印绿色；精锐和扩编的建筑建好以后也是铜金粉的。'],['v2.5.15','步兵班有了自己的版画：跪姿，左肘抵着左膝，脸贴着枪托瞄准。根据地的建筑不再放阵营标志，牌名也不会再挡住画上人的脸。'],
