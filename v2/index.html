@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.10</title>
+<title>中国内战 v2.6.11</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -930,8 +930,8 @@ body.world #app>.modal:is(.talk,:has(>.box>.paper)){pointer-events:none}body.wor
 /* where the talk lies over the side panel, the panel can be scrolled clear of it */
 @media(max-width:900px){.wside{scrollbar-gutter:stable}body.world #app:has(>.modal.talk)>.wside::after{content:'';flex:none;height:230px}}
 .talkbox{position:absolute;box-sizing:border-box;bottom:22px;left:178px;right:336px;max-width:800px;margin:0 auto;min-height:180px;display:flex;align-items:center;gap:22px;--px:24px;padding:14px var(--px);text-align:left;white-space:normal;cursor:var(--c-hand);
- color:var(--p-ink);--fold:22px;transition:--fold .16s ease-out;filter:drop-shadow(0 0 1px #0007) drop-shadow(0 9px 12px #0006);-webkit-tap-highlight-color:transparent}
-/* its corner is always turned up a little, for there is more to read, and comes up further to be taken, as on a letter */
+ color:var(--p-ink);--fold:0px;transition:--fold .16s ease-out;filter:drop-shadow(0 0 1px #0007) drop-shadow(0 9px 12px #0006);-webkit-tap-highlight-color:transparent}
+/* it lies flat; its corner turns up under the pointer (a finger: by pressing), as on a letter */
 .talkbox::before{content:'';position:absolute;z-index:-1;inset:-12px;box-sizing:border-box;background:var(--sheet) border-box;border:14px solid transparent;border-image:var(--sheet-frame);
  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--fold)),calc(100% - var(--fold)) 100%,0 100%)}
 .talkbox::after{content:'';position:absolute;right:-12px;bottom:-12px;width:var(--fold);height:var(--fold);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M0 40C1 27 3 12 6 5 13 8 27 5 40 0Z' fill='%23e2dcc4' stroke='%238d866f' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M9 27 21 9M14 24 28 8M5 33 12 20' stroke='%238d866f' stroke-width='.8' opacity='.55'/%3E%3C/svg%3E") center/100% 100% no-repeat}
@@ -939,7 +939,7 @@ body.world #app>.modal:is(.talk,:has(>.box>.paper)){pointer-events:none}body.wor
 .talkbox.me{flex-direction:row-reverse}.talkbox.me .face:not(.pic){margin:-14px calc(0px - var(--px)) -14px 0;border-right:0;border-left:1px solid var(--rule)}
 .talkbox:focus{outline:none}.talkbox.asks{cursor:var(--c-arrow)}.talkbox .ask{display:flex;gap:14px;margin-top:12px}
 .talkbox .say{flex:1;font-size:21px;line-height:1.75;letter-spacing:.02em;font-weight:400}
-/* who speaks fills his end of the sheet, from frame to frame: his name and post, or his picture with both lettered on it, clear of the face and of the corner that turns up */
+/* who speaks fills his end of the sheet, from frame to frame: his name and post, or his picture with both lettered on it, clear of the face */
 .talkbox .face{flex:none;align-self:stretch;box-sizing:border-box;width:150px;margin:-14px 0 -14px calc(0px - var(--px));padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-right:1px solid var(--rule)}
 .talkbox .face{font-family:var(--t-poster);--ink:var(--p-ink);--edge:#f4ecd7}
 /* cut as on a woodcut: the letter, a light edge round it, and a line round that */
@@ -952,8 +952,9 @@ body.world #app>.modal:is(.talk,:has(>.box>.paper)){pointer-events:none}body.wor
 .talkbox.me .pic{margin:-14px calc(0px - var(--px)) -14px 0;--c:max(0px,calc(var(--fold) - 24px));clip-path:polygon(0 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%)}
 .talkbox .pic::before{content:'';position:absolute;inset:0;background:#efdfba var(--pic,url(static/portraits/linbiao-small.svg)) 34% 0/auto 100% no-repeat}
 .talkbox .pic{justify-content:flex-end;--ink:#2b1f18;--edge:#2b1f18}.talkbox .pic b{position:relative;align-self:flex-start;margin:0 0 5px 7px;font-size:20px;line-height:1.1;color:var(--slip)}
-/* the name stands in the outer corner, behind the neck, clear of the chin; at the right end the turned corner of the paper is there, so it keeps off it */
-.talkbox.me .pic b{align-self:flex-end;margin:0 30px 5px 0}
+/* the name stands in the outer corner, behind the neck, clear of the chin, as far from the edge at either end (less the letter-spacing after
+   the last letter); the corner of the paper that turns up at the right may cover it */
+.talkbox.me .pic b{align-self:flex-end;margin:0 calc(7px - .07em) 5px 0}
 .talkbox .turned::before{transform:scaleX(-1)}
 @media(max-width:700px){.talkbox .pic{width:116px}}
 @media(max-width:900px){.talkbox{left:14px;right:14px;gap:14px;--px:16px}.talkbox .say{font-size:18px}}
@@ -1698,7 +1699,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.10';
+const VERSION='v2.6.11';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2947,7 +2948,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.10','汀泗桥前后的对白重写：对岸的叫骂、树上的马灯、走过桥的伤员。'],
+const CHANGELOG=[['v2.6.11','对话框平时是平的，鼠标移上去（手机上是按住）才翻起一角。右边的姓名贴近边角，和左边对称。'],
+  ['v2.6.10','汀泗桥前后的对白重写：对岸的叫骂、树上的马灯、走过桥的伤员。'],
   ['v2.6.9','地图上的“！”对正了，不再压着旁边的标记。'],
   ['v2.6.8','镜头移动时，地图不再偶尔一下子跳到东北去。'],
  ['v2.6.7','八处剧情里有人开怀大笑：沙鱼涌的饭、平江的麻将、咸宁的电话、贺胜桥的大刀队、雨花台上的歌……'],['v2.6.6','补齐了对话里最后九张表情：总攻南京前夜，第六军老兵说「给他们也听听」，淡水攻城前夜蔡光举让林彪去睡，两人都换上了温和的神情。'],
