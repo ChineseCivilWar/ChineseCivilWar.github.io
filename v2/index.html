@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.5.19</title>
+<title>中国内战 v2.5.20</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -537,6 +537,9 @@ body.dragging .bmain>.hand .card.sel{opacity:.35}
 .pair .ph+.ph{margin-left:-.32em;z-index:1}
 .pair .ph+.ph::before{content:"";position:absolute;inset:-1px -1px -1px .1em;background:#f9f0d8;border-radius:50%;z-index:-1}
 .pair.zp{font-size:.95em;margin:0 1px}
+/* a 总攻 that counts presence, not stacks (v2.5.20): the two signs side by side in a dashed frame; a run (相邻 lanes) a double frame */
+.pair.all,.pair.run{border-style:dashed}.pair.run{border-style:double;border-width:3px}
+.pair.all .ph+.ph,.pair.run .ph+.ph{margin-left:.05em}.pair.all .ph+.ph::before,.pair.run .ph+.ph::before{display:none}
 .zg{font-style:normal;font-family:"T signs","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin-right:1px}
 .card .kw .zg{font-size:11px}
 .symgh{font-weight:700;margin-top:8px;font-size:14px}
@@ -1573,7 +1576,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.5.19';
+const VERSION='v2.5.20';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2047,7 +2050,8 @@ function jiRows(k,html){const J=JI[k];const fin=r=>({fr:r.fr,when:tokZh(r.whenT,
  const body=[BR,{c:'｜'},BR,{zt:['如果',SUBJ[hw],'有',tSt(per)]},{c:SYMG[per]},...inT(J),SUBJ[hw],'当时每有一层',ST[per].n,'，',...out,...sd];
  return [fin(mkCl(J.kill?'aura':'atk',body,when))]}
 // 总攻: what it counts on the whole board. v2.5.3 (the two blind playtests won every fight with one unit in a lane with no enemy
-// holding every 立功 and 工事): every 总攻 counts pairs of one status on OUR side and one on the ENEMY's, facing each other: per
+// holding every 立功 and 工事): every 总攻 counts one status on OUR side against the ENEMY's (v2.5.20: in one of several kinds, FINK; the
+// first kind, pair, is described here): per
 // lane, our a (a unit status: the unit of the lane holding most; a cell status: the better of the lane's two cells) and the b of
 // the enemy opposite (the lane's front enemy, else the back one), the smaller of the two stacks; a lane with no enemy makes no
 // pair. The statuses are not used up. a and b are, for each 战术, our status its chain is built on and the enemy status the chain
@@ -2059,42 +2063,67 @@ function jiRows(k,html){const J=JI[k];const fin=r=>({fr:r.fr,when:tokZh(r.whenT,
 //  kill  the kill line: a count of kill takes the enemy commander's full 兵力; each point of the count takes 1/kill of it (the
 //        sum rounded). Calibrated (tools/eval/zgcal.js): kill = ZG_PER (the 总攻 a fight is meant to hold, docs/METRICS.md) x the
 //        count a good board makes (the median over runs of the most a run's board reaches)
-//  leave a status that every counted pair (count > 0) leaves +1 of at its holder there: another 战术's 总攻 counts it,
+//  leave a status that every counted configuration (count > 0) leaves +1 of at its holder there: another 战术's 总攻 counts it,
 //        never its own (tools/zg_test.js)
 const SUP0=3,HQ_LV=2,ZG_COST=SUP0+HQ_LV+1;
+// kind: how the count is made (FINK below; his words, Dec 26 2026: 总攻凑对是很好的思路。但我不希望所有总攻都靠凑对。应该有不同的凑法). Every
+// kind needs our status a and the enemy's b (and c) together, so stacking in a lane with no enemy, or on our side alone, counts 0.
+// Chapter 1's four 战术 take four kinds (docs/METRICS.md, 总攻 count kinds).
 const FIN={
- r0:{kill:2,a:'li',b:'ya',leave:'pos'},
- r1:{kill:2,a:'pos',b:'ya',leave:'ku'},
- r2:{kill:2,a:'hd',b:'ku',leave:'zc'},
- r3:{kill:2,a:'zc',b:'ku',leave:'hd'},
- r4:{kill:2,a:'hd',b:'bw',leave:'dy'},
- r5:{kill:2,a:'zc',b:'dy',leave:'bw'},
- r6:{kill:2,a:'li',b:'bw',leave:'dy'},
- r7:{kill:2,a:'pos',b:'dy',leave:'li'},
- zhuiji:{kill:2,a:'li',b:'ku',leave:'ya'},
- baojie:{kill:2,a:'zc',b:'ya',leave:'hd'},
- weidian:{kill:2,a:'hd',b:'ya',leave:'li'},
- dituiwo:{kill:2,a:'pos',b:'ku',leave:'li'},
- jiaohuo:{kill:2,a:'li',b:'ku',leave:'pos'},
+ r0:{kind:'run',kill:2,a:'li',b:'ya',leave:'pos'},
+ r1:{kind:'pair',kill:2,a:'pos',b:'ya',leave:'ku'},
+ r2:{kind:'spread',kill:2,a:'hd',b:'ku',leave:'zc'},
+ r3:{kind:'pair',kill:2,a:'zc',b:'ku',leave:'hd'},
+ r4:{kind:'run',kill:2,a:'hd',b:'bw',leave:'dy'},
+ r5:{kind:'foes',kill:2,a:'zc',b:'dy',leave:'bw'},
+ r6:{kind:'set',kill:2,a:'li',b:'bw',c:'dy',leave:'hd'},
+ r7:{kind:'spread',kill:2,a:'pos',b:'dy',leave:'li'},
+ zhuiji:{kind:'pair',kill:2,a:'li',b:'ku',leave:'ya'},
+ baojie:{kind:'spread',kill:2,a:'zc',b:'ya',leave:'hd'},
+ weidian:{kind:'foes',kill:2,a:'hd',b:'ya',leave:'li'},
+ dituiwo:{kind:'foes',kill:2,a:'pos',b:'ku',leave:'li'},
+ jiaohuo:{kind:'set',kill:2,a:'li',b:'ku',c:'ya',leave:'pos'},
 };
+// the statuses a 总攻 reads: ours (a), the enemy's (b, c)
+const finReads=k=>[FIN[k].a,FIN[k].b,FIN[k].c].filter(Boolean),finFoes=k=>[FIN[k].b,FIN[k].c].filter(Boolean);
 Object.keys(FIN).forEach(k=>FIN[k].cost=ZG_COST);
 const extId=k=>'ext:'+k,extCopy=(k,n)=>'ext:'+k+'#'+n,zgId=k=>'zg:'+k,isExt=c=>typeof c==='string'&&c.startsWith('ext:'),isZg=c=>typeof c==='string'&&c.startsWith('zg:');
-// The 总攻 count as one description (FACE): cfg(B,a,b) lists the facing pairs the resolution adds up ({n, u: our unit, i: its
-// cell, L: the lane, e: the enemy opposite}), toks(a,b) the words and signs of the same count. Text and effect are read off it, so
-// they cannot disagree. Holders go by words alone (v2.4.86): each status's kind says whose it is (ours or the enemy's, a unit or
-// a cell), so the compact row shows the two statuses as one pair badge after the lane sign.
+// The 总攻 count as one description per kind (FINK): cfg(B,F,o) lists the configurations the resolution adds up ({n, u: our unit,
+// i: its cell, L: the lane, e: the enemy}), toks(F) the words and signs of the same count, per the words of one counted unit, at
+// where a configuration's leave lands. Text and effect are read off it, so they cannot disagree. o(L,x): our status x in lane L (a
+// cell status: the better of its two cells; a unit status: the unit holding most). Holders go by words alone (v2.4.86).
+//  pair    per lane, our a and the b of the enemy we face there (front, else back): the smaller stack (v2.5.3)
+//  spread  lanes where our a and the facing enemy's b are both present, whatever the stacks
+//  run     the longest run of adjacent lanes that each hold our a and the facing enemy's b: its length
+//  set     lanes where our a and both b and c on the facing enemy are present: each such lane once
+//  foes    enemies (front and back) carrying b in a lane where our a stands: each such enemy once
 const ourT=x=>LANE_ST.includes(x)?'我方格子':'我方部队',foeT='敌军',faceT='对面的敌军';
-const pairT=(z,ga,gb)=>[{zt:z},{pair:[ga,gb],w:'',nozh:1}];
+const badgeT=(z,F,cls)=>[{zt:z},{pair:[[SYMG[F.a]],finFoesF(F).map(x=>SYMG[x]),cls],w:'',nozh:1}];
+const finFoesF=F=>[F.b,F.c].filter(Boolean);
 // the enemy our units in lane L face: the front one, else the one behind (as a melee attack aims, tgtIdx)
 const faceFoe=(B,L)=>{const i=tgtIdx(B.e,L,'');return i>=0?B.e[i]:null};
-const FACE={
- cfg:(B,a,b,h)=>h.L5.map(L=>{const o=h.oTop(L,a),e=faceFoe(B,L);return {n:e?Math.min(o.v,stN(e,b)):0,u:o.u,i:o.i,L,e}}),
- toks:(a,b)=>['每条',tg(SYMG.L,'战线'),'上，',...pairT([ourT(a),'的',tSt(a),'和',faceT,'（前排没有就看后排）的',tSt(b)],[SYMG[a]],[SYMG[b]])]};
-function finCfg(B,k){const F=FIN[k],{a,b}=F;if(!B)return [];const al=u=>u&&u.hp>0;
+const L5=[0,1,2,3,4];
+const both=(B,F,o,L)=>{const a=o(L,F.a),e=faceFoe(B,L);return {a,e,ok:!!e&&a.v>0&&finFoesF(F).every(x=>stN(e,x)>0)}};
+const laneCfg=(a,L,e,n)=>({n,u:a.u,i:a.i,L,e});
+// 「…有X、对面的敌军（前排没有就看后排）有Y」: the condition of the presence kinds, in words
+const hasT=F=>[ourT(F.a),'有',tSt(F.a),'、',faceT,'（前排没有就看后排）',...(F.c?['同时有',tSt(F.b),'和',tSt(F.c)]:['有',tSt(F.b)])];
+const FINK={
+ pair:{cfg:(B,F,o)=>L5.map(L=>{const a=o(L,F.a),e=faceFoe(B,L);return laneCfg(a,L,e,e?Math.min(a.v,stN(e,F.b)):0)}),
+  toks:F=>['每条',tg(SYMG.L,'战线'),'上，',...badgeT([ourT(F.a),'的',tSt(F.a),'和',faceT,'（前排没有就看后排）的',tSt(F.b)],F),'每凑成一对，'],at:'凑成对的每一处'},
+ spread:{cfg:(B,F,o)=>L5.map(L=>{const x=both(B,F,o,L);return laneCfg(x.a,L,x.e,x.ok?1:0)}),
+  toks:F=>['一条',tg(SYMG.L,'战线'),'上',...badgeT(hasT(F),F,'all'),'，就算一条；不管层数，每有一条，'],at:'算上的每一条战线'},
+ set:{cfg:(B,F,o)=>L5.map(L=>{const x=both(B,F,o,L);return laneCfg(x.a,L,x.e,x.ok?1:0)}),
+  toks:F=>['一条',tg(SYMG.L,'战线'),'上',...badgeT(hasT(F),F,'all'),'，就凑齐一套；每凑齐一套，'],at:'凑齐的每一套'},
+ run:{cfg:(B,F,o)=>{const x=L5.map(L=>both(B,F,o,L));let best=[0,0],s=0;x.forEach((y,L)=>{if(!y.ok){s=L+1;return}if(L+1-s>best[1]-best[0])best=[s,L+1]});
+   return x.map((y,L)=>laneCfg(y.a,L,y.e,L>=best[0]&&L<best[1]?1:0))},
+  toks:F=>['一条',tg(SYMG.L,'战线'),'上',...badgeT(hasT(F),F,'run'),'，就算连上；',tg(SYMG.side,'相邻'),'的这种战线连成的最长一段，每有一条，'],at:'这一段的每一条战线'},
+ foes:{cfg:(B,F,o)=>{const seen=new Set(),out=[];L5.forEach(L=>{const a=o(L,F.a);[L,L+5].forEach(i=>{const e=B.e[i];if(!e||e.hp<=0||seen.has(e))return;seen.add(e);out.push(laneCfg(a,L,e,a.v>0&&finFoesF(F).every(x=>stN(e,x)>0)?1:0))})});return out},
+  toks:F=>[{zt:['身上有',...(F.c?[tSt(F.b),'和',tSt(F.c)]:[tSt(F.b)]),'、而且同一条战线上',ourT(F.a),'有',tSt(F.a),'的']},tg(SYMG.foe,foeT),{pair:[[SYMG[F.a]],finFoesF(F).map(x=>SYMG[x]),'all'],w:'',nozh:1},'（前后排都算），每有一个，'],at:'算上的每一个敌军'}};
+function finCfg(B,k){const F=FIN[k],{a}=F;if(!B)return [];const al=u=>u&&u.hp>0;
  // our a in lane L: a cell status at the better of its two cells, a unit status at the unit holding most
  const oTop=(L,x)=>{if(LANE_ST.includes(x)){const i=stN(B.ln[L+5],x)>stN(B.ln[L],x)?L+5:L;return {v:stN(B.ln[i],x),i,u:al(B.p[i])?B.p[i]:null}}
   let t={v:0,u:null,i:L};[L,L+5].forEach(i=>{const u=B.p[i];if(al(u)&&stN(u,x)>t.v)t={v:stN(u,x),u,i}});return t};
- return FACE.cfg(B,a,b,{oTop,L5:[0,1,2,3,4]})}
+ return FINK[F.kind].cfg(B,F,oTop)}
 const finCount=(B,k)=>finCfg(B,k).reduce((n,c)=>n+c.n,0);
 const finDmg=(B,k)=>B?Math.round(finCount(B,k)*B.cmd.max/FIN[k].kill):0;
 // Where a configuration's leave lands, by who holds the status (ST[..].on): our unit there (else the front one of its lane), its
@@ -2103,9 +2132,9 @@ const LEAVE_AT={our:(B,c)=>c.u||laneUs(c.L)[0],cell:(B,c)=>c.i!=null?c.i:c.L,foe
 function finLeave(B,k,cf){const st=FIN[k].leave;if(!st)return 0;let n=0;cf.filter(c=>c.n>0).forEach(c=>{const on=ST[st].on,x=LEAVE_AT[on](B,c);if(x==null)return;if(on==='cell')lnAdd(x,st,1,0);else addSt(x,st,1,0);n++});return n}
 const leaveT=st=>({our:['那里的我方部队'],cell:['那里的我方格子'],foe:['那里的',foeT],hero:['林彪'],cmd:[tg(SYMG.cmd,'敌方将领')]})[ST[st].on];
 // 总攻's clause: the count of its kind, 1/kill of the enemy commander's full 兵力 per point, and what it leaves on the board.
-function finToks(k){const F=FIN[k];
- return ['打出时：',BR,...FACE.toks(F.a,F.b),'每凑成一对，',BR,TO,tg(SYMG.cmd,'敌方将领'),'的',tg(SYMG.loss,'本部减员'),{c:`<b>/${F.kill}</b>`,z:`满员兵力的 ${F.kill} 分之一`},'（各处合计，四舍五入；场上的状态不会用掉；不打敌军部队）',
-  ...(F.leave?['。',BR,'凑成对的每一处，',BR,TO,BR,...leaveT(F.leave),tSt(F.leave),tn(1)]:[]),'。打出后这张牌离开本场，本回合立刻结束']}
+function finToks(k){const F=FIN[k],K=FINK[F.kind];
+ return ['打出时：',BR,...K.toks(F),BR,TO,tg(SYMG.cmd,'敌方将领'),'的',tg(SYMG.loss,'本部减员'),{c:`<b>/${F.kill}</b>`,z:`满员兵力的 ${F.kill} 分之一`},'（各处合计，四舍五入；场上的状态不会用掉；不打敌军部队）',
+  ...(F.leave?['。',BR,K.at,'，',BR,TO,BR,...leaveT(F.leave),tSt(F.leave),tn(1)]:[]),'。打出后这张牌离开本场，本回合立刻结束']}
 // The two cards of each 战术. Neither is neutral, so neither is offered in a pick, sold or upgraded.
 Object.keys(FIN).forEach(k=>{CARDS[extId(k)]={n:JI[k].n+'·'+EXT_N,ch:'🃏',t:'spell',cost:0,tgt:extTgt(k),ext:k};RARITY[extId(k)]='C';
  CARDS[zgId(k)]={n:JI[k].n+'·'+ZG_N,ch:'🃏',t:'spell',cost:FIN[k].cost,tgt:'none',fin:k,keep:1};RARITY[zgId(k)]='C'});
@@ -2419,7 +2448,7 @@ function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span c
 // 后勤 has its own box in the foot of the card, so the strip of kinds leaves it out
 const kwHTML=d=>KW(d).split(' · ').filter(Boolean).map(k=>`<i class="zg">${KWG[k.replace(/\d+$/,'')]}</i>${k}<span class="small" style="font-weight:normal">：${KWHELP[k.replace(/\d+$/,'')]}</span>`).join('<br>'),symKw=d=>KW(d).split(' · ').filter(k=>k&&!k.startsWith('后勤')).map(k=>`<i class="st kwg">${KWG[k.replace(/\d+$/,'')]}${/\d/.test(k)?'<b>'+k.replace(/\D/g,'')+'</b>':''}</i>`).join('');
 function symLegend(){const row=(g,n)=>`<span><i class="sy">${g}</i>${n}</span>`;
- return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${LEGEND.map(([k,n])=>row(SYMG[k],n)).join('')}${row(pairHTML([SYMG.pos],[SYMG.ya]),'两种状态凑成一对，例如工事和压制')}</div>`}
+ return `<div class="legend small">${[['play','打出时'],['enter','上场时'],['atk','攻击时'],['aura','消灭敌军或突破时'],['','一直有效']].map(x=>`<span class="zl${x[0]?' z'+x[0]:' zall'}">${x[1]}</span>`).join('')}</div><div class="legend small">${LEGEND.map(([k,n])=>row(SYMG[k],n)).join('')}${row(pairHTML([SYMG.pos],[SYMG.ya]),'两种状态凑成一对，例如工事和压制')}${row(pairHTML([SYMG.li],[SYMG.ya],'all'),'两种状态都在就算，不管层数')}${row(pairHTML([SYMG.li],[SYMG.ya],'run'),'两种状态都在的战线相邻连成一段')}</div>`}
 function frameCls(){return ''}
 let RXRE=null;// The sign of a 战术 is one emoji ZWJ sequence of its conditions, 🎖️+ZWJ+🧱: Unicode's way to say "these are one sign". A font without that
 // sign shows the parts side by side; ours can join them in a ligature. Two signs next to each other without a joiner stay two words.
@@ -2798,7 +2827,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
+const CHANGELOG=[['v2.5.20','「总攻」不再都靠凑对，各有各的算法，写在牌上：依托阵地照旧数每条战线上的工事和对面敌军的压制凑成几对；火力封锁数我方有立功、对面敌军有压制的战线相邻连成的最长一段；缴获要对面敌军同时有溃乱和压制，每条战线凑齐一套算一次；敌退我进数身上有溃乱、同一条战线上又有我方工事的敌军有几个，前后排都算。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线照旧不算。'],['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
  ['v2.5.17','地图上有人说话时，不再挡住别的操作：地图可以照样拖动、看路线，侧栏、牌组和菜单也都能打开，关上就回到刚才那句话。点对话框才翻到下一句；出发、报到、坐车和进根据地，要等话说完。手令、电报和来信也一样，后面不再有黑幕，点一下纸面收起。手机上，电报的字不再挤在一起。'],
  ['v2.5.16','升级过的牌一眼就能认出来：画面改印在铜金粉的纸上，人物、五角星和底纸都变成金色；阵营的红色不变，牌名和攻击、兵力的纸条仍是奶白，字照样清楚。手牌、牌组、详情和战场上的部队都是这样。根据地里出命令牌的建筑也和命令牌一样反色：白纸上印绿色；精锐和扩编的建筑建好以后也是铜金粉的。'],['v2.5.15','步兵班有了自己的版画：跪姿，左肘抵着左膝，脸贴着枪托瞄准。根据地的建筑不再放阵营标志，牌名也不会再挡住画上人的脸。'],
  ['v2.5.14','第一章按新规则重新校准：每张「总攻」每凑成一对，打掉敌方将领满员兵力的二分之一；各仗敌将的本部兵力改为 8、20、17、20、30、52、65、56、53、46、50、48、53、84（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、3、2、2、1、1、1。林彪开局兵力 65，晋升选兵力和练兵场各加 1 点兵力上限。野战医院共十一处，每处回复 40 兵力，每段路一处，只在那一段路上开着。'],['v2.5.13','剧情对话时打开或关上菜单，地图上的日历不再挪位；屏幕窄的时候，对话中也看得到日历了。'],
@@ -2860,7 +2889,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整：打完仗兵力不会自己恢复，要到地图上的野战医院去。</p>
 <p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUP0}，根据地每扩建一次加 1（最多扩建 ${HQ_LV} 次），场上带后勤的部队每回合再加补给。每回合开始时把手牌补到「补牌数」：补牌数是 ${HAND_N} 张，抽牌堆每多 ${PILE_STEP} 张（从 ${PILE_STEP*2} 张起）加 1；回合中途抽的牌不受它限制。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也算在补牌数里。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。${helpFoeHTML()}</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
-<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，上面只记数，不认哪个部队：抽到以后像别的命令牌一样选一个目标打出（选前排敌军、我方部队或格子，看记的是什么状态；给林彪、敌方将领或补给的不用选），记的状态就落在选中的目标上。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：每条战线上，数我方的一种状态和对面敌军的一种状态凑成几对（对面没有敌军的战线不算），按对数计算减员，每个战术数哪两种状态写在它的「总攻」上，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 ${ZG_COST} 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。每场战斗的友军会带来这一场用的战术，只在这一场生效。林彪每次晋升兵力上限 +${LV_HP}，并在三个随机的战术里学会一个，之后每场都生效：只从自己还没学会、输入状态都已经在打过的仗里见过的战术里挑。能学的不到三个时有几个列几个，只有一个就直接学会。</p>
+<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，上面只记数，不认哪个部队：抽到以后像别的命令牌一样选一个目标打出（选前排敌军、我方部队或格子，看记的是什么状态；给林彪、敌方将领或补给的不用选），记的状态就落在选中的目标上。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：每个战术的「总攻」有自己的算法，写在牌上：有的数每条战线上我方的状态和对面敌军的状态凑成几对；有的不管层数，数两边都有状态的战线有几条；有的数这样的战线相邻连成的最长一段；有的要对面敌军同时有两种状态才凑齐一套；有的数身上有状态、同一条战线上又有我方状态的敌军有几个。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线不算，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 ${ZG_COST} 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。每场战斗的友军会带来这一场用的战术，只在这一场生效。林彪每次晋升兵力上限 +${LV_HP}，并在三个随机的战术里学会一个，之后每场都生效：只从自己还没学会、输入状态都已经在打过的仗里见过的战术里挑。能学的不到三个时有几个列几个，只有一个就直接学会。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 // Sources the licences require the game to name (game/map/README.md), kept off the map itself. OSM allows a credits page in games.
