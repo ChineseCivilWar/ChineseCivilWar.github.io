@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.31</title>
+<title>中国内战 v2.6.32</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.31';
+const VERSION='v2.6.32';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2391,7 +2391,7 @@ const MON0={
  yinf:{n:'粤军步兵',ch:'🪖',atk:2,hp:10,tier:'weak'},
  mgq:{n:'机枪队',ch:'🔫',hp:7,rng:'r',tier:'mid',pt:3},
  cav:{n:'骑兵队',ch:'🐎',hp:7,charge:1,tier:'mid',pt:3},
- dadao:{n:'大刀队',ch:'🗡️',hp:13,tier:'strong',rear:1,pt:2},
+ dadao:{n:'大刀队',ch:'🗡️',hp:13,tier:'strong',pt:2},
  duzhan:{n:'督战队',ch:'🎌',atk:2,hp:14},
  pao:{n:'炮兵连',ch:'💣',hp:8,rng:'r',tier:'strong',aoe:{w:1},pt:3},
  train:{n:'铁甲车',ch:'🚂',atk:3,hp:18,rng:'r',wide:1},
@@ -2414,9 +2414,9 @@ const monTier=d=>TIER[(d&&d.tier)||'weak'];
 const monPt=id=>{const d=MON[id];return (d.pt!=null?d.pt:d.atk)+d.hp};
 // A massed unit (v2.4.1; his words, Dec 25 2026: 东征的几场战斗敌方缺少高攻击的强牌…我希望能加一些单牌的压力): 'id*n' is n units of id
 // in one card, its attack and 兵力 the sum of the n (each scaled as the enemy is), so a horde beat's pressure can come as one strong
-// hit that 工事 does not soak up n times. It enters the back row (rear) and steps up when the front of its lane is free.
+// hit that 工事 does not soak up n times. It enters the back row like every enemy (ENTRY) and steps up when the front of its lane is free.
 const MON=new Proxy(MON0,{get(t,k){if(typeof k==='string'&&!(k in t)&&k.includes('*')){const [b,n]=k.split('*'),d=t[b];
- if(d&&+n>1)t[k]={...d,n:d.massN||d.n,tier:'mid',atk:TIER.mid.atk,pt:(d.pt!=null?d.pt:d.atk)*n,hp:d.hp*n,mass:+n,of:b,rear:1,ht:`${n} 支${d.n}编成一支：兵力是 ${n} 倍，攻击和中等的敌军一样。`}}return t[k]}});
+ if(d&&+n>1)t[k]={...d,n:d.massN||d.n,tier:'mid',atk:TIER.mid.atk,pt:(d.pt!=null?d.pt:d.atk)*n,hp:d.hp*n,mass:+n,of:b,ht:`${n} 支${d.n}编成一支：兵力是 ${n} 倍，攻击和中等的敌军一样。`}}return t[k]}});
 // Attack range, as in 三国与沙盘: melee attacks only from the front row and takes a counterattack from a surviving target;
 // ranged attacks from either row and is never countered; flying attacks from either row, goes over the front row to
 // the back row (or straight to the commander) and is countered. Units hit the front row first, then the back row.
@@ -2426,11 +2426,21 @@ const RNG=u=>{const d=u.mon?MON[u.id]:CARDS[u.cid||u.id];return (d&&d.rng)||'m'}
 // A melee unit attacks only from the front row (ranged and flying units from either row): the attack phases of both sides and
 // every label that says when a unit attacks read this one rule.
 const hitsFrom=(u,i)=>RNG(u)!=='m'||i<5;
+// Where an enemy enters and how it moves up (v2.6.32; his words, Dec 26 2026: 敌方大部分单位应该放在后排，近程单位再花一回合走上来才对).
+// row: the row an entering enemy takes first, 'back' for every kind but a 大型 one (it spans two front lanes) and one with 冲锋 (it
+// attacks the turn it enters, so it enters where it can). The other row is taken when that row has no free cell (spawnOne).
+// A melee enemy in the back row, awake (not in its first turn) and with the front cell of its lane free, steps up on the enemy's
+// move and that move is its turn: it attacks from the next one. So a melee enemy that enters in the back sleeps its first turn
+// there, walks up the second and attacks from the third; a ranged one attacks from the back from its second. Nothing else moves an
+// enemy: a card of ours never does, nor does the death of the enemy in front of it (its cell's 压制 and 溃乱 stay for whoever comes).
+// t: the rule in words (the help reads it).
+const ENTRY={row:d=>d.wide||d.charge?'front':'back',
+ t:'敌军上场时先进后排（大型的和带冲锋的进前排，那一排满了就进另一排）。后排的敌方近战部队在同一条战线的前排空着时，用一回合走上前排，走上来的那一回合不攻击；敌方前排被消灭时，后排的敌军不会马上顶上。'};
 const ADV=u=>{const d=u.mon?MON[u.id]:CARDS[u.cid||u.id];return RNG(u)==='m'&&!(d&&d.noAtk)};
 const KWHELP={'待命':'回合结束时留在手中','后勤':'在场时，每回合补给 + 后勤的数值','非战斗':'不攻击，放在哪排就留在哪排','大型':'占相邻两条战线的前排，两条战线都攻击，两条战线的部队也都能打它','远程':'前后排都能攻击，攻击不会被反击','飞行':'前后排都能攻击，越过前排直接打后排，后排没有部队就打将领；会被反击','冲锋':'进场当回合就攻击'};
-const KW=d=>[d.keep?'待命':'',d.noAtk?'非战斗':'',d.mana?'后勤'+d.mana:'',d.wide?'大型':'',RNGN[d.rng]||'',d.charge?'冲锋':'',d.rear?'后排':'',d.tier&&monTier(d).wear?'破垒'+monTier(d).wear:'',d.tier&&monTier(d).aim&&!d.wide?'寻敌':'',d.aoe?'炮击':''].filter(Boolean).join(' · ');
+const KW=d=>[d.keep?'待命':'',d.noAtk?'非战斗':'',d.mana?'后勤'+d.mana:'',d.wide?'大型':'',RNGN[d.rng]||'',d.charge?'冲锋':'',d.tier&&monTier(d).wear?'破垒'+monTier(d).wear:'',d.tier&&monTier(d).aim&&!d.wide?'寻敌':'',d.aoe?'炮击':''].filter(Boolean).join(' · ');
 const KWG={'待命':'✋','非战斗':'🧺','后勤':'🌾','大型':'🚂','远程':'💣','飞行':'🛩️','冲锋':'📯','后排':'🔙','破垒':'🔨','寻敌':'🧭','炮击':'🧨'};
-KWHELP['后排']='先进后排，前排空出才顶上来';KWHELP['寻敌']='进场时进入对着我方攻击最高的部队的战线（攻击一样高时，选站在工事最多的格子上的那个）；那条战线满了才另找';KWHELP['破垒']='打中站在工事上的我方部队时，先按原有的工事减免，再让那一格的工事减少和破垒数值一样多的层数';
+KWHELP['寻敌']='进场时进入对着我方攻击最高的部队的战线（攻击一样高时，选站在工事最多的格子上的那个）；那条战线满了才另找';KWHELP['破垒']='打中站在工事上的我方部队时，先按原有的工事减免，再让那一格的工事减少和破垒数值一样多的层数';
 {const w=Math.max(...Object.values(MON0).map(d=>d.aoe?d.aoe.w:0));KWHELP['炮击']=`攻击时，两侧各 ${w} 条战线上的我方部队也各挨同样的一击（各按自己格子的工事和隐蔽减免，不会打到林彪）`}
 const lvNeed=k=>10+20*k;const FIGHT_XP=[12];
 const RX_KEEP=0.6;
@@ -3054,7 +3064,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.31','修正：火力封锁·扩大战果打在后排敌军身上时，那个敌军不再自己走到前排。敌军只在前排被消灭时、或者在敌方行动时才往前顶，打出我方的牌不会让敌军移动。'],
+const CHANGELOG=[['v2.6.32','敌军上场时先进后排（大型的和带冲锋的进前排）。后排的敌方近战部队在本战线前排空着时，用一回合走上前排，走上来的那一回合不攻击；敌方前排被消灭时，后排的敌军不再马上顶上。敌军下面的小字会写「走上前排」。'],
+  ['v2.6.31','修正：火力封锁·扩大战果打在后排敌军身上时，那个敌军不再自己走到前排。敌军只在前排被消灭时、或者在敌方行动时才往前顶，打出我方的牌不会让敌军移动。'],
   ['v2.6.30','压制和溃乱改为留在敌方格子里：敌军被消灭或顶上前排后，这些状态不跟着消失，下一个站进这一格的敌军就有它们；格子空着时每回合减 1 层。望风而逃只传混乱和动摇。'],
   ['v2.6.29','手牌像握在手里一样排成扇形，牌多时叠得更密，每张牌的版面都是完整的，鼠标移上去会抽出一截。手机上升级牌的星也挂在费用圆圈的下面，像一枚勋章；战场上小部队的数字不再超出色块。'],
   ['v2.6.28','汀泗桥盟友多借一张乘乱，贺胜桥盟友借出咸宁那部战地电话。贺胜桥吴佩孚的本部兵力 67 → 54，让仗的长短和以前一样。'],
@@ -3135,7 +3146,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>章节与调令</b>：现在只有第一章，从广宁打到南京，共十四仗，按调令依次打。打输了，本章就失败，从头重来；身上有新兵花名册时，可以用掉一份重新集结，接着打。</p>
 <p><b>大地图</b>：点一下地图预览路线，再点一次同一处出发；拖动地图可以看全国。红边以内是我们的地盘，可以随便走；蓝边是下一个战场，走进那里就开战；别处没有命令不能去。打完广宁，主城在肇庆启用，有火车站的地方可以坐车来回。粮站一次性给银元。</p>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整：打完仗兵力不会自己恢复，要到地图上的野战医院去。</p>
-<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUP0}，根据地每扩建一次加 1（最多扩建 ${HQ_LV} 次），场上带后勤的部队每回合再加补给。每回合开始时把手牌补到「补牌数」：补牌数是 ${HAND_N} 张，抽牌堆每多 ${PILE_STEP} 张（从 ${PILE_STEP*2} 张起）加 1；回合中途抽的牌不受它限制。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也算在补牌数里。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。${helpFoeHTML()}</p>
+<p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUP0}，根据地每扩建一次加 1（最多扩建 ${HQ_LV} 次），场上带后勤的部队每回合再加补给。每回合开始时把手牌补到「补牌数」：补牌数是 ${HAND_N} 张，抽牌堆每多 ${PILE_STEP} 张（从 ${PILE_STEP*2} 张起）加 1；回合中途抽的牌不受它限制。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也算在补牌数里。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。我方前排被消灭时，后排的近战部队顶上。${ENTRY.t}近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。${helpFoeHTML()}</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
 <p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，上面只记数，不认哪个部队：抽到以后像别的命令牌一样选一个目标打出（选前排敌军、我方部队或格子，看记的是什么状态；给林彪、敌方将领或补给的不用选），记的状态就落在选中的目标上。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：每个战术的「总攻」有自己的算法，写在牌上：有的数每条战线上我方的状态和对面敌军的状态凑成几对；有的不管层数，数两边都有状态的战线有几条；有的数这样的战线相邻连成的最长一段；有的要对面敌军同时有两种状态才凑齐一套；有的数身上有状态、同一条战线上又有我方状态的敌军有几个。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线不算，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 ${ZG_COST} 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。每场战斗的友军会带来这一场用的战术，只在这一场生效。林彪每次晋升兵力上限 +${LV_HP}，并在三个随机的战术里学会一个，之后每场都生效：只从自己还没学会、输入状态都已经在打过的仗里见过的战术里挑。能学的不到三个时有几个列几个，只有一个就直接学会。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
@@ -3721,12 +3732,12 @@ function spawnOne(B){if(B.once&&B.seqI>=B.seq.length)return;const id=B.seq[B.seq
  const aim=aimLanes(B,MON[id]),inL=a=>aim?a.filter(i=>aim.includes(LN(i))):a;
  let front=[0,1,2,3,4].filter(i=>!B.e[i]),back=[5,6,7,8,9].filter(k=>!B.e[k]);let i;
  const aimed=aim&&(inL(front).length||inL(back).length);if(aimed){front=inL(front);back=inL(back)}
- const first=MON[id].rng||MON[id].rear?[back,front]:[front,back];if(first[0].length)i=pick(first[0]);else if(first[1].length)i=pick(first[1]);else return;
+ const first=ENTRY.row(MON[id])==='back'?[back,front]:[front,back];if(first[0].length)i=pick(first[0]);else if(first[1].length)i=pick(first[1]);else return;
  const u=MON[id].mass?massUnit(id):mkUnit(id,1);u.L=LN(i);u.ci=i;B.e[i]=u;log(`${u.n}${aimed?'寻敌，':''}进入第 ${LN(i)+1} 线${RW(i)?'后排':''}${aimed?'，对着我方攻击最高的部队':''}${enterNote(u,i,MON[id].charge)}。`)}
 // n units of the massed unit's kind, each made (and scaled) as one, merged into one card; a massed card is a mid unit (v2.4.32: its
 // attack is the mid attack, its 兵力 the sum)
 function massUnit(id){const d=MON[id],P=[...Array(d.mass)].map(()=>mkUnit(d.of,1)),u=P[0];u.id=id;u.n=d.n;u.atk=monStats(d,1).atk;u.hp=u.maxHp=P.reduce((a,x)=>a+x.hp,0);return u}
-// The rule (menu.js): 前排被消灭时，后排的近战部队顶上. lanes: only those lanes (our side: where a front unit was just destroyed), so a
+// The rule (menu.js) for our side: 前排被消灭时，后排的近战部队顶上 (the enemy's side moves on its own turn, ENTRY). lanes: only those lanes (our side: where a front unit was just destroyed), so a
 // melee unit the player put in the back of an empty lane stays there (v2.6.26: it used to be moved to the front at once).
 function stepUp(row,lanes){for(let L=0;L<5;L++)if((!lanes||lanes.includes(L))&&!row[L]&&row[L+5]&&ADV(row[L+5])){row[L]=row[L+5];row[L+5]=null;if(row[L].mon){row[L].L=L;row[L].ci=L}}}
 function startTurn(beat){
@@ -3773,11 +3784,11 @@ function playSpell(i,t){const B=S.battle;if(isSkill(B.hand[i]))return useSkillOn
  render();if(c.hitFx&&B.e[t])fxHit(B.e[t],'e',c.hitFx);return true}
 
 // ---------- death and the end ----------
-function killFoe(B,i){const u=B.e[i],fr=[];B.e.forEach((x,k)=>{if(x===u){B.e[k]=null;if(k<5)fr.push(k)}});scOf(B).kills++;log(`第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}被消灭。`);
+function killFoe(B,i){const u=B.e[i];B.e.forEach((x,k)=>{if(x===u)B.e[k]=null});scOf(B).kills++;log(`第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}被消灭。`);
  Object.keys(AURA).forEach(k=>{const A=AURA[k],D=A.death,m=auraN(B,k);if(!D||!m)return;const nx=nearestFoe(B,LN(i)),nm=AURA[k].n;let rest=0;const moved=[];
   A.sts.forEach(s=>{let n=stN(u,s);if(!n)return;n=Math.max(1,Math.round(n*m/D.div));if(nx){addSt(nx,s,n,u.d[s]);moved.push(`${ST[s].n} ${n}`)}else rest+=n});
   if(moved.length){B.fired[k]=(B.fired[k]||0)+1;log(`${nm}：${moved.join('、')}传给第 ${LN(B.e.indexOf(nx))+1} 线的${nx.n}。`)}
-  const r=Math.floor(rest/D.rest.div);if(r){addSt(B.cmd,D.rest.st,r,1);log(`${nm}：场上没有敌军，${B.cmd.n}的${ST[D.rest.st].n} +${r}。`)}});stepUp(B.e,fr)}
+  const r=Math.floor(rest/D.rest.div);if(r){addSt(B.cmd,D.rest.st,r,1);log(`${nm}：场上没有敌军，${B.cmd.n}的${ST[D.rest.st].n} +${r}。`)}})}
 // An attack that breaks through: of the statuses it would have put on its target (miss: [status, n]), every div stacks make one
 // next-turn status on the enemy commander while an aura with miss is on the board.
 function auraMiss(B,miss){Object.keys(AURA).forEach(k=>{const A=AURA[k],M=A.miss;if(!M||!auraN(B,k))return;const sum=miss.filter(([s])=>A.sts.includes(s)).reduce((a,[,n])=>a+n,0);if(!sum)return;
@@ -3954,12 +3965,12 @@ async function endTurn(){
    if(!G.sim){render();await sleep(240)}}}
  unAnim();
  if(checkEnd())return;
- // the enemy moves: a melee enemy in the back row of a lane whose front is free steps up (the enemy's own move, never on a card of ours)
- stepUp(B.e);
  // enemy attacks: each front enemy hits our front unit in its lane, or 林彪 if the lane is empty
  if(B.boss&&bossDmg(B)>0){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);await cmdFire('heavy');const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
  else if(!B.boss&&B.turn%2===0&&shotDmg(B)>0){castBanner(B,'💥','敌军放冷枪');await cmdFire('rifle');const hd=hitHero(B,shotDmg(B));log(`敌军放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
- for(let L=0;L<5&&!B.over;L++)for(const ei of [L,L+5]){const e=B.e[ei];if(!e||e.hp<=0||e.sick||B.over)continue;const r=RNG(e);if(!hitsFrom(e,ei))continue;const raw=effAtk(e),ui=tgtIdx(B.p,L,r),u=ui>=0?B.p[ui]:null;await anim(e,u,'e');if(B.over)return;
+ for(let L=0;L<5&&!B.over;L++)for(const ei of [L,L+5]){const e=B.e[ei];if(!e||e.hp<=0||e.sick||B.over)continue;const r=RNG(e);
+  // ENTRY: an awake melee enemy in the back of a lane whose front is free walks up, and that is its turn
+  if(ei>=5&&!B.e[L]&&ADV(e)){B.e[L]=e;B.e[ei]=null;e.L=L;e.ci=L;log(`第 ${L+1} 线后排的${e.n}走上前排（下回合开始攻击）。`);if(!G.sim){render();await sleep(160)}continue}if(!hitsFrom(e,ei))continue;const raw=effAtk(e),ui=tgtIdx(B.p,L,r),u=ui>=0?B.p[ui]:null;await anim(e,u,'e');if(B.over)return;
   if(stN(e,'bw'))[L-1,L+1].forEach(x=>{const ne=x>=0&&x<5?B.e[x]:null;if(ne&&ne!==e&&ne.hp>0){hurt(ne,stN(e,'bw'));log(`混乱：第 ${L+1} 线的${e.n}误伤第 ${x+1} 线的${ne.n}，${stN(e,'bw')} 点。`)}});
   aoeHit(B,e,L,raw,r);
   if(u){const d=Math.max(0,raw-posHit(B,ui,raw,e)-stN(u,'hd'));hurt(u,d);if(d)log(`${e.n}（第 ${L+1} 线）打中${ui>=5?'后排的':''}${u.n}，减员 ${d}。`);
@@ -4011,10 +4022,10 @@ const pendOn=x=>e=>e[1]===x&&!['J','K','cmd','sup'].includes(e[0]);
 function chips(e){return Object.keys(e.st||{}).filter(k=>ST[k]&&e.st[k]).map(k=>`<span class="chip ${ST[k].g?'g':'b'}"><i class="zg">${SYMG[k]||ST[k].s}</i>${e.st[k]}</span>`).join('')}
 function popsHTML(u){if(!u.pops||!u.pops.length)return '';const now=Date.now();u.pops=u.pops.filter(p=>now-p.at<(p.dur||1300));if(!u.pops.length)return '';const h=u.pops.slice(-3).map(p=>`<span class="pop pop-${p.k}" style="animation-delay:-${now-p.at}ms">${p.t}</span>`).join('');return `<span class="pops">${h}</span>`}
 // What it will do, never cut off: fitIntent takes the shorter words where a cell is too narrow for the full ones
-const intentHTML=(full,short)=>`<span class="intent" data-s="${esc(short)}">${esc(full)}</span>`,WAITS=intentHTML('下回合开始攻击','下回合攻击'),FRONTW=intentHTML('走到前排才攻击','到前排才攻击');
+const intentHTML=(full,short)=>`<span class="intent" data-s="${esc(short)}">${esc(full)}</span>`,WAITS=intentHTML('下回合开始攻击','下回合攻击'),FRONTW=intentHTML('走到前排才攻击','到前排才攻击'),UPW=intentHTML('走上前排','上前排');
 // When a unit that has just entered attacks, in the words of the battle log; '' for a unit that never attacks.
 const enterNote=(u,i,charge)=>!hitsFrom(u,i)?'（走到前排才攻击）':charge?'，冲锋，本回合就会攻击':'（下回合开始攻击）';
-function intentOf(u,i){const B=S.battle,r=RNG(u);if(!hitsFrom(u,i))return FRONTW;const ti=tgtIdx(B.p,LN(i),r),t=ti>=0?B.p[ti]:null,a=effAtk(u);
+function intentOf(u,i){const B=S.battle,r=RNG(u);if(!hitsFrom(u,i))return u.mon&&!B.e[LN(i)]&&!u.sick?UPW:FRONTW;const ti=tgtIdx(B.p,LN(i),r),t=ti>=0?B.p[ti]:null,a=effAtk(u);
  if(!t)return intentHTML(`打${heroName()} ${a} 点`,`打${heroName()} ${a} 点`);const n=Math.max(0,a-stN(B.ln[ti],'pos')-stN(t,'hd'));return intentHTML(`打${boardN(t)} ${n} 点`,`打部队 ${n} 点`)}
 const restU=u=>u.sick&&(u.mon||!(CARDS[u.cid||u.id]||{}).noAtk);// waits a turn before it attacks
 function crHTML(u,e,i){if(!u)return '';const atk=effAtk(u);
