@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.30</title>
+<title>中国内战 v2.6.31</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.30';
+const VERSION='v2.6.31';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -3054,7 +3054,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.30','压制和溃乱改为留在敌方格子里：敌军被消灭或顶上前排后，这些状态不跟着消失，下一个站进这一格的敌军就有它们；格子空着时每回合减 1 层。望风而逃只传混乱和动摇。'],
+const CHANGELOG=[['v2.6.31','修正：火力封锁·扩大战果打在后排敌军身上时，那个敌军不再自己走到前排。敌军只在前排被消灭时、或者在敌方行动时才往前顶，打出我方的牌不会让敌军移动。'],
+  ['v2.6.30','压制和溃乱改为留在敌方格子里：敌军被消灭或顶上前排后，这些状态不跟着消失，下一个站进这一格的敌军就有它们；格子空着时每回合减 1 层。望风而逃只传混乱和动摇。'],
   ['v2.6.29','手牌像握在手里一样排成扇形，牌多时叠得更密，每张牌的版面都是完整的，鼠标移上去会抽出一截。手机上升级牌的星也挂在费用圆圈的下面，像一枚勋章；战场上小部队的数字不再超出色块。'],
   ['v2.6.28','汀泗桥盟友多借一张乘乱，贺胜桥盟友借出咸宁那部战地电话。贺胜桥吴佩孚的本部兵力 67 → 54，让仗的长短和以前一样。'],
   ['v2.6.27','只供查看的卡牌不再像按钮：鼠标移上去、点下去都不会变色，也不会被键盘选中；能点的卡牌照旧。窄屏上，建筑里的两张卡牌改为上下排列，不再互相遮住，也不再盖住「操练一张」。'],
@@ -3772,11 +3773,11 @@ function playSpell(i,t){const B=S.battle;if(isSkill(B.hand[i]))return useSkillOn
  render();if(c.hitFx&&B.e[t])fxHit(B.e[t],'e',c.hitFx);return true}
 
 // ---------- death and the end ----------
-function killFoe(B,i){const u=B.e[i];B.e.forEach((x,k)=>{if(x===u)B.e[k]=null});scOf(B).kills++;log(`第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}被消灭。`);
+function killFoe(B,i){const u=B.e[i],fr=[];B.e.forEach((x,k)=>{if(x===u){B.e[k]=null;if(k<5)fr.push(k)}});scOf(B).kills++;log(`第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}被消灭。`);
  Object.keys(AURA).forEach(k=>{const A=AURA[k],D=A.death,m=auraN(B,k);if(!D||!m)return;const nx=nearestFoe(B,LN(i)),nm=AURA[k].n;let rest=0;const moved=[];
   A.sts.forEach(s=>{let n=stN(u,s);if(!n)return;n=Math.max(1,Math.round(n*m/D.div));if(nx){addSt(nx,s,n,u.d[s]);moved.push(`${ST[s].n} ${n}`)}else rest+=n});
   if(moved.length){B.fired[k]=(B.fired[k]||0)+1;log(`${nm}：${moved.join('、')}传给第 ${LN(B.e.indexOf(nx))+1} 线的${nx.n}。`)}
-  const r=Math.floor(rest/D.rest.div);if(r){addSt(B.cmd,D.rest.st,r,1);log(`${nm}：场上没有敌军，${B.cmd.n}的${ST[D.rest.st].n} +${r}。`)}})}
+  const r=Math.floor(rest/D.rest.div);if(r){addSt(B.cmd,D.rest.st,r,1);log(`${nm}：场上没有敌军，${B.cmd.n}的${ST[D.rest.st].n} +${r}。`)}});stepUp(B.e,fr)}
 // An attack that breaks through: of the statuses it would have put on its target (miss: [status, n]), every div stacks make one
 // next-turn status on the enemy commander while an aura with miss is on the board.
 function auraMiss(B,miss){Object.keys(AURA).forEach(k=>{const A=AURA[k],M=A.miss;if(!M||!auraN(B,k))return;const sum=miss.filter(([s])=>A.sts.includes(s)).reduce((a,[,n])=>a+n,0);if(!sum)return;
@@ -3784,7 +3785,7 @@ function auraMiss(B,miss){Object.keys(AURA).forEach(k=>{const A=AURA[k],M=A.miss
 function cleanup(noEnd){const B=S.battle;
  for(let i=0;i<10;i++){const u=B.e[i];if(u&&u.hp<=0)killFoe(B,i)}
  const gone=[];for(let i=0;i<10;i++){const u=B.p[i];if(u&&u.hp<=0){B.p[i]=null;if(i<5)gone.push(i);scOf(B).lost++;log(`第 ${LN(i)+1} 线的${u.n}被打散，撤下去整补，这张牌进入弃牌堆。`);B.disc.push(u.cid)}}
- stepUp(B.e);stepUp(B.p,gone);
+ stepUp(B.p,gone);
  if(!noEnd)checkEnd()}
 /* ================= CARD PICTURES =================
    Matchbox-label woodcuts, cut by game/print/build.js into static/print. A card has up to two pictures: wide (200x110) for
@@ -3949,10 +3950,12 @@ async function endTurn(){
    effs=effs.concat(fxOf((CARDS[a.cid]||{}).onAtk||{},{B,u:a,at:cellOf(a),L,T:t}).out.map(([st,x,n])=>[st,x,n,0,a.n]));
    B.hit={a:a.cid||a.id,t:t.id,L,ya:stN(t,'ya'),back:ti>=5};const d=hurt(t,hit);log(`${a.n}（第 ${L+1} 线）打中${ti>=5?'后排的':''}${t.n}，减员 ${d}${stN(t,'ya')?`（含压制 ${stN(t,'ya')}）`:''}。`);
    if(r!=='r'&&t.hp>0){const raw=effAtk(t),cd=Math.max(0,raw-posHit(B,cellOf(a),raw,t)-stN(a,'hd'));if(cd){if(!G.sim){render();await sleep(200)}await anim(t,a,'e');hurt(a,cd);log(`${t.n}反击，${a.n}减员 ${cd}。`)}}
-   B.pend.push(...effs);if(t.hp<=0){killFoe(B,ti);stepUp(B.e)}
+   B.pend.push(...effs);if(t.hp<=0){killFoe(B,ti)}
    if(!G.sim){render();await sleep(240)}}}
  unAnim();
  if(checkEnd())return;
+ // the enemy moves: a melee enemy in the back row of a lane whose front is free steps up (the enemy's own move, never on a card of ours)
+ stepUp(B.e);
  // enemy attacks: each front enemy hits our front unit in its lane, or 林彪 if the lane is empty
  if(B.boss&&bossDmg(B)>0){const dmg=bossDmg(B);castBanner(B,'💥',`${B.cmd.n}开炮`);await cmdFire('heavy');const hd=hitHero(B,dmg);log(`${B.cmd.n}开炮：林彪的本部减员 ${hd}。`);if(checkEnd())return}
  else if(!B.boss&&B.turn%2===0&&shotDmg(B)>0){castBanner(B,'💥','敌军放冷枪');await cmdFire('rifle');const hd=hitHero(B,shotDmg(B));log(`敌军放冷枪，林彪的本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return}
@@ -3960,9 +3963,9 @@ async function endTurn(){
   if(stN(e,'bw'))[L-1,L+1].forEach(x=>{const ne=x>=0&&x<5?B.e[x]:null;if(ne&&ne!==e&&ne.hp>0){hurt(ne,stN(e,'bw'));log(`混乱：第 ${L+1} 线的${e.n}误伤第 ${x+1} 线的${ne.n}，${stN(e,'bw')} 点。`)}});
   aoeHit(B,e,L,raw,r);
   if(u){const d=Math.max(0,raw-posHit(B,ui,raw,e)-stN(u,'hd'));hurt(u,d);if(d)log(`${e.n}（第 ${L+1} 线）打中${ui>=5?'后排的':''}${u.n}，减员 ${d}。`);
-   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}}
+   if(r!=='r'&&u.hp>0){const cd=effAtk(u)+stN(e,'ya');if(cd>0){if(!G.sim){render();await sleep(200)}await anim(u,e,'p');hurt(e,cd);log(`${u.n}反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}}
   else if(raw>0){const hd=hitHero(B,raw);log(`第 ${L+1} 线没有我方部队，${e.n}打到林彪，本部减员 ${hd}${hsunNote(B)}。`);if(checkEnd())return;
-   if(r!=='r'){const cd=CNTR()+stN(B.hst,'J')+stN(e,'ya');hurt(e,cd);fxCounter(e,'e');log(`林彪的本部反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei);stepUp(B.e)}}}
+   if(r!=='r'){const cd=CNTR()+stN(B.hst,'J')+stN(e,'ya');hurt(e,cd);fxCounter(e,'e');log(`林彪的本部反击，${e.n}减员 ${cd}${stN(e,'ya')?`（含压制 ${stN(e,'ya')}）`:''}。`);if(e.hp<=0){killFoe(B,ei)}}}
   if(!G.sim){render();await sleep(220)}}
  unAnim();cleanup(true);if(checkEnd())return;
  B.e.forEach(u=>{if(u)u.lunge=null});B.p.forEach(u=>{if(u)u.lunge=null});
