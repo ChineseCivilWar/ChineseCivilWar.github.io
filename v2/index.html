@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.5.20</title>
+<title>中国内战 v2.6.0</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -446,36 +446,7 @@ button.mini{padding:1px 6px;font-size:12px;min-height:0;line-height:1.4}
 .combobanner,.castfx{position:fixed!important;z-index:1000!important;white-space:normal!important;max-width:min(92vw,760px);text-align:center;line-height:1.25;box-sizing:border-box}
 .combobanner{top:46%!important}
 .castfx{top:34%!important}
-/* Save slots on the title screen */
-.slots{display:flex;flex-direction:column;gap:6px;margin:12px auto;max-width:560px;text-align:left}
-.slot-row{display:flex;align-items:center;gap:6px;background:#0006;border:1px solid #ffffff22;padding:6px 8px}
-.slot-n{flex:1;display:flex;flex-direction:column;min-width:0}
-.slot-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slotin{width:100%;box-sizing:border-box;font-size:18px;padding:8px 10px;border-radius:0;border:1px solid #999;background:#fff;color:#222}
-.slot-n .small{color:#e6dccb!important}
-/* The title screen never scrolls because of its saves: the list takes the height that is left and scrolls by itself, so the name of the game
-   and the buttons stay in place. On a short screen the list gets its room from the pictures and the introduction; one or two saves are never cut. */
-#app>.title:has(.slots){display:flex;flex-direction:column}
-.title:has(.slots)>div{margin:auto;max-width:100%;min-height:0;display:flex;flex-direction:column}
-.title-top,.title-end{flex:none}
-.title .slots{flex:none;width:100%;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
-.title .slot-row{flex:none}
-.title:has(.slot-row:nth-child(3)) .slots{flex-shrink:1;min-height:150px}
-.title .ver{margin:4px auto 0!important}
-@media(max-height:900px){.title:has(.slot-row:nth-child(3)) .banners{display:none}}
-@media(max-width:600px) and (max-height:900px){.title:has(.slot-row:nth-child(3)) .title-top>p:not(.ver){display:none}}
-@media(max-height:760px){.title:has(.slots) .banners{display:none}}
-@media(max-height:700px){.title:has(.slots) .title-top>p:not(.ver){display:none}}
-/* A phone on its side: the list stands beside the name and the buttons. */
-@media(max-height:600px) and (min-width:640px){
- #app>.title:has(.slots){padding:8px 12px}
- .title:has(.slots)>div{flex:1 1 0;width:100%;margin:0;display:grid;grid-template:1fr auto auto 1fr/minmax(0,1fr) minmax(0,1.2fr);column-gap:16px}
- .title:has(.slots) .title-top{grid-area:2/1}.title:has(.slots) .title-end{grid-area:3/1}
- .title .slots{grid-area:1/2/-1/3;align-self:center;max-height:100%;max-width:none;min-height:0!important;margin:0}
- .title:has(.slots) h1{font-size:44px}
- .title:has(.slots) .banners,.title:has(.slots) .title-top>p:not(.ver){display:none}
- .title:has(.slots) .title-end button{padding:6px 10px;font-size:14px}
-}
 
 .card .allytag{right:6px}
 /* Symbol language: compact (hand) cards show glyphs instead of text. */
@@ -687,7 +658,6 @@ button:not(.card,.mini,.box,.mlabel)::before{content:'';position:absolute;inset:
 button.pri:not(.card,.mini,.box,.mlabel){--ink-c:#a81f12;--frame:var(--stamp-red)}
 button:not(.card,.mini,.box,.mlabel):hover:not(:disabled){background:#fffbee}
 @media(max-width:700px){button:not(.card,.mini,.box,.mlabel){padding:8px 11px;letter-spacing:0}.side button[data-a=endTurn]{padding:8px 4px;white-space:nowrap}}
-.title .mutebtn{margin-left:0;justify-content:center}
 button:not(.card,.mini,.box,.mlabel):active:not(:disabled){top:1px;box-shadow:0 0 2px #0004}
 /* choosing one of several: rows of a printed form with a box to tick (formHTML in map_actions.js) */
 .form{border:16px solid transparent;border-image:var(--form-edge) 16 round;margin:12px 0;position:relative;text-shadow:0 0 1.5px #3a302855}
@@ -1025,6 +995,132 @@ body[data-busy="1"],body[data-busy="1"] *{cursor:var(--c-wait1)!important}body[d
 
 /* the chapter's scores are a sheet of paper on the dark last page */
 .title .scorecard,.title .scorecard p{color:var(--ink)}.title .story .speaker{color:#e8745f}.title .story .role{color:#c9b896}
+/* ================= MAIN MENU (mainmenu.js) =================
+   The map fills the window; on it lie the name of the game as a matchbox label, 继续 as a ticket, and sheets of paper for saves, settings and a
+   new game. mmShape() gives .mm its class from the size of the window: side (panels at the left) with wide, huge or low and flat (a phone on
+   its side), or tall (panels above and below) with big or phone. Everything is reached by touch; nothing waits for a mouse to hover. */
+.mmwrap{position:fixed;inset:0;z-index:0;background:#e9d6b0;overflow:hidden}
+.mmwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.mmveil.off{opacity:0;transition:opacity .4s}
+.mm{--key:#1f1814;--paper2:#f1e3bf;--stamp:#c23a22;position:fixed;inset:0;z-index:1;overflow:hidden;font-size:17px;line-height:1.5;text-align:left;color:var(--ink)}
+.mm *{box-sizing:border-box;min-width:0}
+.mm button{padding:8px 18px;min-height:46px;font-size:17px;text-align:center;white-space:nowrap;touch-action:manipulation}
+.mm button:focus-visible,.mm input:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
+.mm input{font:500 18px/1.3 var(--t-print);width:100%;padding:8px 10px;min-height:46px;border:2px solid var(--key);border-radius:0;background:#fffaf0;color:#222}
+.mmrow{display:flex;gap:10px}
+.mmrow button{flex:1 1 0;padding-left:8px;padding-right:8px}
+
+.mmmenu{position:absolute;left:36px;top:0;bottom:0;width:384px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.mmfoot{display:flex;flex-direction:column;gap:12px}
+.mm .mmcorner{position:absolute;width:96px;right:20px;top:18px}
+.mmver{position:absolute;right:20px;bottom:10px;margin:0;font-size:14px}
+.mmnote{margin:0;padding:7px 12px;font-size:15px;line-height:1.45;background:#fbf3dc;border-left:7px solid var(--stamp);box-shadow:0 2px 5px #0004}
+/* the label: a margin of paper, a black rule, a hairline, one block of red */
+.mmlabel{background:var(--paper2);padding:5px;box-shadow:0 2px 7px #0006;transform:rotate(-1.1deg)}
+.mmlabel>div{border:3px solid var(--key);padding:2px}
+.mmlabel h1{margin:0;padding:15px 4px 9px;background:var(--stamp);color:var(--paper2);font-size:84px;line-height:1;white-space:nowrap;text-align:center}
+.mmlabel p{margin:2px 0 0;padding:9px 4px 8px;background:var(--key);color:var(--paper2);font-size:19px;line-height:1;letter-spacing:.06em;text-align:center}
+/* the ticket: his face, what has been taken, what comes next */
+.mm button.mmgo{display:block;width:100%;min-height:0;padding:5px;background:var(--paper2);color:var(--ink);text-align:left;white-space:normal;letter-spacing:0;box-shadow:0 2px 7px #0006}
+.mm button.mmgo::before,.mm button.mmpick::before,.mm button.mmshade::before{content:none}
+.mmgo-in{display:flex;align-items:stretch;border:3px solid var(--key)}
+.mmface{flex:none;width:104px;background:#e9b89c url(static/portraits/linbiao-small.svg) 50% 100%/cover no-repeat;border-right:3px solid var(--key)}
+.mmtxt{flex:1 1 auto;display:block;padding:9px 12px 10px 14px}
+.mmgo b{display:block;font:500 34px/1.1 var(--t-head);color:#a81f12;letter-spacing:.06em}
+.mmgo i{display:block;font-style:normal;font-size:17px;line-height:1.35;margin-top:3px}
+.mmgo small{display:flex;gap:12px;font-size:14px;line-height:1.4;color:var(--mute);margin-top:2px;white-space:nowrap}
+.mmgo small span{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.mmgo small time{flex:none}
+.mmticks{display:flex;gap:3px;margin-top:7px}
+.mmticks u{flex:1 1 0;height:9px;border:1.5px solid var(--key);background:#fbf3dc;text-decoration:none}
+.mmticks u.on{background:var(--stamp)}
+
+/* sheets */
+.mmsheet{position:absolute;left:24px;top:20px;bottom:20px;width:500px;display:flex;flex-direction:column;background:#f6ead0;border:3px solid var(--key);outline:5px solid var(--paper2);box-shadow:0 4px 16px 6px #0005}
+.mmhead{flex:none;display:flex;align-items:center;gap:12px;padding:10px 12px 8px 18px;border-bottom:2px solid var(--key)}
+.mmhead h2{flex:1 1 auto;margin:0;font-size:30px;line-height:1.2;color:var(--ink)}
+.mmbody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mmnew,.mmside{bottom:auto;max-height:calc(100% - 40px)}
+.mmnew .mmbody,.mmside .mmbody{flex:0 1 auto}
+.mmside{left:auto;right:24px;width:440px}
+.mm button.mmshade{position:absolute;inset:0;width:100%;padding:0;background:#1f181466;box-shadow:none;cursor:default}
+.mmpad{padding:14px 18px 18px}
+.mmpad p{margin:0 0 12px;font-size:19px;line-height:1.65}
+.mmpad label{display:block;font-size:16px;margin:4px 0 5px}
+.mmpad .mmrow{margin-top:14px}
+.mmsave{border-bottom:1px solid var(--line)}
+.mmsave.on{background:#fbf3dc;box-shadow:inset 7px 0 0 var(--stamp)}
+.mm button.mmpick{display:block;width:100%;min-height:0;padding:10px 16px 11px 20px;background:none;color:var(--ink);text-align:left;white-space:normal;letter-spacing:0;box-shadow:none}
+.mmpick span:not(.mmticks){display:flex;gap:10px;align-items:baseline}
+.mmpick b{flex:1 1 auto;font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mmpick time{flex:none;font-size:14px;color:var(--mute)}
+.mmpick em{display:block;font-style:normal;font-size:16px;line-height:1.4}
+.mmpick .mmticks{margin-top:5px}
+.mmsave .mmrow{padding:0 16px 13px 20px}
+.mmsave .mmrow .pri{flex:1.6 1 0}
+.mmedit{display:flex;gap:8px;padding:12px 16px 13px 20px}
+.mmedit input{flex:1 1 auto;width:auto}
+.mmedit button{flex:none;padding-left:12px;padding-right:12px}
+.mmset{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line)}
+.mmset:last-child{border-bottom:0}
+.mmset>span{flex:1 1 auto;font-size:18px}
+.mmset:not(.mmrow) button{flex:none;min-width:92px}
+.mmset small{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
+.mmcloud{flex-direction:column;align-items:flex-start}
+
+/* upright: tablets and phones */
+.tall .mmmenu{left:0;right:0;width:auto;max-width:600px;padding:20px;justify-content:flex-start}
+.tall .mmlabel{align-self:flex-start;width:296px}
+.tall .mmlabel h1{font-size:66px}
+.tall .mmfoot{position:absolute;left:20px;right:20px;bottom:22px}
+.tall .mmcorner{right:16px;top:16px}
+.tall .mmver,.low .mmver{display:none}
+.tall .mmsheet{left:12px;right:12px;width:auto;top:auto;bottom:12px;height:62%}
+.tall .mmside,.tall .mmnew{height:auto;max-height:calc(100% - 24px)}
+.big .mmsheet{max-width:620px;margin:0 auto}
+.phone .mmmenu{padding:16px}
+.phone .mmlabel{width:240px}
+.phone .mmlabel h1{font-size:52px;padding:11px 4px 7px}
+.phone .mmlabel p{font-size:15px;padding:7px 4px 6px}
+.phone .mmfoot{gap:10px;left:16px;right:16px;bottom:16px}
+.phone .mmgo b{font-size:30px}
+.phone .mmgo i{font-size:16px}
+.phone .mmface{width:88px}
+.phone .mmhead h2{font-size:26px}
+
+/* low: a phone on its side, a flat window */
+.low .mmmenu{left:20px;width:330px;gap:9px}
+.low .mmfoot{gap:9px}
+.low .mmnote{position:fixed;left:366px;right:126px;top:12px} /* there is no room for it above the ticket */
+.low .mmlabel h1{font-size:40px;padding:7px 4px 3px}
+.low .mmlabel p{font-size:15px;padding:5px 4px 4px}
+.flat .mmlabel p,.low .mmgo small{display:none}
+.low .mmgo b{font-size:26px}
+.low .mmgo i{font-size:15px;margin-top:1px}
+.low .mmtxt{padding:5px 10px 7px 12px}
+.low .mmface{width:80px}
+.low .mmticks{margin-top:5px}
+.low button{min-height:44px;padding-top:5px;padding-bottom:5px;font-size:16px}
+.low .mmcorner{right:14px;top:12px}
+.low .mmsheet{left:12px;top:10px;bottom:10px;width:430px}
+.low .mmside{left:auto;right:12px;bottom:auto}
+.low .mmnew{bottom:auto}
+.low .mmside,.low .mmnew{max-height:calc(100% - 20px)}
+.low .mmhead{padding-top:5px;padding-bottom:4px}
+.low .mmhead h2{font-size:24px}
+
+/* a large window */
+.huge .mmmenu{width:476px;gap:18px;left:48px}
+.huge .mmlabel h1{font-size:106px}
+.huge .mmlabel p{font-size:23px;padding:11px 4px 10px}
+.huge .mmfoot{gap:14px}
+.huge .mmface{width:132px}
+.huge .mmgo b{font-size:44px}
+.huge .mmgo i{font-size:21px}
+.huge .mmgo small{font-size:17px}
+.huge .mmmenu .mmrow button,.mm.huge .mmcorner{font-size:20px;min-height:56px}
+.mm.huge .mmcorner{width:120px}
+@media(prefers-reduced-motion:no-preference){.mm.in .mmsheet{animation:mmin .22s ease-out}@keyframes mmin{from{opacity:0;transform:translateY(14px)}}}
 
 /* written by print/cursors.py */
 :root{--c-arrow:url(static/cursors/arrow.png?b3c22c91) 3 3,default;--c-hand:url(static/cursors/hand.png?0b4db6ea) 16 26,pointer;--c-down:url(static/cursors/hand.png?0b4db6ea) 16 22,pointer;--c-grab:url(static/cursors/grab.png?99e49da0) 15 14,grab;--c-grabbing:url(static/cursors/grabbing.png?5e12969d) 15 14,grabbing;--c-wait1:url(static/cursors/wait1.png?b22577f4) 16 16,wait;--c-wait2:url(static/cursors/wait2.png?74683b5a) 16 16,wait;--c-wait3:url(static/cursors/wait3.png?81b8867c) 16 16,wait;--c-wait4:url(static/cursors/wait4.png?68dcbd77) 16 16,wait;--c-busy:url(static/cursors/busy.png?20b0a2cb) 3 3,progress;--c-no:url(static/cursors/no.png?b3af831d) 16 16,not-allowed;--c-text:url(static/cursors/text.png?2ecfd16a) 16 16,text;--c-cross:url(static/cursors/cross.png?05c5532d) 16 16,crosshair;--c-help:url(static/cursors/help.png?99485be8) 3 3,help}
@@ -1227,6 +1323,7 @@ const MapPencil=(make=>Object.assign(make(),{make}))(()=>{
  // a stroke is always smaller than the margin of 512 px that view.js prepares around the screen.
  function rings(o){if(o.rings)return o.rings;const S=STYLE[o.style],out=[];
   if(o.style==='clash'){const[us,them]=o.color.split(' ');o.lines=o.loops.map((run,loop)=>{const steps=clash(run,us,them),n=steps.length+2;steps.forEach((s,i)=>s.l.forEach(v=>out.push({...v,box:boxOf(v.p),loop,i,m:1,n})));const at=steps.map(s=>s.at);return at.length?[...at,at[at.length-1],at[at.length-1]]:[]});return o.rings=out}
+  if(o.style==='wash'){wash(o,(p,w,a,loop,i,n)=>out.push({p,w,a,box:boxOf(p),loop,i,m:1,n}));return o.rings=out}
   if(o.style==='fought'){fought(o,(p,w,a,color,loop,i,n)=>out.push({p,w,a,color,box:boxOf(p),loop,i,m:1,n}));return o.rings=out}
   o.loops.forEach((l,loop)=>{const n=l.length;if(n<3)return;const bare=o.bare&&o.bare[loop]||[];
    const nor=l.map((_,i)=>{const a=l[(i+n-1)%n],b=l[(i+1)%n],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/m,(b[0]-a[0])/m]});
@@ -1270,6 +1367,14 @@ const MapPencil=(make=>Object.assign(make(),{make}))(()=>{
     if(!cuts.length)return;const n=cuts.length+2,loop=lines.push([...cuts.map(c=>at(c[0])),at(cuts[cuts.length-1][1]),at(cuts[cuts.length-1][1])])-1;
     cuts.forEach(([s,e],i)=>{const h=hash(r,Math.round(s),k+52);add([at(s),at((s+e)/2),at(e)],1.9+.6*h,.42+.2*h,color,loop,i,n)})})});
   o.loops.forEach((l,j)=>{const loop=lines.push(l)-1,n=l.length;l.forEach((a,i)=>{const e=(i+1)%n;if(i%2||o.bare&&(o.bare[j][i]||o.bare[j][e]))return;const b=l[e],c=l[(i+2)%n];add([a,b,[b[0]+(c[0]-b[0])*.35,b[1]+(c[1]-b[1])*.35]],3.4,.9,them,loop,i,n)})})}
+ // Ground coloured all over, for a map seen from far off (the main menu): one pencil leaning one way, pressed harder here and lighter there.
+ // Rows of a lattice of the whole map, cut at places of their own, so that ground won later joins what is there.
+ function wash(o,add){const u=Math.cos(-.95),v=Math.sin(-.95),GAP=13,LEN=165,lines=o.lines=[],rows=new Map(),row=([x,y])=>y*u-x*v,along=([x,y])=>x*u+y*v;
+  o.loops.forEach(l=>l.forEach((a,i)=>{const b=l[(i+1)%l.length],c=row(a),d=row(b);if(c===d)return;for(let r=Math.ceil(Math.min(c,d)/GAP);r*GAP<Math.max(c,d);r++)(rows.get(r)||rows.set(r,[]).get(r)).push(along(a)+(along(b)-along(a))*(r*GAP-c)/(d-c))}));
+  [...rows].sort((a,b)=>a[0]-b[0]).forEach(([r,q])=>{q.sort((a,b)=>a-b);const cut=k=>(k+.55*hash(r,k,60)+hash(r,0,61))*LEN,at=(s,j)=>[s*u-(r*GAP+j)*v,s*v+(r*GAP+j)*u],l=[];
+   for(let i=0;i+1<q.length;i+=2){const from=q[i]-5,to=q[i+1]+5;for(let k=Math.floor(from/LEN)-2;cut(k)<to;k++){const s=Math.max(from,cut(k)-7),e=Math.min(to,cut(k+1)+7);if(e-s>4)l.push([s,e,k])}}
+   if(!l.length)return;const n=l.length+2,j=(k,s)=>(hash(r,k,s)-.5)*6,end=at(l[l.length-1][1],0),loop=lines.push([...l.map(c=>at(c[0],0)),end,end])-1;
+   l.forEach(([s,e,k],i)=>{const t=j(k,62);add([at(s,t),at((s+e)/2,t+j(k,63)),at(e,t+j(k,64))],4.4+3.4*hash(r,k,65),.28+.26*hash(r,k,66),loop,i,n)})})}
  // The arrow of a march, as on the sample map: hatched, with an outline, broad where it starts. The hatching is one repeating picture
  const hatches=new Map();
  function hatch(color){if(hatches.has(color))return hatches.get(color);const N=256,T=64,c=document.createElement('canvas');c.width=c.height=N;const q=c.getContext('2d');q.fillStyle=color;q.fillRect(0,0,N,N);const d=q.getImageData(0,0,N,N),W=N/T;
@@ -1301,8 +1406,10 @@ const MapTiles={
   return{lines:draw,under,relief,making}},
  // the worker's side. It gets the frontiers and roads once, a sheet of borders whenever they change, and a list of wanted tiles, nearest first
  work:function(MapPencil,kit){let K=null,desk=null,sheet=[],rev=-1,paper=null,first=null,coarse=null,want=[],busy=null;const kept=new Map(),rest=()=>new Promise(r=>setTimeout(r));
-  const load=async u=>{if(kept.has(u))return kept.get(u);const r=await fetch(u);if(!r.ok)throw new Error(r.status);const b=await createImageBitmap(await r.blob());kept.set(u,b);while(kept.size>24){const k=kept.keys().next().value;kept.get(k).close();kept.delete(k)}return b};
-  async function run(){if(busy)return;busy='';try{paper=await first;while(want.length){const t=want.shift();busy=t.k+'|'+rev+'|'+t.n;const img=t.url?await load(t.url).catch(()=>null):null,low=t.url&&!img?await coarse:null;if(t.url&&!img&&!low){postMessage({lost:t.k});busy='';continue}
+  // pictures are kept as promises, so that the next few can be on their way while one tile is drawn; the one asked for last is kept longest
+  const load=u=>{let p=kept.get(u);kept.delete(u);if(!p){p=(async()=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return createImageBitmap(await r.blob())})();p.catch(()=>{if(kept.get(u)===p)kept.delete(u)})}kept.set(u,p);
+   while(kept.size>24){const k=kept.keys().next().value;kept.get(k).then(b=>b.close(),()=>{});kept.delete(k)}return p};
+  async function run(){if(busy)return;busy='';try{paper=await first;while(want.length){const t=want.shift();busy=t.k+'|'+rev+'|'+t.n;want.slice(0,5).reverse().forEach(n=>{if(n.url)load(n.url).catch(()=>{})});const img=t.url?await load(t.url).catch(()=>null):null,low=t.url&&!img?await coarse:null;if(t.url&&!img&&!low){postMessage({lost:t.k});busy='';continue}
      // one canvas for all tiles: a new one each time would leave megabytes behind until the browser tidies up
      if(!desk||desk.width!==t.n)desk=new OffscreenCanvas(t.n,t.n);const at=rev,c=desk,j=K.making(c,t.x,t.y,sheet,paper,img,low);while(!j.next().done);const bmp=c.transferToImageBitmap();postMessage({k:t.k,rev:at,n:t.n,bmp},[bmp]);busy='';await rest()}}catch(e){postMessage({fail:String(e)})}busy=null}
   onmessage=({data:m})=>{if(m.spec){K=kit(MapPencil,m.spec);const once=u=>load(u).then(b=>{kept.delete(u);return b});first=once(m.paper);first.catch(()=>{});coarse=once(m.low).catch(()=>null)}
@@ -1320,7 +1427,7 @@ const WorldMap=(()=>{
  const PEN='MapPen,"Songti SC",serif';
  const spline=p=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;for(let k=0;k<8;k++){const t=k/8,f=q=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o};
  const trace=(ls,f,close)=>{const p=new Path2D();ls.forEach(l=>{l.forEach((q,i)=>i?p.lineTo(...f(q)):p.moveTo(...f(q)));if(close)p.closePath()});return p},geo=q=>[X(q[0]),Y(q[1])],cel=q=>[q[0]*CELL,q[1]*CELL];
- function create({font:FONT='',canvas,minimap=null,data,assets='static/map/',onTap=()=>{},insets=()=>[0,0,0,0]}){
+ function create({font:FONT='',canvas,minimap=null,data,assets='static/map/',onTap=()=>{},insets=()=>[0,0,0,0],zoom=null,wash=false,onPaint=null}){
   const url=typeof assets==='function'?assets:n=>assets+n,g=canvas.getContext('2d',{alpha:false}),grid=MapGrid.create(data),ac=new AbortController(),on=(e,t,f)=>e.addEventListener(t,f,{signal:ac.signal});
   const LAY=512;
   // roads, railways and borders in short pieces that know where they lie, so a tile draws only its own
@@ -1338,7 +1445,9 @@ const WorldMap=(()=>{
   const scr=(x,y)=>[(x-cam[0])*z+box[3]+vw()/2,(y-cam[1])*z+box[0]+vh()/2],wld=(x,y)=>[(x-box[3]-vw()/2)/z+cam[0],(y-box[0]-vh()/2)/z+cam[1]];
   let shown='';
   function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);w=r.width;h=r.height;if(!w||!h){w=0;return} // hidden: everything stands still and is kept
-   box=insets();const as=[w,h,dpr,box].join();if(as===shown){dirty();return}shown=as;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);z=Math.max(1,Math.min(1.5,Math.sqrt(vw()*vh())/789));if(minimap){const m=minimap.getBoundingClientRect();minimap.width=Math.round(m.width*dpr);minimap.height=Math.round(m.width*MH/MW*dpr)}redo();clamp();dirty()}
+   const was=box,mid=b=>[b[3]+(w-b[1]-b[3])/2,b[0]+(h-b[0]-b[2])/2];box=insets();const k=zoom?zoom(w,h):Math.max(1,Math.min(1.5,Math.sqrt(vw()*vh())/789)),as=[w,h,dpr,k].join();
+   // only a panel came or went: the ground on the screen stays where it is, and nothing is drawn anew
+   if(as===shown){const a=mid(was),b=mid(box);cam=[0,1].map(i=>cam[i]+(b[i]-a[i])/z);dirty();return}shown=as;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);z=k;if(minimap){const m=minimap.getBoundingClientRect();minimap.width=Math.round(m.width*dpr);minimap.height=Math.round(m.width*MH/MW*dpr)}redo();clamp();dirty()}
   const dirty=()=>{if(!raf&&!dead)raf=requestAnimationFrame(frame)};
   let last=0;
   function frame(t){raf=0;if(!w)return;const dt=Math.min(50,t-last);last=t;let more=false;
@@ -1390,7 +1499,7 @@ const WorldMap=(()=>{
    const t0=performance.now(),max=drag||walk||anim?5:9;let busy=false;[...jobs.keys()].forEach(k=>{if(!need.includes(k))jobs.delete(k)});
    for(const k of miss){if(worker&&!lost.has(k)||lay.has(k)&&!dated.has(k))continue;if(!jobs.has(k))jobs.set(k,making(k));const j=jobs.get(k);let r;do r=j.next();while(!r.done&&r.value!=='wait'&&performance.now()-t0<max);if(r.done){jobs.delete(k);keep(k,r.value);spare(need.length)}if(r.value!=='wait')busy=true;if(performance.now()-t0>=max)break}
    return busy||arrived.length>0}
-  function overview(){if(over)return over;const k=8,c=document.createElement('canvas');c.width=Math.ceil(MW/k);c.height=Math.ceil(MH/k);const q=c.getContext('2d',{alpha:false});q.fillStyle='#ead8b2';q.fillRect(0,0,c.width,c.height);q.setTransform(1/k,0,0,1/k,0,0);sheet.forEach(o=>{if(o.style==='clash')return;q.save();q.clip(o.path,'evenodd');q.globalAlpha=.3;q.strokeStyle=o.color;q.lineWidth=36;q.stroke(o.path);q.restore()});q.globalAlpha=1;if(ready(low)){q.globalCompositeOperation='multiply';q.drawImage(low,0,0,NX*TILE,NY*TILE)}return over=c}
+  function overview(){if(over)return over;const k=8,c=document.createElement('canvas');c.width=Math.ceil(MW/k);c.height=Math.ceil(MH/k);const q=c.getContext('2d',{alpha:false});q.fillStyle='#ead8b2';q.fillRect(0,0,c.width,c.height);q.setTransform(1/k,0,0,1/k,0,0);sheet.forEach(o=>{if(o.style==='clash')return;if(o.style==='wash'){q.globalAlpha=.24;q.fillStyle=o.color;q.fill(o.path,'evenodd');return}q.save();q.clip(o.path,'evenodd');q.globalAlpha=.3;q.strokeStyle=o.color;q.lineWidth=36;q.stroke(o.path);q.restore()});q.globalAlpha=1;if(ready(low)){q.globalCompositeOperation='multiply';q.drawImage(low,0,0,NX*TILE,NY*TILE)}return over=c}
   function paint(){if(!w)return;const u=dpr*z,[tx,ty]=scr(0,0).map(v=>Math.round(v*dpr)),[a,b]=wld(0,0),[c,d]=wld(w,h);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#e9d6b0';g.fillRect(0,0,canvas.width,canvas.height);
    const at=(v,t)=>Math.round(t+v*LAY*u);seen(0).forEach(k=>{const[x,y]=k.split('_').map(Number),X0=at(x,tx),Y0=at(y,ty),W=at(x+1,tx)-X0,H=at(y+1,ty)-Y0,t=lay.get(k);if(t){lay.delete(k);lay.set(k,t);g.drawImage(t,X0,Y0,W,H)}else g.drawImage(overview(),x*LAY/8,y*LAY/8,LAY/8,LAY/8,X0,Y0,W,H)});
    g.setTransform(u,0,0,u,tx,ty);
@@ -1398,7 +1507,8 @@ const WorldMap=(()=>{
    paths.forEach(marched);if(state.route)route();
    g.setTransform(dpr,0,0,dpr,0,0);const things=l=>l.forEach(t=>t.flag?banner(t.o,t.flag):mark(t.o,t.foe));paths.forEach(p=>{if(p.label){const[x,y]=scr(...p.end);name(p.label,x,y+22*UI,13,RED,1,'center')}});if(anim){const A=anim;things(A.still);fade=1-Math.min(1,A.spent/FADE);if(fade>0)things(A.old);fade=Math.max(0,Math.min(1,(A.spent-A.split*A.ms)/FADE));if(fade>0)things(A.fresh);fade=1}else if(page)things(page.things);flush();
    const p=stand();if(p){const[x,y,k]=p;MapIcons.draw(g,'flag',x,y,{dpr,size:UI,color:RED,text:state.hero.flag,k,bare:true});g.fillStyle=RED;g.beginPath();g.arc(x,y,4,0,7);g.fill()}
-   if(anim&&anim.tool){const T=anim.tool,e=T.kind==='eraser',[x,y]=scr(T.x,T.y),r=e?11:8;MapIcons.draw(g,T.kind,x+T.swing*r*.6+T.lift*8,y-T.swing*r-T.lift*14,{dpr,size:UI*(1+T.lift*.12),color:e?'':T.color})}}
+   if(anim&&anim.tool){const T=anim.tool,e=T.kind==='eraser',[x,y]=scr(T.x,T.y),r=e?11:8;MapIcons.draw(g,T.kind,x+T.swing*r*.6+T.lift*8,y-T.swing*r-T.lift*14,{dpr,size:UI*(1+T.lift*.12),color:e?'':T.color})}
+   if(onPaint){g.save();g.setTransform(dpr,0,0,dpr,0,0);onPaint(g,{w,h,dpr,scale:z,box,at:(lon,lat)=>scr(X(lon),Y(lat))});g.restore()}}
   // long marches of the past: a red dashed line with an arrow, its name at the head
   const marched=({path,end,from})=>{g.lineCap='round';g.lineJoin='round';g.setLineDash([]);g.strokeStyle='#f0e2c0b0';g.lineWidth=8;g.stroke(path);g.strokeStyle=g.fillStyle=RED;g.lineWidth=4;g.setLineDash([15,10]);g.stroke(path);g.setLineDash([]);const a=Math.atan2(end[1]-from[1],end[0]-from[0]);g.beginPath();[[0,15],[2.5,15],[-2.5,15]].forEach(([t,r],i)=>{const v=[end[0]+Math.cos(a+t)*r,end[1]+Math.sin(a+t)*r];i?g.lineTo(...v):g.moveTo(...v)});g.fill();g.lineCap='butt'};
   const hero=()=>walk?walk.now:state.hero&&[X(state.hero.lon),Y(state.hero.lat)];
@@ -1458,7 +1568,7 @@ const WorldMap=(()=>{
    const span=v=>{const b=[W,H,0,0];v.forEach((t,i)=>{if(t){const x=i%W,y=i/W|0;if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y<b[1])b[1]=y;if(y>b[3])b[3]=y}});return b};
    const at={};if(C)for(let i=0;i<C.length;i++){const k=C[i];if(k==='.')continue;const x=i%W,y=i/W|0,b=at[k]||(at[k]=[x,y,x,y,0]);if(gone(i))b[4]=Math.imul(b[4]^i,16777619)+1|0;if(x<b[0])b[0]=x;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y}
    if(f)Object.keys(f.colors).filter(k=>at[k]).forEach(k=>{const id=f.date+k+at[k];let l=outlines.get(id);if(!l){l=loops(o=>o.area>24||!cut(o,k),on(i=>C[i]===k&&!gone(i)),at[k]).map(l=>MapPencil.ground(l,f.colors[k],'land'));if(outlines.size>300)outlines.clear();outlines.set(id,l)}out.push(...l)});
-   loops(o=>o.area>16,on(i=>mine[i]),span(mine)).forEach(l=>out.push(MapPencil.ground(l,RED,'own')));
+   loops(o=>o.area>16,on(i=>mine[i]),span(mine)).forEach(l=>{if(wash)out.push(MapPencil.ground(l,RED,'wash'));out.push(MapPencil.ground(l,RED,'own'))});
    // the next target is marked only while it is fought for, on the ground of the side that still holds it; otherwise the map shows whole powers
    if(st.clash)loops(o=>o.area>16,on(i=>next[i]&&!held[i]),span(next)).forEach(l=>out.push(MapPencil.ground(l,RED+' '+st.foe,'fought')));
    return{sheet:runs.length?[...out.map(bared),MapPencil.ground(runs,RED+' '+st.foe,'clash')]:out}}
@@ -1519,7 +1629,7 @@ const WorldMap=(()=>{
    drawn(){const W=w,H=h,o=[];w=h=1e6;ruler=[];try{const s=stand();if(s){const b=MapIcons.box('flag',{size:UI,k:s[2],text:state.hero.flag});o.push({who:'林彪',kind:'hero',at:s,parts:[['flag',s[0]+b[0],s[1]+b[1],s[0]+b[2],s[1]+b[3]]]})}(page?page.things:[]).forEach(({o:m,flag,foe})=>{ruler=[];names=[];const[x,y]=scr(X(m.lon),Y(m.lat));g.save();if(flag)banner(m,flag);else mark(m,foe);g.restore();
      names.forEach(([t,x,y,s,c,b,al])=>{const l=word(t,s,c,b).W,a=x-(al==='right'?l:al==='center'?l/2:0);g.save();g.font=(b?'700 ':'')+s*UI+'px '+FONT;g.textBaseline='middle';g.textAlign='left';const k=g.measureText(t);g.restore();ruler.push([t,a-k.actualBoundingBoxLeft,y-k.actualBoundingBoxAscent,a+k.actualBoundingBoxRight,y+k.actualBoundingBoxDescent])});o.push({who:m.army||m.label||m.id||m.kind,kind:flag?'banner':m.kind,at:[x,y],parts:ruler})})}finally{w=W;h=H;ruler=null;names=[];dirty()}return o},
    camera:()=>({lon:LON0+cam[0]/PX,lat:LAT0-cam[1]/PY,scale:z}),hit,screen:(lon,lat)=>scr(X(lon),Y(lat)),get marching(){return !!walk},get painting(){return !!anim||queue.length>0},get settled(){return started&&!view.painting&&seen(0).every(k=>lay.has(k)&&!dated.has(k))},resize,redraw:dirty,
-   destroy(){dead=true;settle();if(worker)worker.terminate();if(walk){const k=walk;walk=null;k.done(false)}ac.abort();if(ro)ro.disconnect();cancelAnimationFrame(raf)}};
+   destroy(){dead=true;settle();if(worker)worker.terminate();if(walk){const k=walk;walk=null;k.done(false)}ac.abort();if(ro)ro.disconnect();cancelAnimationFrame(raf);lay.forEach(c=>c.close&&c.close());lay.clear();arrived.splice(0).forEach(m=>m.bmp.close())}};
   resize();return view}
  return{create}
 })();
@@ -1576,7 +1686,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.5.20';
+const VERSION='v2.6.0';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2531,7 +2641,6 @@ function buildBlock(b){if(!S.built)return '';
 const hqBuilt=()=>S&&S.built?(S.built.hq1?1:0)+(S.built.hq2?1:0):0;
 let delArm=null,renameId=null;
 function newSlotHTML(){const n=slotList().length+1;return `<h3>新游戏</h3><p class="small">给这个存档起个名字。新游戏会存到新的存档里，不会覆盖已有的存档。</p><input id="slotName" class="slotin" maxlength="20" placeholder="存档 ${n}"><div class="row" style="margin-top:10px"><button class="pri" data-a="newGo">开始</button><button data-a="closeModal">取消</button></div>`}
-function renameHTML(){return `<h3>存档改名</h3><input id="slotName" class="slotin" maxlength="20"><div class="row" style="margin-top:10px"><button class="pri" data-a="renameGo">保存</button><button data-a="closeModal">取消</button></div>`}
 function newGame(){S={screen:'faction',pick:'cpc'};MLOG=[];modal=null;sel=null;plan=null}
 // Cards granted by beating a chapter boss always carry over and take no pick slot.
 const BOSS_GIFTS=[];
@@ -2678,14 +2787,14 @@ function render(){if(G.sim)return;seeAll();
  else if(S.screen==='battle')h=battleHTML();
  else if(S.screen==='chapter')h=chapterHTML();
  else if(S.screen==='end')h=endHTML();
- const keep=app.querySelector('.mapscroll')?.scrollLeft,keepSlots=app.querySelector('.slots')?.scrollTop,keepSide=app.querySelector('.wside')?.scrollTop,keepPlaces=app.querySelector('.wplaces')?.open;
+ const keep=app.querySelector('.mapscroll')?.scrollLeft,keepSlots=app.querySelector('.mmlist')?.scrollTop,keepSide=app.querySelector('.wside')?.scrollTop,keepPlaces=app.querySelector('.wplaces')?.open;
  // Keep scroll positions when the same screen redraws (e.g. ticking a card), so the view does not jump to the top.
  const SCR=['.page','.modal .box','.bmain>.hand','.side>.log','.log.mlog','.tacpick'],se=document.scrollingElement;
  const same=G._rs&&G._rs.screen===(S&&S.screen)&&G._rs.modal===modal;const pos=same?{w:se?se.scrollTop:0,e:SCR.map(q=>{const x=app.querySelector(q);return x?[x.scrollTop,x.scrollLeft]:null})}:null;
  if(modal){try{hideTip();hideTip2()}catch(e){}}app.innerHTML=squashEmoji(heroize(h+(modal?`<div class="modal ${modal.dlg&&modal.dlg.talk?'talk':''}" data-a="closeBg">${modal.dlg&&modal.dlg.talk?modal():`<div class="box">${modal()}</div>`}</div>`:''),true));
  save();
  {const sc=app.querySelector('.mapscroll');if(sc&&keep)sc.scrollLeft=keep}
- {const l=app.querySelector('.slots');if(l&&keepSlots)l.scrollTop=keepSlots}
+ {const l=app.querySelector('.mmlist');if(l&&keepSlots)l.scrollTop=keepSlots}
  {const l=app.querySelector('.wside'),p=app.querySelector('.wplaces');if(p&&keepPlaces)p.open=true;if(l&&keepSide)l.scrollTop=keepSide} // the side panel stays as it is while a talk goes on
  try{fitCards();fitHand();const c=app.querySelector('.modal .cardmodal');if(c)c.closest('.bare')?fitTall(c,'--z',c.parentElement.querySelector('.why')?90:36):fitTall(c,'--tm',190)}catch(e){}
  if(pos){if(se)se.scrollTop=pos.w;SCR.forEach((q,k)=>{const x=app.querySelector(q);if(x&&pos.e[k]){x.scrollTop=pos.e[k][0];x.scrollLeft=pos.e[k][1]}})}
@@ -2826,8 +2935,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.5.20','「总攻」不再都靠凑对，各有各的算法，写在牌上：依托阵地照旧数每条战线上的工事和对面敌军的压制凑成几对；火力封锁数我方有立功、对面敌军有压制的战线相邻连成的最长一段；缴获要对面敌军同时有溃乱和压制，每条战线凑齐一套算一次；敌退我进数身上有溃乱、同一条战线上又有我方工事的敌军有几个，前后排都算。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线照旧不算。'],['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
+const CHANGELOG=[['v2.6.0','主菜单换成一整张钢笔地图：你打下的地方用红铅笔涂满，还标着林彪在哪里、下一仗打哪里。「继续」直接接着打最近的存档；全部存档在「读取存档」里，选中哪一个，地图就画哪一个的进度。音乐、音效、云端存档、更新日志和致谢都收进右上角的「设置」。'],
+ ['v2.5.20','「总攻」不再都靠凑对，各有各的算法，写在牌上：依托阵地照旧数每条战线上的工事和对面敌军的压制凑成几对；火力封锁数我方有立功、对面敌军有压制的战线相邻连成的最长一段；缴获要对面敌军同时有溃乱和压制，每条战线凑齐一套算一次；敌退我进数身上有溃乱、同一条战线上又有我方工事的敌军有几个，前后排都算。都要我方和敌军的状态碰在一起才算，对面没有敌军的战线照旧不算。'],['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
  ['v2.5.17','地图上有人说话时，不再挡住别的操作：地图可以照样拖动、看路线，侧栏、牌组和菜单也都能打开，关上就回到刚才那句话。点对话框才翻到下一句；出发、报到、坐车和进根据地，要等话说完。手令、电报和来信也一样，后面不再有黑幕，点一下纸面收起。手机上，电报的字不再挤在一起。'],
  ['v2.5.16','升级过的牌一眼就能认出来：画面改印在铜金粉的纸上，人物、五角星和底纸都变成金色；阵营的红色不变，牌名和攻击、兵力的纸条仍是奶白，字照样清楚。手牌、牌组、详情和战场上的部队都是这样。根据地里出命令牌的建筑也和命令牌一样反色：白纸上印绿色；精锐和扩编的建筑建好以后也是铜金粉的。'],['v2.5.15','步兵班有了自己的版画：跪姿，左肘抵着左膝，脸贴着枪托瞄准。根据地的建筑不再放阵营标志，牌名也不会再挡住画上人的脸。'],
  ['v2.5.14','第一章按新规则重新校准：每张「总攻」每凑成一对，打掉敌方将领满员兵力的二分之一；各仗敌将的本部兵力改为 8、20、17、20、30、52、65、56、53、46、50、48、53、84（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、3、2、2、1、1、1。林彪开局兵力 65，晋升选兵力和练兵场各加 1 点兵力上限。野战医院共十一处，每处回复 40 兵力，每段路一处，只在那一段路上开着。'],['v2.5.13','剧情对话时打开或关上菜单，地图上的日历不再挪位；屏幕窄的时候，对话中也看得到日历了。'],
@@ -2859,14 +2968,6 @@ const CHANGELOG=[['v2.5.20','「总攻」不再都靠凑对，各有各的算法
 ['v2.2.29','喊话不再排队，可以重叠，战斗也不用停下来等喊话念完；电话线的电磁噪音只有一条，有人喊话时才响。'],['v2.2.28','降低内存占用：拖动大地图时，占用的内存最高值约减半。'],
 ['v2.2.27','敌军下面的小字写明打谁、打几点，格子再窄也不会截成省略号。大地图的侧栏顶到窗口上沿。'],['v2.2.26','地图上的地名只写地名，由谁占着另外标注：香港、澳门、广州湾、威海卫和大连一样，势力写在旁边，并涂上各自的颜色。'],['v2.2.25','广宁一仗的前后顺序改正：奉调离开时炮楼还没有打下来，打下来的消息要到淡水之后才传到。晋升时学会的战法也写成同样的表格；鼠标移过表格时不再变亮。走到或坐车到根据地，会直接进去；人已经在根据地时，点一下它也能进去。'],['v2.2.24','战前的军号换成真人军号手的录音。'],['v2.2.23','银元图标照民国三年的袁大头重画。'],['v2.2.22','路上遇到的事会给银元，每段路给的银元总数固定，事件多了每件就少给一点。精锐建筑贵了一点，其他建筑也稍贵，一章的银元还是刚好够建齐、买齐、升级齐。'],['v2.2.21','价钱和余额前面用银元的图标，是一枚木刻的袁大头。大地图顶上只留章节名，银元写在林彪那一栏里；菜单按钮只留三横，移到标题左边。'],['v2.2.20','大地图上的章节名直接印在地图上，后面不再垫一条底色。'],['v2.2.19','会送补给的牌，后勤只在下面的横条里写一次，和攻击、兵力一样有自己的方框。圆角的框全部改成直角。'],['v2.2.18','各首配乐的平常段落调到一样响，高潮只比平常响一点，安静的段落也不再轻得听不见。'],['v2.2.17','主菜单、大地图、战前和战斗的配乐调到一样响。'],['v2.2.16','所有宋体都是旧铅字了：人名、数字这些粗体用同一套铅字加重墨色，标点和补缺的字也做旧。晋升时几选一改成在表格上打勾，再盖“决定”。'],['v2.2.15','战前界面的音乐改成军号和小军鼓；所有配乐调低，按钮和界面的声音调高，不再被配乐盖住。'],['v2.2.14','按下按钮时，戳框、字和纸条一起往下移，不再错位。'],['v2.2.13','不再跟随系统的暗色模式，画面始终是亮色。'],['v2.2.12','能力符号换成自己画的一套字体：红色是我方的好处，蓝色是敌方的状态和减员，赭色是位置和兵种。每个战术合成一个带框的图标。“抗命”改成一张打叉的命令，“动摇”是折断的旗。'],['v2.2.11','能力符号换成更贴合年代和意思的：远程是炮弹，冲锋是军号，捷报是报纸，动摇是白旗，望风而逃是逃跑的人。每个符号只表示一个意思。“缴获”和“望风而逃”两个战术有了自己的图标。'],['v2.2.10','卡牌上的部队名写成一行，例如“铁甲车队步兵班”；名字前面的小图标去掉，图案已经画出来了。'],['v2.2.9','侧栏和窗口做成横排的旧报纸：粗细线框、居中的标题、栏线，长对话分成两栏。大地图侧栏顶上印着当天的日期和星期，跟着剧情走。'],['v2.2.8','按钮改成当时的样子：白纸条上盖木戳，拍板的动作用朱红印油，其他的用黑墨。所有按钮用同一种字体。侧栏和窗口的标题也换成旧铅字宋体。'],['v2.2.7','叶家祠会议的一句台词改得更简单。'],['v2.2.6','构筑工事降到 1 点补给，开局 3 点补给正好够出一个步兵班和一张构筑工事。挑夫队这类带补给的部队按补给的价值重新定价：挑夫队要 2 点补给，兵力也低了。买牌和操练升级变便宜，扩建根据地变贵，先造满建筑、买齐牌再扩建的玩家也不会比急着扩建的玩家晚太多。新增两张只随盟友出战的牌：老工兵班和机枪工事组，一个部队就能凑齐一个战术的两个条件。第一章的战利品、补给箱和农民协会只给已经在战斗中见过的东西。命令牌也有库存了。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.2.5','剧情不再写死主角的职务：刚登场是战士，没有手下；别人怎么称呼你，随你当时的职务变。'],['v2.2.4','自己部队的番号随剧情改变：起初是铁甲车队步兵班，在肇庆整编以后是独立团步兵班，以后的章节才是红军步兵班；机枪班、工兵排等也一样。友军借来的部队不带番号。剧情里交代了整编和改名。'],['v2.2.3','没有友军来助阵的战斗，战前不再说「带了 0 张牌来助阵」。'],['v2.2.2','改正广宁一战的旁白：炮楼是二月才围住的，围了两个多星期，不是从冬天一直围到二月。'],['v2.2.1','农会送牌时不再说「又多了一张」。'],['v2.2.0','东征北伐不再一场接一场自动往下推。打完仗要去复命，领了新任务才能出发：回广州复命，去肇庆编入新团，练一个冬天的兵，接到电报去叶家祠开会，再翻过南岭进湖南。到江西和贵池也要自己走过去。路上的地点不再一开始全摆出来，剧情走到那一步才出现，一路引向下一个目的地；其中新添了十一处，每处帮忙都有自己的说法。地图上「！」是任务地点。地名和地点的文字不再互相重叠。'],['v2.1.13','战前界面有了自己的音乐：一支誓师曲。点「开战」直接接上战斗主题，点「先不打」回到地图时，行军曲从刚才停下的地方继续。'],['v2.1.12','修正「三三制」和重击称号没有声音：浏览器可能还留着旧的录音文件，现在录音一更新就会重新下载。'],['v2.1.11','我方部队兵力减到 0 时不再叫「阵亡」，改叫「被打散」：撤下去整补，这张牌进入弃牌堆。'],['v2.1.10','主菜单的音乐在打开网页时就准备好，第一次点击立刻响起。删掉了所有电子合成的配乐，以及电子音和浏览器语音的备用：没有录音的地方保持安静。'],['v2.1.9','点到去不了的地方，会按那里归谁说明原因：敌军地盘是未奉命令，友军防地要有调令，没开战的军队和外国占着的地方不能派兵进去。'],['v2.1.8','地图上各省的地方军不再共用灰色，每一家都有自己的颜色，相邻的不会撞色；缩略图的颜色也更鲜明。平时只画各势力的完整地盘，要进攻的那一块只在画交战前线时才用深蓝色标出。'],['v2.1.7','战法「三三制」和重击的称号（锐不可当、所向披靡、势如破竹、摧枯拉朽）也由前线指挥员喊出来了。'],['v2.1.6','战斗评分的评级后面不再写与约定回合的差数。'],['v2.1.5','战前选「先不打」，或在战斗中撤退，林彪会退回自己地界上最近的地方，不再停在敌军门口。'],['v2.1.4','大地图上的变化一律排队，一件一件用手改：交战前线先擦掉原来的边界再画，据点和部队的旗号、物资、缩略图也等前一处改完才变。预览路线和林彪的旗子不用等。'],['v2.1.3','部队、战线、战术和状态的提示框改成和卡牌一样的黑边和黄油体；手机上点开友军带来的战术，不再误写成「已学会」。'],['v2.1.2','卡牌和战场部队加上一圈黑边，像老火柴盒贴画；手机上战场部队的底边不再被文字盖住。'],['v2.1.1','大标题改用放大、不加粗的旧铅字宋体；卡牌说明文字试用黄油体，并放大；手机上「菜单」按钮不再被切掉。'],['v2.1.0','第一章按学习曲线重排：初始牌组只有两种牌，6 张红军步兵班和 4 张构筑工事；第一场广宁没有友军，只有部队、战线、敌将、本部兵力和工事。每回合补给从 3 起步，每次扩建根据地 +1。之后每场只多一样新东西，依次是后勤补给、敌将齐射、压制、第一个战术依托阵地、立功、火力封锁、冲锋的骑兵、抗命和敌退我进、穿插令、缴获、红军宣传队、远程的机枪队，最后是分阶段的南京决战。战法三三制在第一次晋升时学会；晋升时只会出现盟友在打赢的战斗里用过的战术。各场的敌军、敌将兵力和冷枪按新的测试目标重新校准。'],['v2.0.14','正文改用复刻旧铅字的汇文明朝体。'],['v2.0.13','统一全游戏的字体：手令是毛笔字，电报和地图是仿宋，正文是宋体并放大小字；字体不再从网上加载。'],['v2.0.12','卡牌和战场部队的名称、数字改用美术字，和版画相配，字也更大。'],['v2.0.11','预览路线改用红铅笔画的箭头；点击下一个战场时，与它接壤的边界画成交战前线。'],['v2.0.10','大地图恢复旧的走法：点一下预览路线，再点一次同一处才出发。'],['v2.0.9','新增「致谢」页，从主菜单和「☰ 菜单」都能打开；地图数据和字体的来源移到那里，大地图和玩法说明不再显示。'],['v2.0.8','改正几处不通或过时的台词：扩建根据地后的话、建造条件、军官拨兵时的说法、通关画面和玩法说明。'],['v2.0.7','大地图右侧新增「去往地点」：现在能去的战斗、根据地和地图上的物资都列成按钮，用键盘、读屏软件也能行军。'],['v2.0.6','望风而逃不再是战术：升级时不会再抽到它，战术栏也不再列出它；只有红军宣传队这样的部队在场时才有望风而逃，几支在场就叠加。'],['v2.0.5','战场上后勤部队的补给 🌾 有了底色，看得清了；后勤部队不攻击，所以不再写「下回合开始攻击」；守军班的能力一直有效，纸条改成对应的样式；主力营开火改用重机枪的火光。'],['v2.0.4','标题页、开场、广宁和调令里不再写死林彪的职务，职务只随升级变化。'],['v2.0.3','标题页的简介改成和第一章开场一致。'],['v2.0.2','从大地图走进战斗时，战场不再错位超出边框。'],['v2.0.1','战前对话里约定的回合数和战斗中显示的一致了；农民协会挑夫队等后勤部队在战场上也显示补给 🌾，不再显示攻击；去掉了敌我两排之间多余的「⚔ 敌方」「我方 ⚔」字样。'],['v2.0.0','第一章换成北伐全图：从广宁到南京共 14 场，在大地图上点地点行军，走进下一场的地点就开战；调令、战后对话、根据地和车站都在地图上。战斗数值重调：部队兵力按费用拉开，敌军每场有固定节奏（齐射、强兵、成批的兵、再歇几回合），南京决战分阶段。新牌：集火、乘乱、守军班、主力连、主力营；红军宣传队在场时带来望风而逃，几支叠加。旧版存档不能在这一版继续。'],['v1.16.2','窄屏上手牌叠在一起时，名字、符号和数字都排在露出来的那部分；战场上远程部队的长名字不再被截断。'],['v1.16.1','竖屏时下方的面板变矮，战场上的部队放大；小屏幕上手牌的名字不再被截断；牌组窗口里的大卡不再被挡住。'],['v1.16.0','卡牌和战场换成版画，像火柴盒贴纸：图案铺满整张卡，红底是部队，紫底是命令，金底是战法，蓝底是敌军。步兵班、炮击、三三制、炮兵连和敌方将领有了自己的画，其余的牌先用统一的占位图。能力写在纸条上，纸条的形状表示什么时候生效：齿孔边是打出时，旗子是上场时，箭头是攻击时，锯齿边是消灭敌军或突破时，方纸条一直有效；百科里有对照。卡牌固定成三种大小：战场上的部队、手牌、完整的大卡。牌组里的小牌，点一下或把鼠标移上去就显示大卡。'],['v1.15.0','战斗里林彪的本部栏换成了木刻版画肖像。'],['v1.14.1','修复：地图上敌军说明里的约定回合和胜算一直算不出来（v1.13.0 起）。'],['v1.14.0','卡牌和战场换成军事地图的样子：每张牌都有手绘插图，垫着一块地图，我方用红铅笔，敌方用蓝铅笔，部队下方有兵力条。攻击时枪口喷火，手枪、步枪、机枪、迫击炮和火炮的火光各不相同，被打中的部队迸出火花或爆炸，不再画飞行的光带。敌军的意图先写点数，再写目标。'],['v1.13.0','战术名改由一个喊哑了嗓子的指挥员在野战电话里喊出来，不再用浏览器自带的语音；喊的时候配乐会自动压低。'],['v1.12.0','红军步兵班进攻时有了枪声，用的是莫辛-纳甘步枪的实弹录音。其他部队的音效以后再加。'],['v1.11.0','主菜单有了音乐：改编的《国际歌》，里面混进了大地图和战斗配乐的旋律。'],['v1.10.0','胜利、失败、升级、任务完成、开战、首领登场和连击换成了管弦乐音效，响起时配乐会自动压低。获胜的那一刻就会响起胜利音效，战斗音乐同时淡出。'],['v1.9.10','按张梓生《国民革命军北伐战争史》改正：醴陵守军是赣军唐福山部（原写湘军叶开鑫），敌军步兵改叫赣军步兵；攸县的谢文炳部属刘志陆的粤军，敌军步兵改叫粤军步兵。数值不变。'],['v1.9.9','地点、人物和牌名改用全称「农民协会」：农民协会会长、农民协会挑夫队、地图上的农民协会；对话里仍说「农会」。'],['v1.9.8','首页介绍改正：独立团由叶挺率领，林彪是刚分到独立团的新兵。'],['v1.9.7','渌田的敌军步兵改叫赣军步兵，数值不变。'],['v1.9.6','守将按史料改正：渌田是赣军唐福山部，攸县是谢文炳部；浏阳、咸宁没有查到守将，用「浏阳守军」「北洋军残部」，咸宁改成追击北洋军残部。湘军守的醴陵、通城，敌军步兵改叫湘军步兵，数值不变。'],['v1.9.5','通城的守将改为史实上的湘军王献臣。'],['v1.9.4','修复：每场战斗打完，地图日志里多出一行「null」。'],['v1.9.3','说明里写清楚：部队死在⏳状态生效之前，⏳状态作废；学会望风而逃后，敌军身上的⏳状态在下回合开始时转给最近的敌军。'],['v1.9.2','国民革命军的长官战前改说「拨给你、归你指挥」，不再说「听凭调遣」；农军和纠察队仍说来助阵。'],['v1.9.1','下回合生效的⏳状态直接用产生它的战术或命令的名字，比如「火力封锁」「分化瓦解」，说明里写明下回合每层变成什么。'],['v1.9.0','北伐的大地图有了新配乐：一支行军曲，曲子里藏着《国民革命歌》。前奏只在开头播一遍，之后循环时跳过。音乐没有加载好时，先播放原来的配乐。'],['v1.8.1','整风运动不再要求目标站在工事上；升级后效果变成三倍，也不再减半捷报。'],['v1.8.0','「下回合生效」的效果改用和战术同名的⏳状态表示，战场上会在目标身上显示虚线框的⏳状态，下回合开始时变成真正的状态。'],['v1.7.2','农会送牌的提示不再借友军之口说「已收入牌组」，改成旁白；部队和命令牌的入手、撤下也分开措辞。'],['v1.7.1','牌上同一时机的多个效果分行写，上场时的立即效果和下回合效果不再挤在一句里。战斗里「本场的战术」用鼠标悬停也能看到说明。'],['v1.7.0','捷报和抗命有了基础效果：林彪每有 1 层捷报，本部反击多减员 1；敌方将领每有 1 层抗命，他的卫队反击少减员 1。'],['v1.6.1','战斗外的「警卫兵力」改叫「兵力」，战斗里叫「本部兵力」，林彪的警卫部队改叫本部。「受到 N 点伤害」改成「减员 N」。'],['v1.6.0','按新的强度模型重新定价：构筑工事 2 费，红军侦察排 2 费，火线入党 1 费，敢死队 4 费，整风运动、政治攻势、分化瓦解 0 费，挑夫队兵力降低。这三张命令牌升级后效果翻倍，政治攻势和分化瓦解升级后也不再减半资源。打仗得的银元多了，建筑便宜了，一章的银元够建齐、买齐、升级齐。'],['v1.5.1','战术的说明改成和牌一样：先是一行由数据生成的符号，再是同样由数据生成的文字，写清触发时机、条件、谁的什么状态变成谁的什么状态。望风而逃写明了「最近的敌军」怎么找。'],['v1.5.0','进入战斗时先播一段前奏，之后循环的部分跳过前奏，衔接更顺。决战仍然直接从高潮前的段落开始。'],['v1.4.4','玩法说明改成现在的规则：按区域开战，近战、远程、飞行，新部队等一回合，卫队反击，命令牌。'],['v1.4.3','清掉三国与沙盘留下的文案：城堡改为根据地，传送阵改为火车站，生命改为警卫兵力，泉水、祭坛、参拜等说法都换成野战医院、练兵场和农会；地图上敌军的说明改成按区域开战。'],['v1.4.2','俘虏收容所改名战俘营。'],['v1.4.1','参谋处建造要 150 银元，二级参谋处 300 银元，和三国与沙盘一致。'],['v1.4.0','战斗有了新配乐，由多个声部的管弦乐演奏，可以无缝循环；最终决战直接从高潮前的段落开始。音乐没有加载好时，先播放原来的配乐。'],['v1.3.1','触屏上拖动手牌不再选中牌上的文字；横着拖也能出牌，只有手牌多到能左右滚动时，横向滑动才是滚动。'],['v1.3.0','调试模式：网址后加 ?debug，战前界面的「开战」「先不打」固定在窗口底部，调试模式下旁边多一个「调试：跳过战斗」按钮，按打赢处理。'],['v1.2.0','游戏搬到 chinesecivilwar.github.io。旧网址改成一个跳转页，点按钮会把这台设备上的存档一起带过来。'],['v1.1.1','云端同步改用中国内战自己的 Google 客户端，在 chinesecivilwar.github.io 上使用。'],['v1.1.0','可以同步到 Google 云端硬盘（只在 GitHub Pages 上的版本里有这个按钮）。云端只认这个游戏自己的存档，不会和三国与沙盘的存档混在一起。'],['v1.0.2','战前界面的「开战」「先不打」只出现一次，在对话下面、牌组上面。'],['v1.0.1','炊事班和挑夫队不再带「远程」。非战斗部队放在哪排就留在哪排，不会自己顶上前排。'],['v1.0.0','地图分成不规则的区域，走进没拿下的区域就开战，只能从固定方向进入。部队分近战、远程、飞行，敌我新上场的部队都要等一回合才攻击（冲锋除外），将领和警卫部队会反击近战和飞行部队，铁甲车是大型部队。命令牌取代命令类战术，部分部队上场时也能发出命令。工事和侦察跟着格子走。炊事班、挑夫队这类后勤部队每回合加补给。货币改为银元，每个建筑招募一种部队，补上「再扩建根据地」，建造界面恢复正常。NPC 按职务称呼你。存档只保存编号和数字，日志不再存进存档。'],['v0.1.0','第一个可玩版本：北伐一章，扮演林彪和独立团。战斗用中国内战的状态和战术：两排敌军，战术的产出下回合生效，战术能连成长链。']];
 function changelogHTML(){return `<h3>更新日志</h3><div class="small" style="max-height:60vh;overflow-y:auto">${CHANGELOG.map(([v,t])=>`<p><b>${v}</b>　${esc(t)}</p>`).join('')}<p class="mute">更早的版本：地图、阵营、章节、建筑、状态组合等基础玩法。</p></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-function titleHTML(){
- const slots=slotList();
- return `<section class="title"><div><div class="title-top"><h1 class="t-banner">中国内战</h1><p class="ver">${VERSION} · 北伐</p>
- <p>1924 年冬，中国四分五裂，各地都让军阀占着。你是林彪，在广州革命政府的铁甲车队当兵，要从广东一路打到南京：在大地图上行军、经营根据地。每个部队、每道命令都是牌组里的一张牌，遇敌时把它们派上五条战线，击溃敌方将领。</p>
- <div class="banners">${['🚩','🪖','🔫','⛏️','📢','🎌'].map((c,i)=>`<span class="tok ${i===5?'boss':'town'}" style="width:52px;font-size:28px">${c}</span>`).join('')}</div></div>
- ${slots.length?`<div class="slots">${slots.map(x=>`<div class="slot-row"><div class="slot-n"><b>${esc(slotName(x))}</b><span class="small mute">${(i=>esc(i)+(x.t?(i?' · ':''):''))(slotInfo(load(true,x.id)))}${x.t?''+new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${driveHost()&&x.synced!=null&&x.t>x.synced?' · 未同步':''}</span></div><button class="pri" data-a="continue" data-i="${x.id}">继续</button><button data-a="slotRename" data-i="${x.id}">改名</button><button data-a="slotDel" data-i="${x.id}">${delArm===x.id?'确认删除':'删除'}</button></div>`).join('')}</div>`:''}
- <div class="title-end">${driveHTML()}<div class="row" style="justify-content:center"><button class="${slots.length?'':'pri'}" data-a="new">新游戏</button><button data-a="help">玩法说明</button><button data-a="codex">百科</button><button data-a="changelog">更新日志</button><button data-a="credits">致谢</button>${muteBtn()}</div></div></div></section>`;
-}
 function heroBoxes(f,cur,act){const hs=HEROES[f]||[];const c=cur||hs[0]&&hs[0].id;return `<h3>本章的主将</h3><p class="small mute">主将的战法不占手牌。</p><div class="fac">${hs.map(h=>`<button class="box ${c===h.id?'on':''}" data-a="${act}" data-i="${h.id}"><h3 class="t-head">${h.n}</h3><span class="small"><b>${h.sk.n}</b>：${h.sk.d}</span><span class="small mute">${skLimit(h.sk)}</span></button>`).join('')}</div>`}
 function factionBoxes(cur,act){
  return `<div class="fac">${Object.entries(FACTIONS).map(([k,f])=>`<button class="box ${cur===k?'on':''}" data-a="${act}" data-i="${k}">
@@ -4148,10 +4249,9 @@ async function driveCheckout(id,quiet){try{const cl=await cloudList();const c=cl
   const sid=uid();await cloudSid(c.fid,sid);const again=(await cloudList())[id];if(again&&again.sid!==sid){if(!quiet){DRV.pend={id,c:again};modal=takeoverHTML;render()}return false}setSid(id,sid);return true}
  catch(e){DRV.state='err';DRV.msg=e.message||String(e);render();return !quiet}}
 function takeoverHTML(){const p=DRV.pend;return `<h3>这个存档正在别处游玩</h3><p class="small">「${esc(slotName(p.c))}」在另一台设备（或另一个页面）上打开着，还没有同步回云端。接管会载入云端最后同步的进度；那边之后再同步时，它的进度会另存为名字带「冲突副本」的新存档，不会丢。</p><div class="row" style="justify-content:center"><button class="pri" data-a="driveTake">接管并继续</button><button data-a="closeModal">取消</button></div>`}
-function driveHTML(){if(!driveHost())return '';const t=DRV.at?new Date(DRV.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'';
- const live=driveLive();
- const txt=DRV.state==='sync'?'正在与 Google 云端硬盘同步…':DRV.state==='err'?esc(DRV.msg):DRV.state==='ok'&&live?(DRV.msg?esc(DRV.msg)+' ':'')+`上次与 Google 云端硬盘同步：${t}。`:live?'':'存档只在这台设备上。同步到 Google 云端硬盘后，各设备共用同一份存档。';
- return `<div class="row small" style="justify-content:center;align-items:center;gap:8px;margin:6px 0">${txt?`<span class="drvtxt">${txt}</span>`:''}${DRV.state==='sync'?'':`<button data-a="driveGo">同步到云端硬盘</button>`}</div>`}
+// what became of the last sync, in words for the menu
+function driveText(){if(!driveHost())return '';const t=DRV.at?new Date(DRV.at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):'',live=driveLive();
+ return DRV.state==='sync'?'正在与 Google 云端硬盘同步…':DRV.state==='err'?esc(DRV.msg):DRV.state==='ok'&&live?(DRV.msg?esc(DRV.msg)+' ':'')+`上次与 Google 云端硬盘同步：${t}。`:live?'':'存档只在这台设备上。同步到 Google 云端硬盘后，各设备共用同一份存档。'}
 function slotSave(l){try{STORE.setItem(SLOTS_KEY,JSON.stringify(l))}catch(e){}}
 const slotName=x=>(x.name||('存档 '+(x.n||1)))+(x.fork?'（冲突副本 '+new Date(x.fork).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+'）':'');
 // Saves hold ids and numbers only. Words (names, lines, logs) are dropped on save and rebuilt from the definitions on load.
@@ -4167,7 +4267,6 @@ function unpackS(s){if(!s||!s.screen)return s;
   const fix=(arr,mon)=>(arr||[]).forEach(u=>{if(u&&u.n==null){const d=(mon?MON[u.id]:CARDS[u.cid||u.id])||MON[u.id]||CARDS[u.id];if(d){u.n=d.n;u.ch=d.ch}}});fix(B.p,0);fix(B.e,1)}
  if(s.chStart&&typeof s.chStart==='object')s.chStart=JSON.stringify(unpackS(s.chStart));
  return s}
-function slotInfo(s){if(!s||!s.screen)return '';if(s.screen==='faction')return '选择阵营中';const C=CHAPTERS[s.ch||0];const f=FACTIONS[s.faction];return `${C?C.short:''} · ${f?f.n:''}${s.hero?` · ${rankOf(s.hero.lv)}`:''}`}
 function newSlot(name){const l=slotList();let n=1;while(l.some(x=>slotName(x)==='存档 '+n))n++;const id=uid();l.unshift(name?{id,name,t:Date.now()}:{id,n,t:Date.now()});slotSave(l);SLOT=id;return id}
 function save(){if(!S||G.sim)return;try{if(!SLOT)newSlot();STORE.setItem(KEY+'-slot-'+SLOT,JSON.stringify(Object.assign(packS(S),{ml:MLOG.slice(-MLOG_KEEP)})));const l=slotList();const e=l.find(x=>x.id===SLOT);if(e){e.t=Date.now();delete e.info;l.sort((a,b)=>b.t-a.t);slotSave(l)}}catch(e){}driveSoon()}
 function load(peek,id){try{id=id||SLOT;if(!id)return null;const s=unpackS(JSON.parse(STORE.getItem(KEY+'-slot-'+id)));if(s&&s.screen){if(!peek){MLOG=Array.isArray(s.ml)?s.ml.slice(-MLOG_KEEP):[];delete s.ml;migrate(s);S=s;SLOT=id;migrateV540();fixBuilt()}return s}}catch(e){}return null}
@@ -4191,10 +4290,10 @@ function migrate(s){if(s.ch===0&&s.objs&&!s.regV&&s.screen!=='faction'){const C=
 
 /* ================= EVENTS ================= */
 const ACT={driveGo(){if(driveLive())driveSync();else driveConnect()},driveTake(){const p=DRV.pend;if(!p)return;modal=null;(async()=>{try{const l=slotList();pullLocal(l,{...p.c,id:p.id},await cloudGet(p.c.fid));slotSave(l);const sid=uid();await cloudSid(p.c.fid,sid);setSid(p.id,sid);DRV.pend=null;ACT.continue({dataset:{i:p.id},_ok:1})}catch(e){DRV.state='err';DRV.msg=e.message;render()}})()},
- new(){delArm=null;if(G.fast||G.sim){newSlot();modal=null;newGame();render();return}modal=newSlotHTML;render();setTimeout(()=>{const i=document.getElementById('slotName');if(i)i.focus()},50)},
+ new(){delArm=null;if(G.fast||G.sim){newSlot();modal=null;newGame();render();return}if(S)modal=newSlotHTML;else{MM.screen='new';MM.edit=null}render();if(!(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches))setTimeout(()=>{const i=document.getElementById('slotName');if(i)i.focus()},50)},
  newGo(){const i=document.getElementById('slotName');const nm=(i&&i.value||'').trim().slice(0,20);newSlot(nm);modal=null;newGame();save();render()},
- slotRename(el){const id=el.dataset.i;const l=slotList();const e=l.find(x=>x.id===id);if(!e)return;renameId=id;modal=renameHTML;render();setTimeout(()=>{const i=document.getElementById('slotName');if(i){i.value=e.name||slotName({n:e.n});i.focus()}},50)},
- renameGo(){const i=document.getElementById('slotName');const nm=(i&&i.value||'').trim().slice(0,20);const l=slotList();const e=l.find(x=>x.id===renameId);if(e&&nm){e.name=nm;e.t=Date.now();slotSave(l);driveSoon()}modal=null;render()},
+ slotRename(el){const id=el.dataset.i;const l=slotList();const e=l.find(x=>x.id===id);if(!e)return;renameId=MM.edit=id;render();const i=document.getElementById('slotName');if(i){i.focus();i.select()}},
+ renameGo(){const i=document.getElementById('slotName');const nm=(i&&i.value||'').trim().slice(0,20);const l=slotList();const e=l.find(x=>x.id===renameId);if(e&&nm){e.name=nm;e.t=Date.now();slotSave(l);driveSoon()}MM.edit=null;render()},
  slotDel(el){const id=el.dataset.i;if(delArm!==id){delArm=id;render();return}const l=slotList().filter(x=>x.id!==id);slotSave(l);try{STORE.removeItem(KEY+'-slot-'+id)}catch(e){}driveTomb(id);if(SLOT===id)SLOT=null;delArm=null;render()},
  continue(el){const cid=el&&el.dataset&&el.dataset.i;if(driveLive()&&cid&&!(el&&el._ok)&&!(slotE(cid)||{}).sid){driveCheckout(cid).then(ok=>{if(ok)ACT.continue({dataset:{i:cid},_ok:1})});return}if(!load(false,cid))return;busy=false;modal=null;delArm=null;
   if(S.screen==='battle'){if(!S.battle)S.screen='map';else{if(S.battle.over!=='win')S.battle.over=null;S.battle.selCard=null;if(S.battle.hand.length===0&&S.battle.turn)drawCards(5)}}
@@ -4283,7 +4382,7 @@ G.act=(name,data={})=>{const el={dataset:data};return ACT[name](el,{target:null}
 G.estimate=(o,n)=>estimate(o,n);G.select=(x,y)=>{sel={x,y};plan=null;render()};G.autoBattle=async()=>{const B=S.battle;if(!B.tactic){const pref=B.tacOpts.filter(t=>!['blood','plagueo','holy'].includes(t));ACT.tactic({dataset:{i:(pref[0]||B.tacOpts[0])}})}while(S.battle===B&&!B.over&&B.turn<80){simTurn();if(B.over)break;await endTurn()}if(!B.over){S.hero.hp=0;checkEnd()}if(B.over==='win'&&S.battle===B)ACT.claimWin()};G.EST=EST;G.objAt=objAt;G.guardOf=(x,y)=>guardOf(x,y);G.findPathPublic=(x,y)=>findPath(x,y);G.state=()=>S;G.startChapterDev=(c,f)=>startChapter(c,f,[]);G.load=s=>{S=s;busy=false;modal=null;render()};G.getModal=()=>modal;G.ACT=ACT;G.CARDS=CARDS;G.STORY=STORY;G.ST=ST;G.REACT=REACT;G.MON=MON;G.CHAPTERS=CHAPTERS;G.armyOf=o=>armyOf(o);G.FACTIONS=FACTIONS;G.isBusy=()=>busy;G.modal=()=>modal;G.curStep=()=>S&&S.screen==='map'?curStep():null;G.sealed=()=>sealed();G.questNpc=o=>questNpc(o);
 ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,()=>{if(G.fast)return;const sim=G.sim;G.sim=false;ac();G.sim=sim},{capture:true,passive:true}));
 app.addEventListener('click',e=>{if(NOCLICK){NOCLICK=false;return}if(G.sim&&!G.fast)return;if(!G.fast){const sim=G.sim;G.sim=false;ac();G.sim=sim;syncMusic()}const el=e.target.closest('[data-a]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.a];if(f)f(el,e)});
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='slotName'){const b=document.querySelector('.modal .pri');if(b)b.click();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='slotName'){if(e.isComposing||e.keyCode===229)return;const b=document.querySelector('.modal .pri')||document.querySelector('.mmnew .pri,.mmedit .pri');if(b)b.click();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-a]')){e.preventDefault();e.target.click()}});
 // a redraw takes the focus away: Enter and Space still turn the page of a talk
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat&&e.target===document.body&&modal&&modal.dlg&&modal.dlg.talk){e.preventDefault();ACT.talkNext()}});
 function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)return;const B=S.battle;
@@ -4542,6 +4641,119 @@ const HELD=['wmReport','wmGo','wmStart','wmRide','openTown'];HELD.forEach(k=>{co
 // The class must be right before #app is drawn and measured (the battle field is scaled to fit #app), so it is set first.
 {const r1=render;render=function(){if(typeof document!=='undefined'&&!G.sim)document.body.classList.toggle('world',WM.on()&&S.screen==='map');r1();const had=WM.map;WM.sync();/* the list of places needs the map: the first draw after loading a save comes before it */if(!had&&WM.map&&S&&S.screen==='map')r1()}}
 Object.assign(G,{WM,wmTap,wmMarch,preBattle,winBattle});
+// ---------- the main menu ----------
+// One map lies behind every screen of the menu: the big map seen from far off, as it stands in the newest save, or in the one chosen in the
+// list. What we hold is coloured all over in red pencil. The screens (menu, load, new, set) are part of #app and are drawn by render() as long
+// as no game is open (S is null); the map lives outside it, like the map of the chapter, and is thrown away when a game opens.
+const MM={screen:'menu',pick:null,row:0,edit:null,drawn:'',map:null,el:null,shown:'',font:0};
+// ---- what a save has to tell: read once for every time it was written
+const mmKept=new Map();
+// the functions of the chapter's map all look at S; this lets them look at another game for a moment
+const mmIn=(s,f)=>{const s0=S;S=s;try{return f()}finally{S=s0}};
+const mmFresh=()=>({ch:0,objs:[],wm:null});
+function mmFacts(s){return mmIn(s,()=>{const W=WM.state(),d=wmDate('map');return{won:W.won,owned:W.owned,pos:W.pos.slice(),day:W.day||wmDate(),lands:wmLands(),map:d}})}
+function mmSave(x){const k=x.id+'|'+x.t,old=mmKept.get(x.id);if(old&&old.k===k)return old.v;let v=null;const s=load(true,x.id);
+ if(s)try{const begun=s.screen!=='faction'&&CHAPTERS[s.ch||0]&&CHAPTERS[s.ch||0].world,f=mmFacts(begun?s:mmFresh()),B=MAP_CH1.battles,name=i=>GameText.place(B[i].id);
+  v={...f,line:!begun?`还没有出发，第一仗${name(0)}`:s.screen==='end'&&s.result==='lose'?'这一仗打输了，可以从头再来':f.won>=B.length?`${name(B.length-1)}已经打下，第一章打完了`:s.screen==='battle'?`正在打${name(f.won)}`:f.won?`打下了${name(f.won-1)}，下一仗${name(f.won)}`:`还没有打过仗，第一仗${name(0)}`}}catch(e){v=null}
+ mmKept.set(x.id,{k,v});return v}
+const mmSaves=()=>slotList(),mmBest=l=>l.find(x=>mmSave(x))||null;
+const mmTime=x=>x.t?new Date(x.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const mmBehind=x=>driveHost()&&x.synced!=null&&x.t>x.synced?' · 未同步':'';
+const mmMonth=d=>{const[y,m]=d.split('-');return `${y} 年 ${+m} 月`};
+// ---- the screens
+const mmTicks=n=>`<span class="mmticks" aria-hidden="true">${MAP_CH1.battles.map((_,i)=>`<u${i<n?' class="on"':''}></u>`).join('')}</span>`;
+const mmTo=(to,t,c='')=>`<button${c?` class="${c}"`:''} data-a="mmGo" data-i="${to}">${t}</button>`;
+const mmTicket=(act,big,line,small,n)=>`<button class="mmgo" ${act}><span class="mmgo-in"><span class="mmface"></span><span class="mmtxt"><b>${big}</b><i>${line}</i>${small?`<small>${small}</small>`:''}${n==null?'':mmTicks(n)}</span></span></button>`;
+// the button for the cloud, and what became of the last sync; nothing where the game has no cloud
+const mmSync=()=>driveHost()&&DRV.state!=='sync'?'<button data-a="driveGo">同步到云端硬盘</button>':'';
+const mmNote=l=>{const t=driveHost()&&(DRV.state==='sync'||DRV.state==='err'||DRV.state==='ok'&&(DRV.msg||!l.length))?driveText():'';return t?`<p class="mmnote" role="status">${t}</p>`:''};
+function mmMenu(l){const x=mmBest(l),v=x&&mmSave(x);return `<section class="mmmenu" aria-label="主菜单"><div class="mmlabel"><div><h1 class="t-banner">中国内战</h1><p class="t-poster">1924 年冬，从广东一路打到南京</p></div></div>
+ <div class="mmfoot">${mmNote(l)}${x?mmTicket(`data-a="continue" data-i="${x.id}"`,'继续',v.line,`<span>${esc(slotName(x))}</span><time>${mmTime(x)}${mmBehind(x)}</time>`,v.won):mmTicket('data-a="new"','新游戏','从广州的铁甲车队当兵开始','')}
+ ${l.length?`<div class="mmrow">${mmTo('load','读取存档')}${x?'<button data-a="new">新游戏</button>':''}</div>`:mmSync()&&`<div class="mmrow">${mmSync()}</div>`}<div class="mmrow"><button data-a="help">玩法说明</button><button data-a="codex">百科</button></div></div></section>
+ ${mmTo('set','设置','mmcorner')}<p class="mmver">${VERSION} · 北伐</p>`}
+const mmHead=t=>`<div class="mmhead"><h2 class="t-head">${t}</h2>${mmTo('menu','返回')}</div>`;
+function mmLoad(l){return `<section class="mmsheet mmload" aria-label="读取存档">${mmHead('读取存档')}<div class="mmbody mmlist">${l.map(x=>{const on=x.id===MM.pick,v=mmSave(x);
+  if(MM.edit===x.id)return `<div class="mmsave on"><div class="mmedit"><input id="slotName" maxlength="20" aria-label="存档的新名字" value="${esc(x.name||slotName({n:x.n}))}"><button class="pri" data-a="renameGo">保存</button><button data-a="mmUnedit">取消</button></div></div>`;
+  return `<div class="mmsave${on?' on':''}"><button class="mmpick" data-a="mmPick" data-i="${x.id}" aria-expanded="${on}"><span><b>${esc(slotName(x))}</b><time>${mmTime(x)}${mmBehind(x)}</time></span><em>${v?`${mmMonth(v.day)} · ${v.line}`:'这个存档读不出来'}</em>${v?mmTicks(v.won):''}</button>${on?`<div class="mmrow">${v?`<button class="pri" data-a="continue" data-i="${x.id}">继续</button>`:''}<button data-a="slotRename" data-i="${x.id}">改名</button><button data-a="slotDel" data-i="${x.id}">${delArm===x.id?'确认删除':'删除'}</button></div>`:''}</div>`}).join('')}</div></section>`}
+function mmNew(l){let n=1;while(l.some(x=>slotName(x)==='存档 '+n))n++;return `<section class="mmsheet mmnew" aria-label="新游戏">${mmHead('新游戏')}<div class="mmbody mmpad"><p>1924 年冬，中国四分五裂，各地都让军阀占着。你是林彪，在广州革命政府的铁甲车队当兵，要从广东一路打到南京：在大地图上行军、经营根据地。</p><p>每个部队、每道命令都是牌组里的一张牌，遇敌时把它们派上五条战线，击溃敌方将领。</p><label for="slotName">给这个存档起个名字</label><input id="slotName" maxlength="20" placeholder="存档 ${n}"><div class="mmrow"><button class="pri" data-a="newGo">开始</button></div></div></section>`}
+function mmSet(){const sw=(a,t,on)=>`<div class="mmset"><span>${t}</span><button data-a="${a}" aria-pressed="${!!on}" aria-label="${t}：${on?'开':'关'}">${on?'开':'关'}</button></div>`,cloud=driveText();
+ return `<button class="mmshade" data-a="mmGo" data-i="menu" tabindex="-1" aria-label="关闭设置"></button><section class="mmsheet mmside" aria-label="设置">${mmHead('设置')}<div class="mmbody">${sw('music','音乐',M.on)}${sw('mute','音效',!G.mute)}${driveHost()?`<div class="mmset mmcloud"><span>云端存档${cloud?`<small role="status">${cloud}</small>`:''}</span>${mmSync()}</div>`:''}<div class="mmset mmrow"><button data-a="changelog">更新日志</button><button data-a="credits">致谢</button></div></div></section>`}
+const mmShape=(w=innerWidth,h=innerHeight)=>h<560&&w>=600?(h<335?'low flat side':'low side'):w<=h*1.02||w<760?(w<560?'tall phone':'tall big'):w>=1800&&h>=900?'side wide huge':'side wide';
+function titleHTML(){const l=mmSaves();if(MM.screen==='load'&&!l.length)MM.screen='menu';
+ if(MM.screen==='load'){const i=l.findIndex(x=>x.id===MM.pick);if(i<0){MM.row=Math.min(MM.row,l.length-1);MM.pick=l[MM.row].id;MM.edit=null}else MM.row=i}
+ return `<div class="mm ${mmShape()}${MM.drawn===MM.screen?'':' in'}">${MM.screen==='load'?mmLoad(l):MM.screen==='new'?mmNew(l):MM.screen==='set'?mmSet():mmMenu(l)}</div>`}
+// ---- the map
+// what panels cover, measured: beside them on a wide window, above and below them on an upright one
+function mmInsets(){const m=app.querySelector('.mm');if(!m)return[0,0,0,0];const at=e=>{let x=0,y=0;for(let n=e;n&&n!==m;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return[x,y,x+e.offsetWidth,y+e.offsetHeight]},q=s=>{const e=m.querySelector(s);return e&&at(e)};
+ const s=q('.mmsheet:not(.mmside)'),a=q('.mmlabel'),f=q('.mmfoot')||(MM.foot&&MM.foot),H=m.offsetHeight,up=m.classList.contains('tall');if(f)MM.foot=f;
+ if(MM.screen==='set')return MM.in||[0,0,0,0];
+ return MM.in=up?s?[10,0,H-s[1]+12,0]:a&&f?[a[3]+12,0,H-f[1]+12,0]:[0,0,0,0]:[0,0,0,(s?s[2]:f?f[2]:0)+18]}
+const MM_BOX=[109.9,32.8,121.2,20.6]; // the ground of the chapter: west, north, east, south
+// as near as shows all of it beside the menu, but never so far that the names run into each other
+const mmZoom=(w,h)=>{const c=mmShape(w,h),low=c[0]==='l',[x0,y0,x1,y1]=MM_BOX,fw=c[0]==='t'?w:w-(low?362:c.includes('huge')?544:440),fh=c[0]==='t'?h-(c.includes('phone')?372:410):h;
+ return Math.min(.8,Math.max(mmSize(w,h)<1?.33:.36,Math.min(fw/((x1-x0)*150),fh/((y0-y1)*180))))};
+const mmSize=(w,h)=>{const c=mmShape(w,h);return c.includes('phone')?.82:c[0]==='l'?.78:1};
+// where the camera stands: the middle of the ground, or, where that is larger than the screen, 林彪 and where he goes next
+function mmAim(v){const[t,r,b,l]=mmInsets(),w=innerWidth,h=innerHeight,z=mmZoom(w,h),[x0,y0,x1,y1]=MM_BOX,n=MAP_CH1.battles[v.won],to=n?[n.lon,n.lat]:v.pos,K=[150*z,180*z],room=[w-l-r,h-t-b],lo=[x0,y1],hi=[x1,y0],pad=30;
+ const c=[0,1].map(i=>{const half=room[i]/2/K[i],a=lo[i]+half-pad/K[i],e=hi[i]-half+pad/K[i];return a>=e?(lo[i]+hi[i])/2:Math.max(a,Math.min(e,(v.pos[i]+to[i])/2))});
+ // the sheet ends in the south: no bare table below it
+ c[1]=Math.max(c[1],54-6660/180+(h-t-room[1]/2)/K[1]);return c}
+// Flags and names. What matters most is placed first; what finds no room is left out. MM_ROAD: from Guangdong into Hunan the army
+// marched by these places, and the battles of 1925 are no longer on its way
+const MM_ROAD=[[113.6,24.8],[113.27,26.71]],MM_FIRST=['guangzhou','nanjing-city','wuhan','nanchang-city','changsha'],MM_THEN=['shanghai','fuzhou','chongqing','guiyang','kunming','nanning','guilin','jiujiang','hangzhou','hengyang','shantou','hongkong','chengdu','taipei','xinyang','xuzhou'];
+function mmMarks(g,{w:W,h:H,dpr,at},v,font){const s=mmSize(innerWidth,innerHeight),RED='#c4180c',INK='#0d1424',taken=[],B=MAP_CH1.battles,n=B[v.won],pt=o=>at(o.lon,o.lat),a=at(...v.pos),F=v.lands,held=q=>v.owned.includes(MM.map.grid.region(q));
+ const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],open=b=>b[0]>4&&b[1]>4&&b[2]<W-4&&b[3]<H-4&&!taken.some(t=>hit(b,t)),out=q=>q[0]<0||q[1]<0||q[0]>W||q[1]>H;
+ const[ft,fr,fb,fl]=mmInsets();if(fl)taken.push([0,0,fl-8,H]);if(fr)taken.push([W-fr+8,0,W,H]);if(fb)taken.push([0,H-fb+8,W,H]);if(ft)taken.push([0,0,W,ft-8]);{const c=app.querySelector('.mmcorner');if(c)taken.push([c.offsetLeft-6,0,W,c.offsetTop+c.offsetHeight+6])}
+ // letters are darker than the flag of their side, or gold and green could not be read on the pencil
+ const deep=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.62).toString(16).padStart(2,'0')).join('');
+ const icon=(k,x,y,o)=>MapIcons.draw(g,k,x,y,{dpr,size:s,...o}),face=(px,bold)=>g.font=(bold?'700 ':'')+px+'px '+font,wide=(t,px)=>{face(px,1);return g.measureText(t).width};
+ const word=(t,x,y,px,c,al='left')=>{face(px,1);g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#f0e2c0f2';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
+ // the way marched so far
+ const way=[MAP_CH1.start,...(v.won>4?MM_ROAD:B.slice(0,v.won).map(b=>[b.lon,b.lat])),...B.slice(4,Math.max(4,v.won)).map(b=>[b.lon,b.lat]),v.pos].filter((q,i,l)=>!i||String(q)!==String(l[i-1])).map(q=>at(...q));
+ if(way.length>1){const line=()=>{g.beginPath();way.forEach((q,i)=>{if(!i)return g.moveTo(...q);const p=way[i-1];g.quadraticCurveTo((p[0]+q[0])/2+(q[1]-p[1])*.08,(p[1]+q[1])/2-(q[0]-p[0])*.08,...q)});g.stroke()};g.save();g.globalAlpha=.9;g.lineCap=g.lineJoin='round';g.strokeStyle='#f0e2c0';g.lineWidth=5.5*s;line();g.strokeStyle='#a01208';g.lineWidth=2.6*s;g.setLineDash([8*s,6*s]);line();g.restore()}
+ taken.push([a[0]-6*s,a[1]-44*s,a[0]+44*s,a[1]+8*s]);
+ let q=null;if(n){q=pt(n);const far=Math.hypot(q[0]-a[0],q[1]-a[1]);if(far>46*s)MapPencil.drawArrow(g,MapPencil.arrow([a,[(a[0]+q[0])/2-(q[1]-a[1])*.1,(a[1]+q[1])/2+(q[0]-a[0])*.1],q],4.6*s),RED);
+  const k=MapGrid.owner(F,[n.lon,n.lat]),by=Object.keys(F.keys).find(c=>F.keys[c]===k),foe=!by||k===F.own||!F.colors[by]?'#123c94':F.colors[by],name=GameText.place(n.id),px=Math.round(20*Math.max(.9,s)),tw=wide(name,px);let at=null;
+  for(const[dx,dy,left]of[[0,0,0],[0,0,1],[-70,-26,1],[-74,14,1],[56,34,0],[60,-52,0],[-60,58,1],[0,74,0]]){const x=q[0]+dx*s,y=q[1]+dy*s,box=[left?x-tw-8*s:x-4,y-34*s,left?x+32*s:x+Math.max(34*s,tw+14*s),y+24*s];if(open(box)||dy===74){at=[x,y,left,box];break}}
+  const[x,y,left,box]=at;taken.push(box);if(x!==q[0]||y!==q[1]){g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();g.moveTo(...q);g.lineTo(x,y);g.stroke()}
+  icon('town',...q);icon('flag',x,y,{color:foe,text:GameText.battle(n.id,'flag'),k:1.2});word(name,left?x-8*s:x+8*s,y+12*s,px,deep(foe),left?'right':'left')}
+ // towns, those that count first, and the flags of the others, for every side its first one before its second
+ const small=Math.round(Math.max(14,15.5*s)),near=p=>[a,q].some(o=>o&&Math.hypot(p[0]-o[0],p[1]-o[1])<34*s),towns=new Map([...MAP_CH1.towns.map(([id,x,y,right])=>[id,{x,y,left:!right}]),...MAP_CH1.cities.map(([id,x,y,big,left])=>[id,{x,y,big,left}])]);
+ const town=id=>{const c=towns.get(id);if(!c)return;const p=at(c.x,c.y);if(out(p)||near(p))return;const t=GameText.place(id),px=c.big||id==='guangzhou'?small+1.5:small,tw=wide(t,px),[x,y]=p;
+  for(const left of c.left?[1,0]:[0,1]){const b=left?[x-tw-14*s,y-11*s,x+8*s,y+11*s]:[x-8*s,y-11*s,x+tw+14*s,y+11*s];if(!open(b))continue;taken.push(b);icon('town',x,y,{size:s*.85});word(t,left?x-11*s:x+11*s,y,px,held([c.x,c.y])?'#8f0f06':INK,left?'right':'left');return}};
+ MM_FIRST.forEach(town);
+ const sides=new Set(),all=GameText.banners(F).filter(b=>b.flag&&F.keys[b.by]!==F.own&&!held([b.lon,b.lat])),first=all.filter(b=>!sides.has(b.by)&&sides.add(b.by));
+ [...first,...all.filter(b=>!first.includes(b))].forEach(b=>{const p=pt(b),t=b.name.replace(/（.*/,''),[x,y]=p,tw=wide(t,small),box=[x-tw/2-3,y-30*s,x+Math.max(tw/2,30*s)+3,y+24*s];if(out(p)||!open(box))return;taken.push(box);icon('flag',x,y,{color:F.colors[b.by],text:b.flag});word(t,x,y+13*s,small,deep(F.colors[b.by]),'center')});
+ MM_THEN.forEach(town);
+ icon('flag',...a,{color:RED,text:'林',k:1.5,bare:true});g.fillStyle=RED;g.beginPath();g.arc(...a,4*s,0,7);g.fill()}
+// the marks are drawn once for every place of the camera; while tiles come in they are only copied
+let mmSheet=null;function mmPaint(g,o){const v=MM.now;if(!v)return;const id=[MM.shown,MM.font,o.w,o.h,o.dpr,o.scale,...o.box,...o.at(113,23)].join();
+ if(!mmSheet||mmSheet.id!==id){const c=mmSheet?mmSheet.c:document.createElement('canvas'),W=Math.round(o.w*o.dpr),H=Math.round(o.h*o.dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}const q=c.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,W,H);q.setTransform(o.dpr,0,0,o.dpr,0,0);mmMarks(q,o,v,MM.face);mmSheet={id,c}}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(mmSheet.c,0,0)}
+const mmStill=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Another save is chosen: the old picture stays on top until the new one is whole, then it fades
+function mmVeil(c){if(MM.veil&&!MM.veil.off)return;if(MM.veil)MM.veil.remove();const v=document.createElement('canvas');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0);v.className='mmveil';MM.el.appendChild(v);MM.veil=v;const t0=Date.now(),
+  wait=()=>{if(MM.veil!==v)return;if(!MM.map||!MM.map.settled&&Date.now()-t0<4000)return setTimeout(wait,60);v.off=true;v.classList.add('off');setTimeout(()=>{v.remove();if(MM.veil===v)MM.veil=null},mmStill()?0:450)};setTimeout(wait,60)}
+function mmNow(){const l=mmSaves(),x=MM.screen==='new'?null:MM.screen==='load'?l.find(x=>x.id===MM.pick):mmBest(l),v=x&&mmSave(x);return v||mmSave.none||(mmSave.none=mmFacts(mmFresh()))}
+MM.sync=function(){if(typeof document==='undefined'||G.sim)return;const on=!S;document.body.classList.toggle('mainmenu',on);
+ if(!on){Object.assign(MM,{screen:'menu',pick:null,row:0,edit:null,drawn:'',shown:'',now:null,veil:null});mmSheet=null;if(MM.map){MM.map.destroy();MM.map=null}if(MM.el){MM.el.remove();MM.el=null}return}
+ MM.drawn=MM.screen;if(G.fast||MM.dead)return;
+ try{if(!MM.el){const el=document.createElement('div');el.className='mmwrap';el.innerHTML='<canvas aria-hidden="true"></canvas>';document.body.insertBefore(el,document.body.firstChild);MM.el=el}
+  const c=MM.el.querySelector('canvas'),v=mmNow(),id=[v.owned,v.won,v.map,v.pos].join('|');
+  if(!MM.map){if(!c.getContext('2d',{alpha:false})){MM.dead=true;return}MM.face=getComputedStyle(document.documentElement).getPropertyValue('--t-map').trim();
+   MM.map=WorldMap.create({canvas:c,data:MAP_CH1,assets:'static/map/',font:MM.face,insets:mmInsets,zoom:mmZoom,wash:true,onPaint:mmPaint});
+   const again=()=>{MM.font++;if(MM.map)MM.map.redraw()};if(document.fonts&&document.fonts.load)document.fonts.load('700 16px '+MM.face,'林城').then(again,()=>{})}
+  const glide=MM.shown===id&&!mmStill();if(MM.shown!==id){if(MM.shown)mmVeil(c);MM.now=v;MM.shown=id;MM.map.resize();MM.map.set({owned:v.owned,target:'',marks:[],hero:null,route:null,clash:false,factions:v.lands,banners:[],tracks:[]})}else MM.map.resize();
+  MM.map.lookAt(...mmAim(v),glide)}catch(e){MM.dead=true;if(MM.el)MM.el.style.display='none';if(typeof console!=='undefined')console.error(e)}};
+// ---- what the buttons do. New game, rename and delete are the game's own (events.js)
+Object.assign(ACT,{mmGo(el){MM.screen=el.dataset.i;MM.edit=null;MM.pick=null;MM.row=0;delArm=null;render()},mmPick(el){if(MM.pick===el.dataset.i)return;MM.pick=el.dataset.i;MM.edit=null;delArm=null;render()},mmUnedit(){MM.edit=null;render()}});
+if(typeof document!=='undefined'){
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||S||modal)return;if(MM.edit)ACT.mmUnedit();else if(MM.screen!=='menu')ACT.mmGo({dataset:{i:'menu'}})});
+ addEventListener('resize',()=>{const m=!S&&app.querySelector('.mm');if(!m)return;m.className='mm '+mmShape();MM.foot=null;if(MM.map&&MM.now){MM.map.resize();MM.map.lookAt(...mmAim(MM.now))}})}
+// A redraw throws away what is being typed and the focus: both are put back, for a sync may end at any time
+{const r1=render;render=function(){const doc=typeof document!=='undefined'&&!G.sim&&!S?document:null,f=doc&&doc.activeElement,i=doc&&doc.getElementById('slotName'),key=i&&MM.screen+MM.edit,was=i&&[i.value,i.selectionStart,i.selectionEnd],on=f&&f.dataset&&f.dataset.a&&app.contains(f)?`[data-a="${f.dataset.a}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:'';
+ r1();if(doc&&!S){const n=doc.getElementById('slotName');if(was&&n&&!modal&&key===MM.screen+MM.edit){n.value=was[0];if(f===i){n.focus({preventScroll:true});n.setSelectionRange(was[1],was[2])}}else if(on&&!modal){const b=app.querySelector(on)||app.querySelector('.mmhead button,.mmgo');if(b)b.focus({preventScroll:true})}}
+ MM.sync()}}
 // The hourglass, when the player has to wait: turned by hand, since an animation on every element would cost more. Short waits show nothing.
 if(typeof document!=='undefined'){const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;setInterval(()=>{const b=G.sim||G.fast||modal?'':wmBusy?'walk':busy?'wait':'';n=b?n+1:0;
  const v=n<2?'':b==='walk'?b:String(still?1:1+(n>>1)%4);if((document.body.dataset.busy||'')!==v)document.body.dataset.busy=v},200)}
