@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.4.83</title>
+<title>中国内战 v2.4.84</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1492,7 +1492,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.4.83';
+const VERSION='v2.4.84';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -2677,7 +2677,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.4.83','去南京的借调重写：聂荣臻挑人，第六军政治部发公函，你当宣传员。惠州战后，廖乾五介绍你入党。本章结算页的史实说明补全：主角在本章各场战斗里的经历都是虚构的。'],['v2.4.82','第一章北伐各仗的敌军本部兵力重新校准：仗打得更短（大约十到十四个回合），疲惫不再越积越多；贺胜桥、汉口、南昌和秣陵关的敌军重新放冷枪。野战医院改为四处，每处回复 40 兵力。'],['v2.4.81','借到江右军的只有你一个人，电报、手令和对话都改清楚了。本章结算页注明这次借调是虚构的。'],['v2.4.80','打下南京以后，进城和英美军舰开炮的对话改在地图上演完，再进本章结算。'],['v2.4.79','武昌到南京之间多了五段史实：洪山安葬阵亡官兵、汉口英租界、第四军追悼会和“铁军”铁盾、投考军校的女学生、赣州工人告状。叶挺说明了为什么把你借给江右军。'],['v2.4.78','打雨花台之前多了一场「决战前夜」：几路大军在南京城外会合，总攻手令下来，再上雨花台。地图上，1927 年 2 月起南京一带归张宗昌。'],['v2.4.77','打秣陵关时，地图上也画出南京。'],['v2.4.76','地图上附近的地方换了颜色，之前一定有人说明原因：福建、浙江、海南岛、湘南、江西。程潜不再对下级议论上头的争执。'],['v2.4.75','看牌、战术和部队的详情时不再套外框，也没有关闭按钮，点一下就收起。说明很长的牌会自动加高，不再切掉最后几行；「友军」等标签不再盖住说明。开战时，敌人的旗子和争夺的地方用对方势力在地图上的颜色，不再一律用蓝色。'],['v2.4.74','在大地图上到了物资、粮站、招兵处、练兵场和野战医院，由那里的人在对话框里说话，不再是一闪而过的提示；根据地里建好房子也一样。这些路人各有称呼。'],['v2.4.73','从物资里得到银元，说法统一了，也不再用战术「缴获」的名字；招兵处有了自己的说法。'],['v2.4.72','打下南京之后的对白原来被跳过了，现在会放出来。又删改了十来句前后重复或说不清楚的对白。急电打开时日历先翻到那一天。玩法说明里的休整写对了。鼠标移到信和电报上，或者手指按下去，纸角才折起来。'],['v2.4.71','电报、调令和来信右下角的小三角换成折起的纸角。'],['v2.4.70','调令和来信也去掉了外框和按钮，点一下信纸就继续。'],['v2.4.69','电报不再套着外框和按钮，点一下电报就继续。'],['v2.4.68','对白里盟友带来的牌，例如「机枪班」「工兵排」，现在也都能点开看详情。'],['v2.4.67','读取存档后，地图旁的日志显示最近发生的事。站在野战医院选了「以后再来」，再点医院会重新询问。剧情里的话不再夹着战术的符号。每回合的「第 N 回合」标题排在敌军进入战线之前。'],['v2.4.66','对白里提到的牌和战术，用鼠标点一下也会弹出详情，不再翻到下一句。'],['v2.4.65','读取存档后，地图自动对准林彪所在的地方。'],['v2.4.64','电报上铅笔写的日期换了字体，笔画粗细均匀，没有笔锋。'],['v2.4.63','电报上的断句和日期改成读电报的人用铅笔写的：逗号点一笔，句号画个圈；末尾代表日期的字圈起来，旁边写上是哪一天。'],['v2.4.62','战术里两种状态「凑成一对」不再用加号表示：两个符号画在同一个框里，后一个压住前一个的边，符号行和完整说明里都这样画；说明里写成「工事和压制凑成几对」。图例里也有这个框。「后排」「破垒」「炮击」有了自己的符号。'],['v2.4.61','卡牌和战术的说明改成通顺的中文：战术写成「……凑成几对，就把一张「某某·扩大战果」洗入牌库；打出它时，这个目标某状态 +几」，扩大战果、总攻、集火、乘乱等牌的说明也重新写过；符号放在它所指的词前面，箭头只在符号行里出现。数值没有改。'],['v2.4.60','本章评分写出地名，字也看得清了。叶挺的头衔写明是哪个团。仗打完了，为这一仗跑的支线随之结束。两场对话接连出现时，中间停一下。侧栏把电报写作「来电」。九江、贵池等处几句对白改通顺了，还补上了长沙是什么时候打回来的。'],['v2.4.59','从醴陵到秣陵关，剧情不再反复讲同一件事：支线讲谁带路，战前讲打法，战后讲结果。'],['v2.4.58','打完仗不再自动恢复兵力，要到大地图上的野战医院休整：每处回复固定的兵力（第一章每处 50），走到医院时会先问要不要休整，可以先留着以后再来，用过一次医院就转移了。不是每一仗之后都有医院：第一章在石龙、汀泗桥、岳州、长沙、修水附近各有一处，按打完哪一仗出现。升级、练兵场和过冬整训照旧补兵力。各场敌将的冷枪按固定打法重新定过：除广宁外都不放冷枪，疲惫已经让每次挨打更疼。'],['v2.4.57','对白和日志里提到的牌、战术，鼠标移上去就能看到详情；触屏点一下。'],['v2.4.56','地图：自己一方的地盘之间不再画边界，桂林东边打结的线也去掉了。广州开会那场戏，周恩来讲“讨赤”的话和上一句接上了。'],['v2.4.55','对话时也能点左上角的菜单，关掉菜单回到刚才那一句。'],['v2.4.54','广宁来的信，标题写「来信」，不再写成「调令」。'],['v2.4.53','地图：进攻时，争夺的地区用红蓝两色斜线交叉成菱形网，交界处画交锋线。黔军的王天培加入以后，湘西归入我方，地图上插他的旗。'],['v2.4.52','敌将的冷枪不再随回合数变大：每一场固定打几点（战斗界面上写着），整场不变；定为 0 的一场不放冷枪。南京敌将开炮也一样，每回合固定。'],['v2.4.51','重新洗牌有代价了：牌库用完、弃牌堆洗回牌库时，林彪的本部「疲惫」+1。每层疲惫使敌军每次打到林彪的本部（敌将放冷枪、开炮，或从没有我方部队的战线打过来）多减员 1。只在本场战斗里有，日志里写明现在几层。'],['v2.4.50','命令牌「整风运动」留下的下回合状态改叫「整风」，牌名还是整风运动。'],['v2.4.49','敌军的民团大队这类先进后排的近战部队，下面不再写「下回合开始攻击」，改写「走到前排才攻击」：它们本来就要等前排空出、顶上来以后才打。我方近战部队放在后排时也这样写。'],['v2.4.48','修正：自动战斗不会再把集火、乘乱这类牌打在没有对应状态的敌军身上，也不会因为一张出不了的牌停下来。'],['v2.4.47','地图：湘西的黔军不再是一块飞地，和贵州连在一起。打下一个战区，只得到防守方的地盘。'],['v2.4.46','小地图上的鼠标改回印章光标；日志不再单独记对话的标题（比如只有「挑夫」两个字的一行），只记办成了什么。'],['v2.4.45','各场重新校准：敌军规模（兵力）和敌方将领的本部兵力按新的强弱、工事消耗重新算过，总攻的减员比例也重算了。'],['v2.4.44','小地图上的鼠标改为步枪光标。'],['v2.4.43','北伐的对白从头到尾重写：少用旁白，谁帮谁、谁打谁都由在场的人说出来。'],['v2.4.42','北伐出发时，广州到韶关、韶关到郴州的路上有了粮站和挑夫，引着往北走。'],['v2.4.41','两段路上的任务换成真事：沙鱼涌的罢工工人纠察队，和领村的农民。其余路上任务的对白压缩了。北伐前的会议上，冯玉祥的国民军不再说成军阀。'],['v2.4.40','送枪到广州的任务改了对白和名字，不再像是要玩家交出自己的牌。'],['v2.4.39','缴枪这一场的对白删去两句，更简单。'],['v2.4.38','缴枪之后廖乾五的两句话改得更明白。'],['v2.4.37','手令和来信改用钢笔字，和电报一样。'],['v2.4.36','进根据地就是建造图：每个建筑是一枚火柴盒贴画，图案和它的牌一样，底色不同；没建成的是素色。点一下就进它的页面，在那里建造、招募、操练。敌军放冷枪时，也像齐射一样弹出字来。'],['v2.4.35','每个建筑只有一页：普通版和升级版的牌并排摆着，招募哪一种、把牌组里的操练成升级版，都在这一页上办。还没有升级版的建筑，也能先看到牌升级以后是什么样。'],['v2.4.34','敌军强弱调整：民团、步兵是弱兵，打不坏工事；骑兵队和几支民团编成的民团大队是中等敌军，大刀队、炮兵连是强敌。会打坏工事的敌军带「破垒」：破垒 1 每打中一次让那一格的工事少 1 层，破垒 2 少 2 层。先进后排的敌军带「后排」。醴陵到汀泗桥每轮来一支民团大队，贺胜桥、汉阳是骑兵队，汉口起是大刀队；秣陵关开头来一支炮兵连，南京每隔一轮来一支。各场还没有重新校准。'],['v2.4.33','开场的对白先指向农民协会，再由那里的人带去四会。地图上有人找你的地方，旁边打上棕色的「！」。'],['v2.4.32','教育科移到扩建根据地之后；建造图的连线和能不能建造用的是同一份规则，要先打完哪一仗也写在图上。精锐建筑便宜了一点。政府的旗插在广州城里，林彪到了广州就站在城南。地图上互相重叠的旗子、地名和图标都挪开了。'],['v2.4.31','敌军分强弱：民团是弱兵；各地步兵、骑兵队是中等，一下就能打散我方的步兵班这样的小部队；大刀队、炮兵连是强敌，一下能打散我方大部分部队，打中站在工事上的部队时那一格的工事减 2 层，先进后排，前排空出才顶上来。炮兵连的炮击连带打两侧战线的我方部队。东征只有弱兵和中等的敌军；汉口起每场有大刀队，秣陵关起有炮兵连（代替机枪队）。敌军的规模（兵力）各场不同，攻击按强弱固定。这一版各场还没有重新校准，会比较难。'],['v2.4.30','打赢以后，胜利号声一停就响起大地图的音乐，不用等到领取战利品。'],['v2.4.29','工事被打会消耗：敌军每打中站在工事上的部队一次（包括反击），那一格的工事就少 1 层。隐蔽不会被打掉。'],['v2.4.28','人物第一次被提到时，就看得出他是哪一边的、听谁的。'],['v2.4.27','对白里加上称呼和上下级之间的命令，谁听谁的、谁是谁的人更清楚。'],['v2.4.26','电报改用钢笔字，上面的四位电码也是手抄的。'],['v2.4.25','电报写在电报纸上，字更大，每个字上面是它的四位电码。'],['v2.4.24','「手牌上限」改叫「补牌数」：它只管每回合开始时补到几张，回合中途抽的牌不受它限制。'],['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
+const CHANGELOG=[['v2.4.84','敌将的齐射写进「接下来」和敌将的说明里，写明第几回合、每个部队减员多少、工事和隐蔽挡不住；齐射在回合开始时就结算并显示，不再等出第一张牌。评分页的最大一击和单回合最高伤害都按实际造成的伤害记（不超过敌将剩下的兵力），总攻不再写成「第 0 线」。查看牌组→移除牌→返回→关闭不再反复打开移除牌窗口。'],['v2.4.83','去南京的借调重写：聂荣臻挑人，第六军政治部发公函，你当宣传员。惠州战后，廖乾五介绍你入党。本章结算页的史实说明补全：主角在本章各场战斗里的经历都是虚构的。'],['v2.4.82','第一章北伐各仗的敌军本部兵力重新校准：仗打得更短（大约十到十四个回合），疲惫不再越积越多；贺胜桥、汉口、南昌和秣陵关的敌军重新放冷枪。野战医院改为四处，每处回复 40 兵力。'],['v2.4.81','借到江右军的只有你一个人，电报、手令和对话都改清楚了。本章结算页注明这次借调是虚构的。'],['v2.4.80','打下南京以后，进城和英美军舰开炮的对话改在地图上演完，再进本章结算。'],['v2.4.79','武昌到南京之间多了五段史实：洪山安葬阵亡官兵、汉口英租界、第四军追悼会和“铁军”铁盾、投考军校的女学生、赣州工人告状。叶挺说明了为什么把你借给江右军。'],['v2.4.78','打雨花台之前多了一场「决战前夜」：几路大军在南京城外会合，总攻手令下来，再上雨花台。地图上，1927 年 2 月起南京一带归张宗昌。'],['v2.4.77','打秣陵关时，地图上也画出南京。'],['v2.4.76','地图上附近的地方换了颜色，之前一定有人说明原因：福建、浙江、海南岛、湘南、江西。程潜不再对下级议论上头的争执。'],['v2.4.75','看牌、战术和部队的详情时不再套外框，也没有关闭按钮，点一下就收起。说明很长的牌会自动加高，不再切掉最后几行；「友军」等标签不再盖住说明。开战时，敌人的旗子和争夺的地方用对方势力在地图上的颜色，不再一律用蓝色。'],['v2.4.74','在大地图上到了物资、粮站、招兵处、练兵场和野战医院，由那里的人在对话框里说话，不再是一闪而过的提示；根据地里建好房子也一样。这些路人各有称呼。'],['v2.4.73','从物资里得到银元，说法统一了，也不再用战术「缴获」的名字；招兵处有了自己的说法。'],['v2.4.72','打下南京之后的对白原来被跳过了，现在会放出来。又删改了十来句前后重复或说不清楚的对白。急电打开时日历先翻到那一天。玩法说明里的休整写对了。鼠标移到信和电报上，或者手指按下去，纸角才折起来。'],['v2.4.71','电报、调令和来信右下角的小三角换成折起的纸角。'],['v2.4.70','调令和来信也去掉了外框和按钮，点一下信纸就继续。'],['v2.4.69','电报不再套着外框和按钮，点一下电报就继续。'],['v2.4.68','对白里盟友带来的牌，例如「机枪班」「工兵排」，现在也都能点开看详情。'],['v2.4.67','读取存档后，地图旁的日志显示最近发生的事。站在野战医院选了「以后再来」，再点医院会重新询问。剧情里的话不再夹着战术的符号。每回合的「第 N 回合」标题排在敌军进入战线之前。'],['v2.4.66','对白里提到的牌和战术，用鼠标点一下也会弹出详情，不再翻到下一句。'],['v2.4.65','读取存档后，地图自动对准林彪所在的地方。'],['v2.4.64','电报上铅笔写的日期换了字体，笔画粗细均匀，没有笔锋。'],['v2.4.63','电报上的断句和日期改成读电报的人用铅笔写的：逗号点一笔，句号画个圈；末尾代表日期的字圈起来，旁边写上是哪一天。'],['v2.4.62','战术里两种状态「凑成一对」不再用加号表示：两个符号画在同一个框里，后一个压住前一个的边，符号行和完整说明里都这样画；说明里写成「工事和压制凑成几对」。图例里也有这个框。「后排」「破垒」「炮击」有了自己的符号。'],['v2.4.61','卡牌和战术的说明改成通顺的中文：战术写成「……凑成几对，就把一张「某某·扩大战果」洗入牌库；打出它时，这个目标某状态 +几」，扩大战果、总攻、集火、乘乱等牌的说明也重新写过；符号放在它所指的词前面，箭头只在符号行里出现。数值没有改。'],['v2.4.60','本章评分写出地名，字也看得清了。叶挺的头衔写明是哪个团。仗打完了，为这一仗跑的支线随之结束。两场对话接连出现时，中间停一下。侧栏把电报写作「来电」。九江、贵池等处几句对白改通顺了，还补上了长沙是什么时候打回来的。'],['v2.4.59','从醴陵到秣陵关，剧情不再反复讲同一件事：支线讲谁带路，战前讲打法，战后讲结果。'],['v2.4.58','打完仗不再自动恢复兵力，要到大地图上的野战医院休整：每处回复固定的兵力（第一章每处 50），走到医院时会先问要不要休整，可以先留着以后再来，用过一次医院就转移了。不是每一仗之后都有医院：第一章在石龙、汀泗桥、岳州、长沙、修水附近各有一处，按打完哪一仗出现。升级、练兵场和过冬整训照旧补兵力。各场敌将的冷枪按固定打法重新定过：除广宁外都不放冷枪，疲惫已经让每次挨打更疼。'],['v2.4.57','对白和日志里提到的牌、战术，鼠标移上去就能看到详情；触屏点一下。'],['v2.4.56','地图：自己一方的地盘之间不再画边界，桂林东边打结的线也去掉了。广州开会那场戏，周恩来讲“讨赤”的话和上一句接上了。'],['v2.4.55','对话时也能点左上角的菜单，关掉菜单回到刚才那一句。'],['v2.4.54','广宁来的信，标题写「来信」，不再写成「调令」。'],['v2.4.53','地图：进攻时，争夺的地区用红蓝两色斜线交叉成菱形网，交界处画交锋线。黔军的王天培加入以后，湘西归入我方，地图上插他的旗。'],['v2.4.52','敌将的冷枪不再随回合数变大：每一场固定打几点（战斗界面上写着），整场不变；定为 0 的一场不放冷枪。南京敌将开炮也一样，每回合固定。'],['v2.4.51','重新洗牌有代价了：牌库用完、弃牌堆洗回牌库时，林彪的本部「疲惫」+1。每层疲惫使敌军每次打到林彪的本部（敌将放冷枪、开炮，或从没有我方部队的战线打过来）多减员 1。只在本场战斗里有，日志里写明现在几层。'],['v2.4.50','命令牌「整风运动」留下的下回合状态改叫「整风」，牌名还是整风运动。'],['v2.4.49','敌军的民团大队这类先进后排的近战部队，下面不再写「下回合开始攻击」，改写「走到前排才攻击」：它们本来就要等前排空出、顶上来以后才打。我方近战部队放在后排时也这样写。'],['v2.4.48','修正：自动战斗不会再把集火、乘乱这类牌打在没有对应状态的敌军身上，也不会因为一张出不了的牌停下来。'],['v2.4.47','地图：湘西的黔军不再是一块飞地，和贵州连在一起。打下一个战区，只得到防守方的地盘。'],['v2.4.46','小地图上的鼠标改回印章光标；日志不再单独记对话的标题（比如只有「挑夫」两个字的一行），只记办成了什么。'],['v2.4.45','各场重新校准：敌军规模（兵力）和敌方将领的本部兵力按新的强弱、工事消耗重新算过，总攻的减员比例也重算了。'],['v2.4.44','小地图上的鼠标改为步枪光标。'],['v2.4.43','北伐的对白从头到尾重写：少用旁白，谁帮谁、谁打谁都由在场的人说出来。'],['v2.4.42','北伐出发时，广州到韶关、韶关到郴州的路上有了粮站和挑夫，引着往北走。'],['v2.4.41','两段路上的任务换成真事：沙鱼涌的罢工工人纠察队，和领村的农民。其余路上任务的对白压缩了。北伐前的会议上，冯玉祥的国民军不再说成军阀。'],['v2.4.40','送枪到广州的任务改了对白和名字，不再像是要玩家交出自己的牌。'],['v2.4.39','缴枪这一场的对白删去两句，更简单。'],['v2.4.38','缴枪之后廖乾五的两句话改得更明白。'],['v2.4.37','手令和来信改用钢笔字，和电报一样。'],['v2.4.36','进根据地就是建造图：每个建筑是一枚火柴盒贴画，图案和它的牌一样，底色不同；没建成的是素色。点一下就进它的页面，在那里建造、招募、操练。敌军放冷枪时，也像齐射一样弹出字来。'],['v2.4.35','每个建筑只有一页：普通版和升级版的牌并排摆着，招募哪一种、把牌组里的操练成升级版，都在这一页上办。还没有升级版的建筑，也能先看到牌升级以后是什么样。'],['v2.4.34','敌军强弱调整：民团、步兵是弱兵，打不坏工事；骑兵队和几支民团编成的民团大队是中等敌军，大刀队、炮兵连是强敌。会打坏工事的敌军带「破垒」：破垒 1 每打中一次让那一格的工事少 1 层，破垒 2 少 2 层。先进后排的敌军带「后排」。醴陵到汀泗桥每轮来一支民团大队，贺胜桥、汉阳是骑兵队，汉口起是大刀队；秣陵关开头来一支炮兵连，南京每隔一轮来一支。各场还没有重新校准。'],['v2.4.33','开场的对白先指向农民协会，再由那里的人带去四会。地图上有人找你的地方，旁边打上棕色的「！」。'],['v2.4.32','教育科移到扩建根据地之后；建造图的连线和能不能建造用的是同一份规则，要先打完哪一仗也写在图上。精锐建筑便宜了一点。政府的旗插在广州城里，林彪到了广州就站在城南。地图上互相重叠的旗子、地名和图标都挪开了。'],['v2.4.31','敌军分强弱：民团是弱兵；各地步兵、骑兵队是中等，一下就能打散我方的步兵班这样的小部队；大刀队、炮兵连是强敌，一下能打散我方大部分部队，打中站在工事上的部队时那一格的工事减 2 层，先进后排，前排空出才顶上来。炮兵连的炮击连带打两侧战线的我方部队。东征只有弱兵和中等的敌军；汉口起每场有大刀队，秣陵关起有炮兵连（代替机枪队）。敌军的规模（兵力）各场不同，攻击按强弱固定。这一版各场还没有重新校准，会比较难。'],['v2.4.30','打赢以后，胜利号声一停就响起大地图的音乐，不用等到领取战利品。'],['v2.4.29','工事被打会消耗：敌军每打中站在工事上的部队一次（包括反击），那一格的工事就少 1 层。隐蔽不会被打掉。'],['v2.4.28','人物第一次被提到时，就看得出他是哪一边的、听谁的。'],['v2.4.27','对白里加上称呼和上下级之间的命令，谁听谁的、谁是谁的人更清楚。'],['v2.4.26','电报改用钢笔字，上面的四位电码也是手抄的。'],['v2.4.25','电报写在电报纸上，字更大，每个字上面是它的四位电码。'],['v2.4.24','「手牌上限」改叫「补牌数」：它只管每回合开始时补到几张，回合中途抽的牌不受它限制。'],['v2.4.23','各场敌将兵力按手牌上限重新校准，总攻打掉的份额也随之重算。'],['v2.4.22','战斗中敌我双方都写“姓名 本部兵力”，例如“林虎 本部兵力”。卡牌和战报里敌方将领的“卫队减员”改称“本部减员”。'],['v2.4.21','剧情里的象声词下面注明是什么声音，例如“呜——（火车汽笛声）”，关掉音效也能看懂。'],['v2.4.20','文字里提到卡牌时，牌名前面有 🎴。'],['v2.4.19','对话框里只说话：任务看侧栏的「支线」，领到什么在地图上提示。'],['v2.4.18','宣传队的对话删掉一句闲话。'],['v2.4.17','政府的旗子紧挨着城市插，不再用线连。'],['v2.4.16','路上再没有一句话就给钱的事：报疫情、稻草挡铁甲车、学唱《国民革命歌》、拆铁路，都有头有尾。'],['v2.4.15','每一处农民协会都有自己的事：为什么来找你，要去见谁，都说清楚，事情办完才有人参军。光标到了窗口边上、滚动条上，也不再变成系统的样子。'],['v2.4.14','按下鼠标时，章会落下去。'],['v2.4.13','手牌有了上限：每回合把手牌补到上限，不再固定抽 5 张。上限是 5 张，抽牌堆剩 16 张以上加 1，24 张以上加 2，以此类推，刚洗完牌时最高。带「待命」的总攻留在手里也占上限，留着它就少抽一张。'],['v2.4.12','政府的旗子插在它所在的城市：先是广州，后来有长沙、武昌、南昌。地图上补了攸县。'],['v2.4.11','醴陵战前有了新任务：带农民协会的人去见叶挺。'],['v2.4.10','可以点的地方，光标是一枚章；步枪照实物重画。'],['v2.4.9','普通的鼠标光标改成一支上了刺刀的步枪。'],['v2.4.8','日期改成左上角的日历，时间过去就撕页。'],['v2.4.7','剧情里有了声响：门、枪、炮、汽笛，先用字写出来。'],['v2.4.6','淡水战前：报名和写信合成一场对话。'],['v2.4.5','开战前的话也改成一句一句说，说完再看敌军、约定的回合和双方的牌。淡水战前的写信一段说清了时间和缘由。'],
 ['v2.4.4','「总攻」牌有了「待命」：回合结束时不弃，留在手里，等补给够了再打；手里还有这张「总攻」时，同一个战术的「扩大战果」不会再洗入一张。「总攻」打掉敌方将领的份额相应调低，各场敌方将领的兵力也调低了，仗打得更短。'],['v2.4.3','地图上我方的地盘插上了自己的旗：先是孙中山的革命政府，1925 年 7 月起是国民政府。'],
 ['v2.4.2','广宁的炮楼要到来信之后，地图上才算打下。鼠标光标换成版画样式：能点的东西是手，查看说明是问号，选目标是准星，等待是沙漏。'],
 ['v2.4.1','更多部队会送补给：解放战士班、工兵排、宣传队、主力连、主力营在场时每回合补给 +1（后勤 1），兵力相应低一些，和炊事班、挑夫队一样。命令牌「穿插令」改名「穿插」。东征的淡水、棉湖、惠州三仗，敌方会派出民团大队：几支民团编成一支，攻击高、兵力厚，先进后排，前排空出才顶上来；敌军按少量弱兵、一支强兵、成批弱兵轮流上来。各场敌军和敌将兵力重新校准，总攻的减员比例也重算了。'],['v2.4.0','「总攻」更贵也更狠：每张都要 6 点补给，比不带后勤部队时一回合的补给多 1 点，所以要先让炊事班、挑夫队这样的后勤部队上场才打得出。减员改按敌方将领满员兵力算：得数每有 1，打掉他满员兵力的几分之一（牌上写着几分之一），场面摆好时一两张就能逼近斩杀线。打出后，算到得数的每一处都会留下一层状态，正好是别的战术的「总攻」要算的：火力封锁留下压制，依托阵地留下溃乱，敌退我进留下立功，缴获留下工事。参谋处拆成一张命令牌一个建筑：工程科（构筑工事）、教育科（整风运动）、敌工科（政治攻势）、联络科（分化瓦解）、组织科（火线入党）、作战科（穿插令）；打完第一次用到这张牌的那一仗以后才能建，扩编以后可以直接领取和操练升级版。旧存档里建好的参谋处，同一级的这些科都算建好。精锐建筑便宜了一些，再扩建根据地贵了。南京最后阶段的全线反扑，我方每个部队减员从 4 改为 2。各场敌将的兵力按每场打出一两次总攻重新校准，战斗会比原来长一些。'],['v2.3.22','淡水一仗照史料重写：蔡光举攻城前的信。'],
@@ -2914,7 +2914,9 @@ function townHTML(){
 const upPrice=c=>r5((({C:80,R:140,E:220,L:300}[RARITY[c]]||80)+30*S.ch)*(CARDS[c].t==='spell'&&CARDS[c].cost<=1?1.5:1)*ECON.up);
 // Only your faction's cards can be upgraded; each has its own upgrade (UPG), worth about one energy.
 const canUp=c=>!CARDS[c].up&&!!UPG[c]&&CARDS[c].f===S.faction&&(!CARDS[c].b||!!S.built[upB(c)]);
-let rmSel=null,rmFrom='openTown';
+// 返回 from the removal window goes back to the very window it was opened from (the deck view keeps its own way back), never to a new one
+// whose way back is the removal window again (v2.4.83).
+let rmSel=null,rmFrom='openTown',rmPrev=null;
 function removeHTML(){const cnt=countDeck();
  return `<h3>选择要移除的牌</h3><p class="small mute">随时可以免费移除，牌组最少留 6 张。</p>${rmSel&&cnt[rmSel]?`<div class="uppre box"><div class="row" style="justify-content:center">${cardHTML(rmSel,{cls:'tipcard'})}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="pri" data-a="remove" data-i="${rmSel}" ${S.deck.length<=6?'disabled':''}>确认移除一张</button><button data-a="rmPick" data-i="">取消</button></div></div>`:'<p class="small">点一张牌，再确认移除。</p>'}<div class="cards">${Object.keys(cnt).map(c=>cardHTML(c,{a:'rmPick',i:c,cls:c===rmSel?'sel':'',extra:`<span class="price">×${cnt[c]}</span>`})).join('')}</div><div class="row" style="margin-top:10px"><button data-a="${rmFrom}">返回</button></div>`}
 
@@ -3146,8 +3148,11 @@ function posHit(B,i,raw,by){const c=B.ln[i],p=stN(c,'pos');if(p&&raw>0){const w=
 const HIT_NAMES=[[50,'摧枯拉朽'],[30,'势如破竹'],[20,'所向披靡'],[10,'锐不可当']];
 const hitName=r=>(HIT_NAMES.find(([n])=>r>=n)||[0,''])[1];
 function bigHit(t,r){const B=S.battle;if(!B||G.sim||r<10)return;B.shakeAt=Date.now();const n=hitName(r);if(n)comboHit([n],r)}
-function hurt(t,amt,o={}){if(amt<=0||!t)return 0;const B=S.battle;t.hp-=amt;t.fx=(t.fx||0)+amt;t.fxAt=Date.now();
- if(B&&(t.mon||t.isCmd)){const sc=scOf(B);sc.dealt+=amt;B.dmgTurn=(B.dmgTurn||0)+amt;if(amt>sc.maxHit){sc.maxHit=amt;sc.maxWait=amt;sc.maxL=B.hit?{...B.hit,d:amt}:null}}B.hit=null;
+// The score counts what a hit actually took: never more than the 兵力 the target had left. The best turn is kept as it grows, so a
+// battle won in the middle of our turn counts that turn too, and the best hit can never exceed the best turn.
+function hurt(t,amt,o={}){if(amt<=0||!t)return 0;const B=S.battle;const got=Math.min(amt,Math.max(0,t.hp));t.hp-=amt;t.fx=(t.fx||0)+amt;t.fxAt=Date.now();
+ if(B&&(t.mon||t.isCmd)){const sc=scOf(B);sc.dealt+=got;B.dmgTurn=(B.dmgTurn||0)+got;if(B.dmgTurn>(sc.maxTurn||0))sc.maxTurn=B.dmgTurn;
+  if(got>sc.maxHit){sc.maxHit=got;sc.maxWait=got;sc.maxL=B.hit?{...B.hit,d:got,...(t.isCmd?{cn:t.n}:{})}:null}}B.hit=null;
  if(t.isCmd)bigHit(t,amt);return amt}
 const hdNote=()=>'';
 // the extra 减员 of every hit on 林彪's 本部 from the statuses on him (ST[..].heroHit per stack)
@@ -3195,7 +3200,7 @@ function leaveBattle(B,cid){const j=B.disc.lastIndexOf(cid);if(j>=0)B.disc.splic
 function playExt(i){const B=S.battle,cid=B.hand[i],k=CARDS[cid].ext,J=JI[k],L=(B.ext&&(B.ext[cid]||B.ext[k]))||[];spend(i);leaveBattle(B,cid);sfx('spell');sayStage(J.n,EXT_N);castBanner(B,SYMG.ext,CARDS[cid].n);
  const done=[];L.forEach(([st,ref,n,dep])=>{const x=extTarget(B,ref);if(x==null&&st!=='sup')return;applyOut(B,[st,x,n,dep]);done.push(`${st==='sup'?'补给':ST[st].n} +${n}`)});
  if(B.ext){delete B.ext[cid];delete B.ext[k]}B.extN=B.extN||{};B.extN[k]=(B.extN[k]||0)+1;
- const z=zgId(k);let more='';if(!inBattle(B,z)){B.draw.splice(Math.floor(rnd()*(B.draw.length+1)),0,z);more=`「${CARDS[z].n}」洗入牌库。`}
+ const z=zgId(k);let more='';if(!inBattle(B,z)&&!(B.finT&&B.finTk&&B.finTk[k]===B.turn)){B.draw.splice(Math.floor(rnd()*(B.draw.length+1)),0,z);more=`「${CARDS[z].n}」洗入牌库。`}
  log(`「${CARDS[cid].n}」：${done.join('、')||'没有落下的效果'}。${more}`);cleanup(true);checkEnd();render();return true}
 // 总攻 hurts only the commander, by what the board counts, uses up nothing, and leaves the battle. Playing it ends the turn at
 // once, as 结束回合 does (v2.3.1; his words, Dec 24 2026: 终结技打出后一定会立刻结束当前回合。所以终结技只能作为最后一张牌…这样
@@ -3203,7 +3208,7 @@ function playExt(i){const B=S.battle,cid=B.hand[i],k=CARDS[cid].ext,J=JI[k],L=(B
 // presses 结束回合 itself, the players and the harness end the turn as they always do.
 function playZg(i){const B=S.battle,cid=B.hand[i],k=CARDS[cid].fin,J=JI[k],cf=finCfg(B,k),n=cf.reduce((a,c)=>a+c.n,0),d=finDmg(B,k);
  spend(i);leaveBattle(B,cid);sfx('spell');sayStage(J.n,ZG_N);castBanner(B,SYMG.cmd,CARDS[cid].n);B.hit={a:cid,t:'cmd',L:-1};const got=Math.min(Math.max(0,B.cmd.hp),hurt(B.cmd,d));
- B.endNow=1;B.finN=B.finN||{};B.finN[k]=(B.finN[k]||0)+1;B.finDmg=(B.finDmg||0)+got;(B.finD=B.finD||[]).push(got);(B.finT=B.finT||[]).push(B.turn);
+ B.endNow=1;B.finN=B.finN||{};B.finN[k]=(B.finN[k]||0)+1;B.finDmg=(B.finDmg||0)+got;(B.finD=B.finD||[]).push(got);(B.finT=B.finT||[]).push(B.turn);(B.finTk=B.finTk||{})[k]=B.turn;
  const lv=B.cmd.hp>0?finLeave(B,k,cf):0,L=FIN[k].leave;
  log(`「${CARDS[cid].n}」：得数 ${n}，${B.cmd.n}的本部减员 ${got}${lv?`；${lv} 处${ST[L].n} +1`:''}。本回合结束。`);checkEnd();render();
  if(!G.sim&&!B.over){const t=B.turn,go=()=>{if(S.battle!==B||!B.endNow||B.turn!==t||B.over)return;if(busy)return setTimeout(go,100);endTurn()};setTimeout(go,G.fast?0:500)}
@@ -3250,7 +3255,7 @@ function spawnOne(B){if(B.once&&B.seqI>=B.seq.length)return;const id=B.seq[B.seq
 // attack is the mid attack, its 兵力 the sum)
 function massUnit(id){const d=MON[id],P=[...Array(d.mass)].map(()=>mkUnit(d.of,1)),u=P[0];u.id=id;u.n=d.n;u.atk=monStats(d,1).atk;u.hp=u.maxHp=P.reduce((a,x)=>a+x.hp,0);return u}
 function stepUp(row){for(let L=0;L<5;L++)if(!row[L]&&row[L+5]&&ADV(row[L+5])){row[L]=row[L+5];row[L+5]=null;if(row[L].mon)row[L].L=L}}
-function startTurn(){
+function startTurn(beat){
  const B=S.battle;B.turn++;B.fired={};B.dmgTurn=0;B.selCard=null;B.played=0;B.units=0;B.spells=0;
  B.en=supNow()+fieldMana()+(B.enNext||0);B.enNext=0;
  log(`—— 第 ${B.turn} 回合：补给 ${B.en} ——`);// first: what the turn's start brings (arrivals, 动摇, next-turn statuses) is told under it
@@ -3262,7 +3267,10 @@ function startTurn(){
  {const seen=new Set();B.e.forEach((u,i)=>{if(u&&!seen.has(u))seen.add(u);else return;if(u.hp>0&&stN(u,'dy')){const d=hurt(u,stN(u,'dy'));log(`动摇：第 ${LN(i)+1} 线${RW(i)?'后排':''}的${u.n}减员 ${d}。`)}});}cleanup(true);
  for(let n=0;n<B.spawn;n++)spawnOne(B);
  if(B.sk&&B.sk.cd>0&&B.sk.turn<B.turn)B.sk.cd--;
- drawCards(Math.max(0,handCap(B)-B.hand.length));if(checkEnd()){render();return}render();
+ drawCards(Math.max(0,handCap(B)-B.hand.length));
+ // The enemy's beat for this turn (齐射, 全线反扑, the next arrivals) is resolved here, before the turn is drawn, so the board and
+ // every preview the player sees at the turn's start already show it (v2.4.83; it used to land unseen until the first play).
+ if(beat)battleBeat(B);if(checkEnd()){render();return}render();
 }
 const keeps=c=>!!(CARDS[c]||{}).keep;
 function drawCards(n){const B=S.battle;for(let k=0;k<n;k++){if(!B.draw.length){if(!B.disc.length)return;B.draw=shuffle(B.disc);B.disc=[];const up=Object.keys(ST).filter(k=>ST[k].shuffle);up.forEach(k=>addSt(B.hst,k,ST[k].shuffle));
@@ -3474,19 +3482,32 @@ async function endTurn(){
  unAnim();cleanup(true);if(checkEnd())return;
  B.e.forEach(u=>{if(u)u.lunge=null});B.p.forEach(u=>{if(u)u.lunge=null});
  const sc=scOf(B);if((B.dmgTurn||0)>(sc.maxTurn||0))sc.maxTurn=B.dmgTurn;
- busy=false;startTurn();battleBeat(B);
+ busy=false;startTurn(true);
 }
+// The commander's fire on all our units: 齐射 on the beats marked SKILL, 全线反扑 when a final battle changes phase. Each hits every
+// one of our units once, straight on its 兵力: no status of ours lessens it (ign lists those that lessen other hits, so the text can
+// say so). One descriptor gives the resolution, the log, the 「接下来」 line and the commander's tooltip.
+const VOLLEY={skill:{n:'齐射'},wipe:{n:'全线反扑'}},VOLLEY_IGN=['pos','hd'];
+const volleyWhat=n=>`我方每个部队减员 ${hitS(n)}（${VOLLEY_IGN.map(k=>ZG(SYMG[k],true)+ST[k].n).join('、')}都挡不住）`;
+function volley(B,k,n){const us=[...new Set(B.p.filter(Boolean))];if(!us.length)return;const V=VOLLEY[k];castBanner(B,'💥',`${B.cmd.n}${k==='skill'?'下令':''}${V.n}`);
+ us.forEach(u=>hurt(u,hitS(n)));log(`${B.cmd.n}${k==='skill'?'下令':''}${V.n}：我方每个部队减员 ${hitS(n)}。`);cleanup(true)}
+// The next turn whose start brings a 齐射 (resolved in startTurn, so the current turn's is already past), or 0.
+function nextVolley(B){const R=B.rhythm;if(!R||!R.skill||!R.beats.some(b=>b.includes('SKILL')))return 0;
+ for(let t=B.turn+1;t<=B.turn+R.beats.length+1;t++){const i=t+1-R.start;if(i>=0&&R.beats[i%R.beats.length].includes('SKILL'))return t}return 0}
+// The commander's coming fire in words: the next 齐射 and its turn, and a final battle's 全线反扑 with the 兵力 that brings it.
+function volleyLines(B){const out=[],t=nextVolley(B);if(t)out.push(`${VOLLEY.skill.n}：第 ${t} 回合开始时${volleyWhat(B.rhythm.skill)}`);
+ (B.phases||[]).forEach((p,i)=>{if(i>(B.phase||0)&&p.wipe)out.push(`${VOLLEY.wipe.n}：本部兵力降到 ${Math.floor(p.at*B.cmd.max)} 及以下时${volleyWhat(p.wipe)}`)});return out}
 // The enemy's fixed beat (v2.0; his words, Dec 24 2026: 敌方需要有节奏，不能均匀出牌…有时出强的单牌，有时出大量炮灰，还有时挨打).
 // From turn R.start on, each turn takes the next beat: SKILL is the commander's 齐射 on every one of our units, the rest are the
 // units that arrive next. A final battle has phases: below a share of the commander's 兵力 the enemy changes its order, and
 // with wipe hits every one of our units once.
 function battleBeat(B){if(B.over)return;const R=B.rhythm;
  if(R&&B.turn+1>=R.start){let beat=R.beats[(B.turn+1-R.start)%R.beats.length];
-  if(beat.includes('SKILL')){beat=beat.filter(x=>x!=='SKILL');const us=[...new Set(B.p.filter(Boolean))];if(us.length){castBanner(B,'💥',`${B.cmd.n}下令齐射`);us.forEach(u=>hurt(u,hitS(R.skill)));log(`${B.cmd.n}下令齐射：我方每个部队减员 ${hitS(R.skill)}。`);cleanup(true)}}
+  if(beat.includes('SKILL')){beat=beat.filter(x=>x!=='SKILL');volley(B,'skill',R.skill)}
   const i=B.seqI%B.seq.length;B.seq=B.seq.slice(0,i).concat(beat,B.seq.slice(i));B.seqI=i;B.spawn=beat.length}
  const P=B.phases;if(P){B.phase=B.phase||0;const fr=B.cmd.hp/B.cmd.max;
   while(B.phase+1<P.length&&fr<=P[B.phase+1].at){B.phase++;const p=P[B.phase];B.seq=p.seq.slice();B.seqI=0;B.spawn=p.spawn||B.spawn;
-   log(`${B.cmd.n}换了打法。`);if(p.wipe){const us=[...new Set(B.p.filter(Boolean))];castBanner(B,'💥',`${B.cmd.n}全线反扑`);us.forEach(u=>hurt(u,hitS(p.wipe)));log(`${B.cmd.n}全线反扑：我方每个部队减员 ${hitS(p.wipe)}。`);cleanup(true)}}}}
+   log(`${B.cmd.n}换了打法。`);if(p.wipe)volley(B,'wipe',p.wipe)}}}
 // ---------- rendering ----------
 // A ⏱️ status, named after the 战术 or command that made it, is an effect already decided that lands at the start of the next turn; it is shown on what it lands on.
 const PENDG={cmd:SYMG.loss,sup:SYMG.sup};
@@ -3526,7 +3547,7 @@ function battleHTML(){
  <div class="bwrap"><div class="bmain"><div class="field${B.shakeAt&&Date.now()-B.shakeAt<600?' shake':''}">${(()=>{const c=B.combo;if(!c||Date.now()-c.at>2200)return '';return `<div class="combobanner" style="animation-delay:-${Date.now()-c.at}ms;font-size:${Math.round(Math.min(46,16+5*c.n.length+(c.max||0)*0.4))}px">${comboTitle(c.n.slice(0,6))}</div>`})()}${castFxHTML(B)}<div class="fz">
   <div data-k="cmd" class="cmd foecmd ${fxOn(C.fx,C.fxAt)?'hit':''} ${C.tgt?'tgtd':''}" data-a="insp" data-i="cmd" role="button" tabindex="0"><span class="tok boss pic art-cmd" style="width:42px"></span>
    <div style="flex:1"><div><b>${esc(C.n)}</b> 本部兵力 ${Math.max(0,C.hp)}/${C.max}</div><div class="bar"><i style="width:${Math.max(0,C.hp)/C.max*100}%"></i></div><span class="chips">${chips(C)}${pendChips(x=>x[0]==="K"||x[0]==="cmd")}</span>${popsHTML(C)}</div>
-   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?(bossDmg(B)?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:''):shotDmg(B)?`<br>冷枪：${B.turn%2===0?'本回合':'下回合'}结束时对林彪 ${shotDmg(B)} 点`:''}</div></div>
+   <div class="small">${B.once&&B.seqI>=B.seq.length?'敌军援兵已经用完':`每回合援兵 ${B.spawn} 个${B.once?`，还剩 ${B.seq.length-B.seqI} 个`:''}，接下来：${nextU}`}${B.boss?(bossDmg(B)?`<br>本回合结束开炮：林彪 ${bossDmg(B)} 点`:''):shotDmg(B)?`<br>冷枪：${B.turn%2===0?'本回合':'下回合'}结束时对林彪 ${shotDmg(B)} 点`:''}${volleyLines(B).map(x=>`<br>${x}`).join('')}</div></div>
   ${rowHTML(B.e,1,1,slot)}${rowHTML(B.e,0,1,slot)}
   <div class="mid"><span></span><span>${mid}</span><span></span></div>
   ${rowHTML(B.p,0,0,slot)}${rowHTML(B.p,1,0,slot)}
@@ -3552,7 +3573,7 @@ function inspHTML(kk,tip){const B=S.battle;const k=kk||B.insp;if(!k)return '';
  const cst=cl?Object.keys(cl.st||{}).filter(s=>ST[s]&&cl.st[s]).map(s=>`<b>${ZG(SYMG[s],true)}${ST[s].n} ${cl.st[s]}</b>：${ST[s].d}`).join('<br>'):'';
  const u=k==='cmd'?B.cmd:k==='hero'?B.hst:(k[0]==='e'?B.e:B.p)[+k.slice(1)];
  if(!u){if(cst)return `<div class="inspbox ${tip?'tip':''}" ${tip?'':'data-a="insp" data-i="" role="button" tabindex="0"'}><b>${cname}</b>${tip?'':'<span class="small mute">（再点一下收起）</span>'}<br><span class="small">这个格子上没有我方部队。站到这里的部队得到：</span><div class="small" style="margin-top:4px">${cst}</div></div>`;if(!tip)B.insp=null;return ''}
- let ab='',head='';if(k==='cmd'){head=`${esc(u.n)} 本部兵力 ${Math.max(0,u.hp)}/${u.max}`;ab=(B.boss?CH().boss.desc:'敌方将领。本部兵力打光就获胜。')+`近战和飞行部队打到将领时，被将领的本部反击，减员 ${hitS(CNTR())}。`}
+ let ab='',head='';if(k==='cmd'){head=`${esc(u.n)} 本部兵力 ${Math.max(0,u.hp)}/${u.max}`;ab=(B.boss?CH().boss.desc:'敌方将领。本部兵力打光就获胜。')+`近战和飞行部队打到将领时，被将领的本部反击，减员 ${hitS(CNTR())}。`+volleyLines(B).map(x=>`<br>${x}。`).join('')}
  else if(k==='hero'){head=`${esc(heroName()||'林彪')} 本部兵力 ${Math.max(0,S.hero.hp)}/${S.hero.maxHp}`;ab=`本部兵力打光就失败。没有我方部队的战线，敌军会直接打到林彪；打到林彪的近战和飞行部队被本部反击，减员 ${CNTR()}。`}
  else if(u.mon){head=`${esc(u.n)} ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`;ab='北洋军部队。在前排时每回合打对面的我方前排部队；对面没有我方部队就打林彪。'}
  else{head=`${esc(u.n)} ⚔${effAtk(u)} ♥${u.hp}/${u.maxHp}`;ab=fullText(u.cid||u.id)}
@@ -3795,7 +3816,7 @@ async function simBattle(o){const B0=S.battle;startBattle(o);const B=S.battle;
 const rTitle=r=>r.kind==='chest'||r.kind==='recruit'?'挑一张牌':r.title||'';
 const unitName=(id,mon)=>id==='cmd'?((S&&S.battle&&S.battle.cmd.n)||'敌方将领'):((mon?MON[id]:CARDS[id])||MON[id]||CARDS[id]||{}).n||'';
 const fightName=r=>r.o?((S.objs||[]).find(x=>x.key===r.o)||{}).name||r.o:r.n||'';
-function maxLineText(m){if(!m)return '';return m.t==='cmd'?`${unitName(m.a)}（第 ${m.L+1} 线）突破，敌方将领的本部减员 ${m.d}。`:`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，减员 ${m.d}${m.ya?`（含压制 ${m.ya}）`:''}。`}
+function maxLineText(m){if(!m)return '';const cn=m.cn||'敌方将领';return m.t==='cmd'?(m.L>=0?`${unitName(m.a)}（第 ${m.L+1} 线）突破，${cn}的本部减员 ${m.d}。`:`「${unitName(m.a)}」：${cn}的本部减员 ${m.d}。`):`${unitName(m.a)}（第 ${m.L+1} 线）打中${m.back?'后排的':''}${unitName(m.t,1)}，减员 ${m.d}${m.ya?`（含压制 ${m.ya}）`:''}。`}
 function scOf(B){return B.sc||(B.sc={dealt:0,maxHit:0,kills:0,lost:0,combos:0,maxTurn:0,td:{}})}
 const median=a=>{if(!a.length)return null;const b=a.slice().sort((x,y)=>x-y);return b[Math.floor((b.length-1)/2)]};
 // Par is the number of turns the auto battle needs to win this fight from the same starting state.
@@ -3992,7 +4013,7 @@ const ACT={driveGo(){if(driveLive())driveSync();else driveConnect()},driveTake()
  buy(el){const c=el.dataset.i,b0=c.replace(/\+$/,''),pl=c!==b0,d=CARDS[b0];if(!d||!d.f||d.f!==S.faction||!S.built[cardB(b0)])return;if(pl&&!(UPG[b0]&&S.built[upB(b0)]))return;const pr=pl?plusPrice(b0):priceOf(b0);if(S.gold<pr)return;if(!S.stock[b0])return;S.stock[b0]--;S.gold-=pr;S.deck.push(c);sfx('coin');toast(ally(CARDS[c].t==='unit'?`「${CARDS[c].n}」已经归入{you}麾下。`:`「${CARDS[c].n}」已经交到{you}手里。`,crewOf(cardB(b0))));render()},
  warp(el){const o=S.objs.find(x=>x.id===+el.dataset.i);if(!o||!portalOn(o))return;{const g=guardOf(o.x,o.y);if(g){toast(`这个火车站在${g.name}一带，${foeName(g)}守着，打败他之后才能坐车过去。`,true);return}}S.hero.x=o.x;S.hero.y=o.y;S.warpedTo=o.id;reveal();sel=null;plan=null;G.lastHk=null;sfx('spell');modal=null;toast(ally('火车到站了，{you}。'));render()},
  heal(el){return;const need=S.hero.maxHp-S.hero.hp;const k=el.dataset.i==='full'?need:Math.min(+el.dataset.i,need);const c=k*healPrice();if(!k||S.gold<c)return;S.gold-=c;S.hero.hp+=k;sfx('heal');toast(`林彪的兵力恢复了 ${k} 点，花费 ${c} 银元。`);render()},
- removeMode(){rmSel=null;rmFrom=modal===townHTML?'openTown':'deck';modal=removeHTML;render()},rmPick(el){const c=el.dataset.i||null;rmSel=rmSel===c?null:c;render()},townGo(el){townSel=el.dataset.i||null;modal=townHTML;render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr||!canUp(c))return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');toast(ally(`「${CARDS[c].n}」操练完毕，如今是「${CARDS[c+'+'].n}」了。`,'教官'));render()},
+ removeMode(){rmSel=null;rmFrom=modal===townHTML?'openTown':'rmBack';rmPrev=modal;modal=removeHTML;render()},rmBack(){modal=rmPrev;rmPrev=null;render()},rmPick(el){const c=el.dataset.i||null;rmSel=rmSel===c?null:c;render()},townGo(el){townSel=el.dataset.i||null;modal=townHTML;render()},upgrade(el){const c=el.dataset.i,pr=upPrice(c);const i=S.deck.indexOf(c);if(i<0||S.gold<pr||!canUp(c))return;S.deck[i]=c+'+';S.gold-=pr;sfx('coin');toast(ally(`「${CARDS[c].n}」操练完毕，如今是「${CARDS[c+'+'].n}」了。`,'教官'));render()},
  openTown(){openTown()},
  remove(el){if(S.deck.length<=6||S.battle)return;const i=S.deck.indexOf(el.dataset.i);if(i<0)return;S.deck.splice(i,1);sfx('click');rmSel=null;toast(ally(CARDS[el.dataset.i].t==='unit'?`${cardRef(el.dataset.i)}已经遣散了，{you}。`:`${cardRef(el.dataset.i)}已经撤下了，{you}。`,'文书'));modal=removeHTML;render()},
  lvMark(el){lvSel=el.dataset.i;sfx('click');render()},
