@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.16</title>
+<title>中国内战 v2.6.18</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1434,27 +1434,27 @@ const MapPencil=(make=>Object.assign(make(),{make}))(()=>{
 // the game is one file. Where there is no worker or no OffscreenCanvas, or pictures cannot be fetched (a page opened from disk),
 // view.js does the same work on the page in small steps. Used by view.js only.
 const MapTiles={
- kit:function(MapPencil,{LAY,TILE,lines}){
+ kit:function(MapPencil,{lines}){ // `lay` is the size of a tile in map pixels: it is larger where the map is seen from far off
   const L=lines.map(([l,w,dash,c,cap])=>[l.map(({p,off,box})=>{const path=new Path2D();p.forEach((v,k)=>k?path.lineTo(...v):path.moveTo(...v));return{path,off,box}}),w,dash,c,cap]);
   const draw=(q,b)=>{q.lineJoin='round';L.forEach(([l,w,dash,c,cap])=>{q.lineWidth=w;q.strokeStyle=c;q.lineCap=cap||'butt';q.setLineDash(dash);l.forEach(p=>{if(MapPencil.meet(p.box,b)){q.lineDashOffset=p.off;q.stroke(p.path)}})});q.setLineDash([]);q.lineDashOffset=0;q.lineCap='butt'};
   const under=(q,b,paper)=>{q.fillStyle='#e9d6b0';q.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);if(paper){q.fillStyle=q.createPattern(paper,'repeat');q.fillRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}};
-  const relief=(q,x,y,img,low)=>{if(!img&&!low)return;q.globalCompositeOperation='multiply';if(img)q.drawImage(img,x*TILE,y*TILE,TILE,TILE);else q.drawImage(low,x*128,y*128,128,128,x*TILE,y*TILE,TILE,TILE);q.globalCompositeOperation='source-over'};
+  const relief=(q,x,y,lay,img,low)=>{if(!img&&!low)return;q.globalCompositeOperation='multiply';if(img)q.drawImage(img,x*lay,y*lay,lay,lay);else q.drawImage(low,x*lay/4,y*lay/4,lay/4,lay/4,x*lay,y*lay,lay,lay);q.globalCompositeOperation='source-over'};
   // draws one tile into a square canvas; stops now and then so that the caller can do something else
-  function* making(c,x,y,sheet,paper,img,low){const n=c.width,b=[x*LAY,y*LAY,(x+1)*LAY,(y+1)*LAY],q=c.getContext('2d',{alpha:false,willReadFrequently:typeof document==='undefined'});q.setTransform(n/LAY,0,0,n/LAY,-b[0]*n/LAY,-b[1]*n/LAY);
+  function* making(c,x,y,lay,sheet,paper,img,low){const n=c.width,b=[x*lay,y*lay,(x+1)*lay,(y+1)*lay],q=c.getContext('2d',{alpha:false,willReadFrequently:typeof document==='undefined'});q.setTransform(n/lay,0,0,n/lay,-b[0]*n/lay,-b[1]*n/lay);
    under(q,b,paper);yield;for(const o of sheet){if(!MapPencil.meet(o.box,b))continue;const l=MapPencil.strokes(o,b);yield;if(!l.length)continue;q.save();MapPencil.ready(q,o);for(let i=0;i<l.length;i++){MapPencil.pen(q,l[i]);if(i%16===15)yield}q.restore()}
-   relief(q,x,y,img,low);yield;draw(q,b);return c}
+   relief(q,x,y,lay,img,low);yield;draw(q,b);return c}
   return{lines:draw,under,relief,making}},
  // the worker's side. It gets the frontiers and roads once, a sheet of borders whenever they change, and a list of wanted tiles, nearest first
- work:function(MapPencil,kit){let K=null,desk=null,sheet=[],rev=-1,paper=null,first=null,coarse=null,want=[],busy=null;const kept=new Map(),rest=()=>new Promise(r=>setTimeout(r));
+ work:function(MapPencil,kit){let K=null,desk=null,sheet=[],rev=-1,paper=null,first=null,coarse=null,rough='',want=[],busy=null;const kept=new Map(),mark=t=>[t.k,rev,t.n,t.lay].join(),once=u=>load(u).then(b=>{kept.delete(u);return b}),rest=()=>new Promise(r=>setTimeout(r));
   // pictures are kept as promises, so that the next few can be on their way while one tile is drawn; the one asked for last is kept longest
   const load=u=>{let p=kept.get(u);kept.delete(u);if(!p){p=(async()=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return createImageBitmap(await r.blob())})();p.catch(()=>{if(kept.get(u)===p)kept.delete(u)})}kept.set(u,p);
    while(kept.size>24){const k=kept.keys().next().value;kept.get(k).then(b=>b.close(),()=>{});kept.delete(k)}return p};
-  async function run(){if(busy)return;busy='';try{paper=await first;while(want.length){const t=want.shift();busy=t.k+'|'+rev+'|'+t.n;want.slice(0,5).reverse().forEach(n=>{if(n.url)load(n.url).catch(()=>{})});const img=t.url?await load(t.url).catch(()=>null):null,low=t.url&&!img?await coarse:null;if(t.url&&!img&&!low){postMessage({lost:t.k});busy='';continue}
+  async function run(){if(busy)return;busy='';try{paper=await first;while(want.length){const t=want.shift();busy=mark(t);want.slice(0,8).reverse().forEach(n=>{if(n.url)load(n.url).catch(()=>{})});const img=t.url?await load(t.url).catch(()=>null):null,low=t.url&&!img?await(coarse=coarse||once(rough).catch(()=>null)):null;if(t.url&&!img&&!low){postMessage({lost:t.k});busy='';continue}
      // one canvas for all tiles: a new one each time would leave megabytes behind until the browser tidies up
-     if(!desk||desk.width!==t.n)desk=new OffscreenCanvas(t.n,t.n);const at=rev,c=desk,j=K.making(c,t.x,t.y,sheet,paper,img,low);while(!j.next().done);const bmp=c.transferToImageBitmap();postMessage({k:t.k,rev:at,n:t.n,bmp},[bmp]);busy='';await rest()}}catch(e){postMessage({fail:String(e)})}busy=null}
-  onmessage=({data:m})=>{if(m.spec){K=kit(MapPencil,m.spec);const once=u=>load(u).then(b=>{kept.delete(u);return b});first=once(m.paper);first.catch(()=>{});coarse=once(m.low).catch(()=>null)}
+     if(!desk||desk.width!==t.n)desk=new OffscreenCanvas(t.n,t.n);const at=rev,c=desk,j=K.making(c,t.x,t.y,t.lay,sheet,paper,img,low);while(!j.next().done);const bmp=c.transferToImageBitmap();postMessage({k:t.k,rev:at,n:t.n,lay:t.lay,bmp},[bmp]);busy='';await rest()}}catch(e){postMessage({fail:String(e)})}busy=null}
+  onmessage=({data:m})=>{if(m.spec){K=kit(MapPencil,m.spec);first=once(m.paper);first.catch(()=>{});rough=m.low}
    if(m.sheet){const had=new Map(sheet.map(o=>[o.id,o]));rev=m.rev;sheet=m.sheet.map(o=>{const n=MapPencil.ground(o.loops.map(l=>Array.from({length:l.length/2},(_,i)=>[l[i*2],l[i*2+1]])),o.color,o.style,o.bare);return had.get(n.id)||n})}
-   if(m.want){want=m.want.filter(t=>t.k+'|'+rev+'|'+t.n!==busy);run()}}},
+   if(m.want){want=m.want.filter(t=>mark(t)!==busy);run()}}},
  start(spec,{paper,low},on){if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined')return null;
   try{const src=`const MapPencil=(${MapPencil.make})();(${MapTiles.work})(MapPencil,${MapTiles.kit})`,u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u);URL.revokeObjectURL(u);w.onmessage=e=>on(e.data);w.onerror=e=>{e.preventDefault&&e.preventDefault();on({fail:e.message||'worker'})};w.postMessage({spec,paper,low});return w}catch(e){return null}}
 };
@@ -1469,15 +1469,18 @@ const WorldMap=(()=>{
  const trace=(ls,f,close)=>{const p=new Path2D();ls.forEach(l=>{l.forEach((q,i)=>i?p.lineTo(...f(q)):p.moveTo(...f(q)));if(close)p.closePath()});return p},geo=q=>[X(q[0]),Y(q[1])],cel=q=>[q[0]*CELL,q[1]*CELL];
  function create({font:FONT='',canvas,minimap=null,data,assets='static/map/',onTap=()=>{},insets=()=>[0,0,0,0],zoom=null,wash=false,onPaint=null}){
   const url=typeof assets==='function'?assets:n=>assets+n,g=canvas.getContext('2d',{alpha:false}),grid=MapGrid.create(data),ac=new AbortController(),on=(e,t,f)=>e.addEventListener(t,f,{signal:ac.signal});
-  const LAY=512;
+  // How much ground a tile covers. Seen from far off (the main menu) a window would hold sixty of the fine tiles, each with a picture of its own to
+  // fetch: there a tile is as large as four of them and takes its relief from static/map/far/, drawn three quarters as fine (map/far.py)
+  const NEAR=TILE,FAR=2*TILE;let LAY=NEAR;
   // roads, railways and borders in short pieces that know where they lie, so a tile draws only its own
   const pieces=ls=>ls.flatMap(l=>{const p=l.map(geo),o=[];let off=0;for(let i=0;i<p.length-1;i+=16){const q=p.slice(i,i+17),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]),p2=q;o.push({p:p2,off,box:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]});q.forEach((v,k)=>{if(k)off+=Math.hypot(v[0]-q[k-1][0],v[1]-q[k-1][1])})}return o});
   const rails=pieces(data.rails.map(spline)),LINES=[[pieces(data.border.settled),2.4,[18,7],INK],[pieces(data.border.dotted),3.4,[.1,9],INK,'round'],[pieces(data.roads),1.8,[8,5],INK],[rails,4.8,[],INK],[rails,2.6,[],PAPER],[rails,3.2,[8,8],INK]];
   const china=trace(data.outline,geo,1),edge=Object.fromEntries(Object.entries(data.border).map(([k,l])=>[k,trace(l,geo)])),blank=new Set(data.blankTiles),tiles=new Map();
   let dead=false,state={owned:'',target:'',marks:[],hero:null,route:null,clash:false,factions:null,banners:[],tracks:[]},own=null,aim=null,facImg=null,paths=[],cam=[X(data.start[0]),Y(data.start[1])],w=0,h=0,z=1,dpr=1,box=[0,0,0,0],raf=0,walk=null,glide=null,drag=null;
   // ready only when it is decoded, or the first drawing of it would hold up a frame
-  const pic=(n,then=()=>{})=>{const i=new Image(),end=ok=>{i.ok=ok;i.over=true;then();dirty()};i.onload=()=>i.decode().then(()=>end(true),()=>end(true));i.onerror=()=>end(false);i.src=url(n);return i},ready=i=>i&&i.ok,redo=()=>{lay.forEach(c=>c.close&&c.close());lay.clear();asked='';dated.clear();jobs.clear();over=null;stale=true},paper=pic('paper.webp',()=>redo()),low=pic('low.webp',()=>{over=null;stale=true});
-  const tile=(x,y)=>{const k=x+'_'+y;if(blank.has(k)||x<0||y<0||x>=NX||y>=NY)return null;if(!tiles.has(k)){if(tiles.size>60)tiles.delete(tiles.keys().next().value);tiles.set(k,pic('tiles/'+k+'.webp'))}return tiles.get(k)};
+  const pic=(n,then=()=>{})=>{const i=new Image(),end=ok=>{i.ok=ok;i.over=true;then();dirty()};i.onload=()=>i.decode().then(()=>end(true),()=>end(true));i.onerror=()=>end(false);i.src=url(n);return i},ready=i=>i&&i.ok,redo=()=>{lay.forEach(c=>c.close&&c.close());lay.clear();asked='';dated.clear();jobs.clear();over=null;stale=true},paper=pic('paper.webp',()=>{if(worker)stale=true;else redo()}),low=pic('low.webp',()=>{over=null;stale=true});
+  const known=(x,y)=>LAY===FAR?[0,1,2,3].some(i=>fine(2*x+(i&1),2*y+(i>>1))):fine(x,y),fine=(x,y)=>!blank.has(x+'_'+y)&&x>=0&&y>=0&&x<NX&&y<NY,file=k=>(LAY===FAR?'far/':'tiles/')+k+'.webp';
+  const tile=(x,y)=>{if(!known(x,y))return null;const k=file(x+'_'+y);if(!tiles.has(k)){if(tiles.size>60)tiles.delete(tiles.keys().next().value);tiles.set(k,pic(k))}return tiles.get(k)};
   // the lettering: given by the page, or the pen of the assets. Names drawn before it has come are drawn again
   const lettered=()=>{MapIcons.clear();words.clear();dirty()};if(FONT){if(document.fonts)Promise.all(['400','700'].map(b=>document.fonts.load(b+' 16px '+FONT,'A城'))).then(lettered,()=>{})}else{FONT=PEN;if(typeof FontFace!=='undefined')new FontFace('MapPen',`url("${url('font.woff2')}")`).load().then(f=>{document.fonts.add(f);lettered()},()=>{})}MapIcons.font(FONT);
   // ---- camera. insets() gives what panels cover [top,right,bottom,left]; the middle of the map is the middle of what is left free.
@@ -1487,7 +1490,7 @@ const WorldMap=(()=>{
   function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);w=r.width;h=r.height;if(!w||!h){w=0;return} // hidden: everything stands still and is kept
    const was=box,mid=b=>[b[3]+(w-b[1]-b[3])/2,b[0]+(h-b[0]-b[2])/2];box=insets();const k=zoom?zoom(w,h):Math.max(1,Math.min(1.5,Math.sqrt(vw()*vh())/789)),as=[w,h,dpr,k].join();
    // only a panel came or went: the ground on the screen stays where it is, and nothing is drawn anew
-   if(as===shown){const a=mid(was),b=mid(box);cam=[0,1].map(i=>cam[i]+(b[i]-a[i])/z);dirty();return}shown=as;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);z=k;if(minimap){const m=minimap.getBoundingClientRect();minimap.width=Math.round(m.width*dpr);minimap.height=Math.round(m.width*MH/MW*dpr)}redo();clamp();dirty()}
+   if(as===shown){const a=mid(was),b=mid(box);cam=[0,1].map(i=>cam[i]+(b[i]-a[i])/z);dirty();return}shown=as;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);z=k;{const l=z<.9?FAR:NEAR;if(l!==LAY){LAY=l;lost.clear()}}if(minimap){const m=minimap.getBoundingClientRect();minimap.width=Math.round(m.width*dpr);minimap.height=Math.round(m.width*MH/MW*dpr)}redo();clamp();dirty()}
   const dirty=()=>{if(!raf&&!dead)raf=requestAnimationFrame(frame)};
   let last=0;
   function frame(t){raf=0;if(!w)return;const dt=Math.max(0,Math.min(50,t-last));last=Math.max(last,t);let more=false; // a busy browser may hand over a time from before the glide began
@@ -1520,20 +1523,20 @@ const WorldMap=(()=>{
   // tile, by a worker (tiles.js), and a frame only copies finished tiles. Where one is missing, a coarse picture of the country shows.
   let page=null,sheet=[],started=false,anim=null,over=null,stale=true;const lay=new Map(),jobs=new Map(),dated=new Set(); // dated: tiles that still show how it was
   const BYTES=110e6,scale=()=>Math.min(2,z*dpr),room=()=>Math.max(12,BYTES/(4*(LAY*scale())**2)|0);
-  const kit=MapTiles.kit(MapPencil,{LAY,TILE,lines:LINES}),ok=i=>ready(i)?i:null;
+  const kit=MapTiles.kit(MapPencil,{lines:LINES}),ok=i=>ready(i)?i:null;
   // the worker, or null: then the page does the work itself
-  let rev=0,asked='',worker=MapTiles.start({LAY,TILE,lines:LINES},{paper:new URL(url('paper.webp'),location.href).href,low:new URL(url('low.webp'),location.href).href},m=>{if(m.fail){if(worker)worker.terminate();worker=null;asked='';arrived.length=0}else if(m.lost)lost.add(m.lost);else arrived.push(m);dirty()});
-  const arrived=[],lost=new Set(),size=()=>Math.ceil(LAY*scale()),known=(x,y)=>!blank.has(x+'_'+y)&&x>=0&&y>=0&&x<NX&&y<NY;
+  let rev=0,asked='',worker=MapTiles.start({lines:LINES},{paper:new URL(url('paper.webp'),location.href).href,low:new URL(url('low.webp'),location.href).href},m=>{if(m.fail){if(worker)worker.terminate();worker=null;asked='';arrived.length=0}else if(m.lost)lost.add(m.lost);else{const l=seen(0);if(fits(m)&&!anim&&!l.includes(m.k)){keep(m.k,m.bmp);spare(l.length+seen(1).length);return}arrived.push(m)}dirty()}); // what lies beyond the edge of the window needs no new picture
+  const arrived=[],lost=new Set(),size=()=>Math.ceil(LAY*scale()),fits=m=>m.rev===rev&&m.n===size()&&m.lay===LAY;
   const tell=()=>{rev++;asked='';if(worker){const m=sheet.map(o=>({color:o.color,style:o.style,bare:o.bare,loops:o.loops.map(l=>Float32Array.from(l.flat()))}));worker.postMessage({rev,sheet:m},m.flatMap(o=>o.loops.map(l=>l.buffer)))}};
-  function* making(k){const[x,y]=k.split('_').map(Number),t=tile(x,y),c=document.createElement('canvas');c.width=c.height=size();while(!paper.over||t&&!t.over)yield'wait';return yield*kit.making(c,x,y,sheet,ok(paper),ok(t),t?ok(low):null)}
+  function* making(k){const[x,y]=k.split('_').map(Number),t=tile(x,y),c=document.createElement('canvas');c.width=c.height=size();while(!paper.over||t&&!t.over)yield'wait';return yield*kit.making(c,x,y,LAY,sheet,ok(paper),ok(t),t?ok(low):null)}
   // tiles in sight, nearest to the middle first, with a margin
   function seen(m){const[a,b]=wld(0,0),[c,d]=wld(w,h),o=[],p=(a+c)/2/LAY-.5,q=(b+d)/2/LAY-.5;for(let y=Math.floor(b/LAY)-m;y<=d/LAY+m;y++)for(let x=Math.floor(a/LAY)-m;x<=c/LAY+m;x++)if(x>=0&&y>=0&&x*LAY<MW&&y*LAY<MH)o.push([(x-p)**2+(y-q)**2,x+'_'+y]);return o.sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
   const keep=(k,c)=>{const o=lay.get(k);if(o&&o.close)o.close();lay.delete(k);dated.delete(k);lay.set(k,c)},spare=n=>{while(lay.size>Math.max(room(),n)){const k=lay.keys().next().value,o=lay.get(k);if(o.close)o.close();lay.delete(k);dated.delete(k)}};
   // see to what is missing; true while there is something to do on this side
   function build(){if(!w||!started)return false;const need=[...new Set([...seen(0),...seen(1)])],miss=need.filter(k=>!lay.has(k)||dated.has(k));
    if(worker){ // one new picture a frame: handing it to the screen takes time too
-    while(arrived.length){const m=arrived.shift();if(m.rev!==rev||m.n!==size()){m.bmp.close();continue}keep(m.k,m.bmp);spare(need.length);break}
-    const ask=miss.filter(k=>dated.has(k)||!lay.has(k)).filter(k=>!lost.has(k)&&!arrived.some(m=>m.k===k&&m.rev===rev)),id=rev+'|'+size()+'|'+ask.join();if(ask.length&&id!==asked){asked=id;worker.postMessage({want:ask.map(k=>{const[x,y]=k.split('_').map(Number);return{k,x,y,n:size(),url:known(x,y)?new URL(url('tiles/'+k+'.webp'),location.href).href:''}})})}
+    while(arrived.length){const m=arrived.shift();if(!fits(m)){m.bmp.close();continue}keep(m.k,m.bmp);spare(need.length);break}
+    const ask=miss.filter(k=>dated.has(k)||!lay.has(k)).filter(k=>!lost.has(k)&&!arrived.some(m=>m.k===k&&m.rev===rev)),id=rev+'|'+size()+'|'+ask.join();if(ask.length&&id!==asked){asked=id;worker.postMessage({want:ask.map(k=>{const[x,y]=k.split('_').map(Number);return{k,x,y,lay:LAY,n:size(),url:known(x,y)?new URL(url(file(k)),location.href).href:''}})})}
     if(!miss.some(k=>lost.has(k)))return arrived.length>0}
    // on the page, a few milliseconds a frame
    const t0=performance.now(),max=drag||walk||anim?5:9;let busy=false;[...jobs.keys()].forEach(k=>{if(!need.includes(k))jobs.delete(k)});
@@ -1543,7 +1546,7 @@ const WorldMap=(()=>{
   function paint(){if(!w)return;const u=dpr*z,[tx,ty]=scr(0,0).map(v=>Math.round(v*dpr)),[a,b]=wld(0,0),[c,d]=wld(w,h);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#e9d6b0';g.fillRect(0,0,canvas.width,canvas.height);
    const at=(v,t)=>Math.round(t+v*LAY*u);seen(0).forEach(k=>{const[x,y]=k.split('_').map(Number),X0=at(x,tx),Y0=at(y,ty),W=at(x+1,tx)-X0,H=at(y+1,ty)-Y0,t=lay.get(k);if(t){lay.delete(k);lay.set(k,t);g.drawImage(t,X0,Y0,W,H)}else g.drawImage(overview(),x*LAY/8,y*LAY/8,LAY/8,LAY/8,X0,Y0,W,H)});
    g.setTransform(u,0,0,u,tx,ty);
-   if(anim&&anim.keep){const q=anim.box,v=[Math.max(q[0],a),Math.max(q[1],b),Math.min(q[2],c),Math.min(q[3],d)];if(v[0]<v[2]&&v[1]<v[3]){g.save();g.beginPath();g.rect(v[0],v[1],v[2]-v[0],v[3]-v[1]);g.clip();kit.under(g,v,ok(paper));[anim.keep,anim.gum,anim.now].forEach(c=>g.drawImage(c,(v[0]-q[0])*anim.k,(v[1]-q[1])*anim.k,(v[2]-v[0])*anim.k,(v[3]-v[1])*anim.k,v[0],v[1],v[2]-v[0],v[3]-v[1]));for(let y=Math.floor(v[1]/LAY);y<=v[3]/LAY;y++)for(let x=Math.floor(v[0]/LAY);x<=v[2]/LAY;x++){const t=tile(x,y);if(t)kit.relief(g,x,y,ok(t),ok(low))}kit.lines(g,v);g.restore()}}
+   if(anim&&anim.keep){const q=anim.box,v=[Math.max(q[0],a),Math.max(q[1],b),Math.min(q[2],c),Math.min(q[3],d)];if(v[0]<v[2]&&v[1]<v[3]){g.save();g.beginPath();g.rect(v[0],v[1],v[2]-v[0],v[3]-v[1]);g.clip();kit.under(g,v,ok(paper));[anim.keep,anim.gum,anim.now].forEach(c=>g.drawImage(c,(v[0]-q[0])*anim.k,(v[1]-q[1])*anim.k,(v[2]-v[0])*anim.k,(v[3]-v[1])*anim.k,v[0],v[1],v[2]-v[0],v[3]-v[1]));for(let y=Math.floor(v[1]/LAY);y<=v[3]/LAY;y++)for(let x=Math.floor(v[0]/LAY);x<=v[2]/LAY;x++){const t=tile(x,y);if(t)kit.relief(g,x,y,LAY,ok(t),ok(low))}kit.lines(g,v);g.restore()}}
    paths.forEach(marched);if(state.route)route();
    g.setTransform(dpr,0,0,dpr,0,0);const things=l=>l.forEach(t=>t.flag?banner(t.o,t.flag):mark(t.o,t.foe));paths.forEach(p=>{if(p.label){const[x,y]=scr(...p.end);name(p.label,x,y+22*UI,13,RED,1,'center')}});if(anim){const A=anim;things(A.still);fade=1-Math.min(1,A.spent/FADE);if(fade>0)things(A.old);fade=Math.max(0,Math.min(1,(A.spent-A.split*A.ms)/FADE));if(fade>0)things(A.fresh);fade=1}else if(page)things(page.things);flush();
    const p=stand();if(p){const[x,y,k]=p;MapIcons.draw(g,'flag',x,y,{dpr,size:UI,color:RED,text:state.hero.flag,k,bare:true});g.fillStyle=RED;g.beginPath();g.arc(x,y,4,0,7);g.fill()}
@@ -1644,9 +1647,9 @@ const WorldMap=(()=>{
   const revision=s=>{const clash=!!(s.clash&&s.target),ground=[s.owned,clash?s.target:'',num(s.factions)].join('|'),f=s.factions,here=o=>s.owned.includes(grid.region([o.lon,o.lat])),things=[...(f?s.banners.filter(b=>b.own||!here(b)).map(o=>{const c=o.own||f.colors[o.by];return{o,flag:c,id:'f'+c+JSON.stringify(o)}}):[]),...s.marks.map(o=>{if(o.kind!=='site')return{o,id:JSON.stringify(o)};const c=foe(f,grid.region([o.lon,o.lat]));return{o,foe:c,id:c+JSON.stringify(o)}})],lines=JSON.stringify(s.tracks);
    return{owned:s.owned,target:s.target,foe:foe(f,s.target),clash,factions:f,tracks:s.tracks,things,ground,lines,id:[ground,lines,...things.map(t=>t.id)].join('\n')}};
   // the small map and the marches of the past
-  function small(){const r=page;stale=true;own=letters(r.owned);aim=r.clash?letters(r.target):null;
+  function small(){const r=page;stale=true;if(minimap)own=letters(r.owned);if(minimap)aim=r.clash?letters(r.target):null;
    paths=r.tracks.filter(t=>t.points&&t.points.length>1).map(t=>{const s=spline(t.points),q=s.map(geo),n=q.length;return{path:trace([s],geo),end:q[n-1],from:q[Math.max(0,n-5)],label:t.label}});
-   facImg=null;if(r.factions){const f=r.factions,c=document.createElement('canvas');c.width=grid.W;c.height=grid.H;const q=c.getContext('2d');MapGrid.rle(f.cells).split('').forEach((k,i)=>{if(f.colors[k]){q.fillStyle=f.colors[k];q.fillRect(i%grid.W,i/grid.W|0,1,1)}});facImg=c}}
+   facImg=null;if(minimap&&r.factions){const f=r.factions,c=document.createElement('canvas');c.width=grid.W;c.height=grid.H;const q=c.getContext('2d');MapGrid.rle(f.cells).split('').forEach((k,i)=>{if(f.colors[k]){q.fillStyle=f.colors[k];q.fillRect(i%grid.W,i/grid.W|0,1,1)}});facImg=c}}
   const view={grid,
    // shows the state at once and drops what was waiting: for the first picture, or another save
    set(s){state={...state,...s};const r=revision(state);if(!page||r.id!==page.id||queue.length||anim){const ground=!page||page.ground!==r.ground;page=r;settle();if(ground)recolour(colour(r));small()}dirty();return view},
@@ -1728,7 +1731,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.16';
+const VERSION='v2.6.18';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1831,7 +1834,7 @@ G.sfx=sfx;G.cue=CUE;G.combat=COMBAT;
 // Recorded by game/music/ (render.py prints these numbers, in seconds). A file loops from start for len; a track enters
 // its file at `at`. The main menu and the oath (the screen before a fight) loop their whole piece; the map plays its intro
 // (0..start) once and then loops without it. The first piece for ordinary fights is entered at the main theme, for the oath was
-// its intro. Fights begin `wait` seconds in, on the hit of the cue that opens them. A screen without a track is quiet, and so
+// its intro; the second has four bars of its own, played once. Fights begin `wait` seconds in, on the hit of the cue that opens them. A screen without a track is quiet, and so
 // is one whose file is not there yet.
 // render.py gives all files the same loudness, climaxes a little more. The music stays below every sound of the interface.
 const MUSIC_VOL=.11;
@@ -1841,7 +1844,7 @@ const MUSIC_FILES={
  oath:{url:'static/oath.webm?9c29562f',start:1.2,len:35.5556},
  map1:{url:'static/map1.webm?dd2f1cef',start:10.8,len:91.2},
  battle:{url:'static/battle.webm?ba92b0bb',start:13.33,len:144.3947},
- battle2:{url:'static/battle2.webm?4c1c5c9e',start:1.2,len:110.7693},
+ battle2:{url:'static/battle2.webm?5ca9930b',start:7.35,len:110.7693},
  boss1:{url:'static/boss1.webm?f3f64a37',start:1.2,len:153.044},
 };
 const TRACKS={title:{f:'menu',at:0},oath:{f:'oath',at:0},after1:{f:'after1',at:0},map1:{f:'map1',at:0},battle:{f:'battle',at:13.33,wait:.36},battle2:{f:'battle2',at:0,wait:.36},boss:{f:'boss1',at:0,wait:.85}};
@@ -3029,7 +3032,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
  h.classList.toggle('overlap',parseFloat(h.style.getPropertyValue('--ov'))<0)}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.16','汀泗桥战后的评价恢复原样：由战果表按回合数来夸。'],
+const CHANGELOG=[['v2.6.18','主菜单的地图画得更快：远看时用专门的大块底图，要画的地图块少了三分之二。红色虚线换成一根箭头，从最近打下的地方起，经过林彪所在的位置，指向下一仗。'],
+ ['v2.6.17','战斗配乐《突击》加了几秒前奏：马蹄般的鼓点由轻到重，军号把主题引出来。'],['v2.6.16','汀泗桥战后的评价恢复原样：由战果表按回合数来夸。'],
   ['v2.6.15','构筑工事、工兵排、掷弹班、侦察排、宣传队有了自己的版画。升级过的牌不再在名字后面写加号，改为在费用的圆圈上连一颗星；战斗记录里写成「侦察排★」。'],
   ['v2.6.14','剧情里开怀大笑的几处，人物的笑脸都画好了：林彪、叶挺、周恩来、廖乾五、李宗仁、第六军老兵等十人。'],
   ['v2.6.13','扩大战果不再都是打一个前排敌军：火力封锁的压制分给相邻三条战线对面的敌军，依托阵地的溃乱分给一条战线前后排的敌军，敌退我进的工事分给一个格子和它左右两格，迂回包抄只能打后排，围歼分给同一排的我方部队。数目照旧，只是分开落下；卡上的小格子图标标出落点。'],
@@ -4824,6 +4828,10 @@ function mmAim(v){const[t,r,b,l]=mmInsets(),w=innerWidth,h=innerHeight,z=mmZoom(
 // Flags and names. What matters most is placed first; what finds no room is left out. MM_ROAD: from Guangdong into Hunan the army
 // marched by these places, and the battles of 1925 are no longer on its way
 const MM_ROAD=[[113.6,24.8],[113.27,26.71]],MM_FIRST=['guangzhou','nanjing-city','wuhan','nanchang-city','changsha'],MM_THEN=['shanghai','fuzhou','chongqing','guiyang','kunming','nanning','guilin','jiujiang','hangzhou','hengyang','shantou','hongkong','chengdu','taipei','xinyang','xuzhou'];
+// The line of an arrow through some places: it swings wide where it turns, so that a way back lies beside the way there
+function mmBend(l){const n=l.length,turn=i=>{if(i<1||i>n-2)return 0;const[a,b,c]=[l[i-1],l[i],l[i+1]],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];return Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1])},p=[l[0]];
+ for(let i=1;i<n;i++){const a=l[i-1],b=l[i],t=n<3?-.6:turn(i-1)+turn(i),k=Math.max(-.24,Math.min(.24,t*.13));p.push([(a[0]+b[0])/2+(b[1]-a[1])*k,(a[1]+b[1])/2-(b[0]-a[0])*k],b)}
+ const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;for(let k=0;k<12;k++){const t=k/12;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t)))}}o.push(p[p.length-1]);return o}
 function mmMarks(g,{w:W,h:H,dpr,at},v,font){const s=mmSize(innerWidth,innerHeight),RED='#c4180c',INK='#0d1424',taken=[],B=MAP_CH1.battles,n=B[v.won],pt=o=>at(o.lon,o.lat),a=at(...v.pos),F=v.lands,held=q=>v.owned.includes(MM.map.grid.region(q));
  const hit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],open=b=>b[0]>4&&b[1]>4&&b[2]<W-4&&b[3]<H-4&&!taken.some(t=>hit(b,t)),out=q=>q[0]<0||q[1]<0||q[0]>W||q[1]>H;
  const[ft,fr,fb,fl]=mmInsets();if(fl)taken.push([0,0,fl-8,H]);if(fr)taken.push([W-fr+8,0,W,H]);if(fb)taken.push([0,H-fb+8,W,H]);if(ft)taken.push([0,0,W,ft-8]);{const c=app.querySelector('.mmcorner');if(c)taken.push([c.offsetLeft-6,0,W,c.offsetTop+c.offsetHeight+6])}
@@ -4831,13 +4839,15 @@ function mmMarks(g,{w:W,h:H,dpr,at},v,font){const s=mmSize(innerWidth,innerHeigh
  const deep=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.62).toString(16).padStart(2,'0')).join('');
  const icon=(k,x,y,o)=>MapIcons.draw(g,k,x,y,{dpr,size:s,...o}),face=(px,bold)=>g.font=(bold?'700 ':'')+px+'px '+font,wide=(t,px)=>{face(px,1);return g.measureText(t).width};
  const word=(t,x,y,px,c,al='left')=>{face(px,1);g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#f0e2c0f2';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
- // the way marched so far
- const way=[MAP_CH1.start,...(v.won>4?MM_ROAD:B.slice(0,v.won).map(b=>[b.lon,b.lat])),...B.slice(4,Math.max(4,v.won)).map(b=>[b.lon,b.lat]),v.pos].filter((q,i,l)=>!i||String(q)!==String(l[i-1])).map(q=>at(...q));
- if(way.length>1){const line=()=>{g.beginPath();way.forEach((q,i)=>{if(!i)return g.moveTo(...q);const p=way[i-1];g.quadraticCurveTo((p[0]+q[0])/2+(q[1]-p[1])*.08,(p[1]+q[1])/2-(q[0]-p[0])*.08,...q)});g.stroke()};g.save();g.globalAlpha=.9;g.lineCap=g.lineJoin='round';g.strokeStyle='#f0e2c0';g.lineWidth=5.5*s;line();g.strokeStyle='#a01208';g.lineWidth=2.6*s;g.setLineDash([8*s,6*s]);line();g.restore()}
+ // one arrow for what was done last and what comes next: from the last places taken, through where 林彪 stands, to the next battle
+ let tip=null;{const gone=B.slice(0,v.won).flatMap((b,i)=>i===4?[...MM_ROAD,[b.lon,b.lat]]:[[b.lon,b.lat]]),far=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),q=n&&pt(n),l=q?[...far(a,q)>46*s?[a]:[],...v.won===4?MM_ROAD.map(o=>at(...o)):[],q]:[a];
+  for(let i=gone.length-1,L=0;i>=0&&L<90*s;i--){const p=at(...gone[i]),d=far(p,l[0]);if(d<46*s)continue;l.unshift(p);L+=d}
+  if(l.length>1){const w=mmBend(l),o=MapPencil.arrow(w,(l.length>2?7.5:6)*s);if(q)tip=[...w].reverse().find(p=>far(p,q)>18*s);g.save();g.lineJoin='round';g.globalAlpha=.8;g.strokeStyle=g.fillStyle='#f0e2c0';g.lineWidth=5*s;g.stroke(o.path);g.globalAlpha=.6;g.fill(o.path);g.restore();MapPencil.drawArrow(g,o,RED)}}
  taken.push([a[0]-6*s,a[1]-44*s,a[0]+44*s,a[1]+8*s]);
- let q=null;if(n){q=pt(n);const far=Math.hypot(q[0]-a[0],q[1]-a[1]);if(far>46*s)MapPencil.drawArrow(g,MapPencil.arrow([a,[(a[0]+q[0])/2-(q[1]-a[1])*.1,(a[1]+q[1])/2+(q[0]-a[0])*.1],q],4.6*s),RED);
+ let q=null;if(n){q=pt(n);const hid=tip&&tip[0]>q[0]+6*s&&tip[1]<q[1]+8*s; // the arrow comes from where the flag would stand
+
   const k=MapGrid.owner(F,[n.lon,n.lat]),by=Object.keys(F.keys).find(c=>F.keys[c]===k),foe=!by||k===F.own||!F.colors[by]?'#123c94':F.colors[by],name=GameText.place(n.id),px=Math.round(20*Math.max(.9,s)),tw=wide(name,px);let at=null;
-  for(const[dx,dy,left]of[[0,0,0],[0,0,1],[-70,-26,1],[-74,14,1],[56,34,0],[60,-52,0],[-60,58,1],[0,74,0]]){const x=q[0]+dx*s,y=q[1]+dy*s,box=[left?x-tw-8*s:x-4,y-34*s,left?x+32*s:x+Math.max(34*s,tw+14*s),y+24*s];if(open(box)||dy===74){at=[x,y,left,box];break}}
+  for(const[dx,dy,left]of[[0,0,0],[0,0,1],[-70,-26,1],[-74,14,1],[56,34,0],[60,-52,0],[-60,58,1],[0,74,0]]){const x=q[0]+dx*s,y=q[1]+dy*s,box=[left?x-tw-8*s:x-4,y-34*s,left?x+32*s:x+Math.max(34*s,tw+14*s),y+24*s];if(open(box)&&!(hid&&!dx)||dy===74){at=[x,y,left,box];break}}
   const[x,y,left,box]=at;taken.push(box);if(x!==q[0]||y!==q[1]){g.strokeStyle=INK;g.lineWidth=1.3;g.beginPath();g.moveTo(...q);g.lineTo(x,y);g.stroke()}
   icon('town',...q);icon('flag',x,y,{color:foe,text:GameText.battle(n.id,'flag'),k:1.2});word(name,left?x-8*s:x+8*s,y+12*s,px,deep(foe),left?'right':'left')}
  // towns, those that count first, and the flags of the others, for every side its first one before its second
