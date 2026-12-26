@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.5.18</title>
+<title>中国内战 v2.5.19</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1573,7 +1573,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.5.18';
+const VERSION='v2.5.19';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1958,11 +1958,12 @@ const TM=2,half=n=>Math.max(1,Math.round(n*TM/2));
 // and takes the card out of the battle; then, unless the battle holds one, a 「<战术>·总攻」 (zg:<k>, FIN below) is
 // shuffled in. 总攻 (the design calls it the finisher; the word is never shown) is dear, hurts only the enemy commander,
 // is played once, leaves the battle and ends the turn (v2.3.1).
-const EXT_N='扩大战果',ZG_N='总攻',EXT_KEEP='',EXT_GONE='记给的部队已经不在场时，记给敌军的落在那条战线对面的敌军身上（前排没有就看后排），那条战线没有敌军就给最近的敌军；记给我方部队的给那条战线的我方部队，没有就给最近的我方部队';
-// v2.5.5 (the blind playtests: 「没有落下的效果」 whenever the target had died): where a 扩大战果's share goes when the unit it was written
-// for is gone, by side (extTarget reads it; EXT_GONE says it): the lane's facing enemy, else the nearest enemy; our unit in that lane,
-// else the nearest one of ours. Only a side with no unit left loses its share.
-const EXT_RE={e:(B,L)=>faceFoe(B,L)||nearestFoe(B,L),p:(B,L)=>laneUs(L)[0]||nearestUs(B,L)};
+const EXT_N='扩大战果',ZG_N='总攻',EXT_KEEP='';
+// v2.5.19 (his words, Dec 26 2026: 扩大战果不是一张命令牌吗？为什么会落空？/ 扩大战果不需要绑定一个敌军吧？): a 扩大战果 is bound to no unit. A fire
+// writes only the amounts ([status, stacks, chain depth]); playing the card asks for a target like any targeted command (TGT, whyAt),
+// and every amount lands there; an amount for 林彪, the enemy commander or supply needs none. EXT_TGT: the target kind that a
+// status's holder asks for (ST[..].on); extTgt(k) reads the 战术's outputs (JSPEC) off it.
+const EXT_TGT={foe:'enemy',our:'allyUnit',cell:'cell'};
 const JI={};
 ['火力封锁','依托阵地','围歼','就地筑垒','隐蔽接敌','迂回包抄','围而不打','乘乱突破'].forEach((n,i)=>{const a=RING[i],b=RING[(i+1)%8],o=RING[(i+2)%8];
  JI['r'+i]={n,kind:'ring',in:[a,b],outs:[o]}});
@@ -2006,12 +2007,17 @@ const JSPEC={
 Object.keys(JI).forEach(k=>{if(JI[k].kind==='ring')JSPEC[k]={per:JI[k].in.slice(),st:JI[k].outs[0],amt:'all'}});
 Object.keys(JSPEC).forEach(k=>{const P=JSPEC[k];JI[k].out=c=>{const n=Math.min(...P.per.map(x=>val(c,x)[0])),o=[[P.st,hold(c,P.st),P.amt==='half'?half(n):n]];
  if(P.side)[-1,1].forEach(d=>o.push([P.side[0],nextCell(cellOf(c.a),d),P.side[1]]));return o}});
+// the target kind of a 战术's 扩大战果: one kind for all its outputs that land on a unit or a cell (none: no target)
+function extTgt(k){const P=JSPEC[k];const ks=[...new Set([P.st,...(P.side?[P.side[0]]:[])].filter(x=>x!=='sup'&&ST[x]).map(x=>EXT_TGT[ST[x].on]).filter(Boolean))];
+ if(ks.length>1)throw new Error(`${k}: its 扩大战果 would need two targets (${ks.join(', ')})`);return ks[0]||'none'}
 // The words and signs of a holder in a 战术: 林彪 and the enemy commander have no sign of their own here.
 const HT={a:tg(SYMG.S,'攻击者'),t:tg(SYMG.T,'目标'),L:tg(SYMG.cell,'攻击者所在格子'),h:'林彪',c:'敌方将领',side:tg(SYMG.side,'它两侧的格子')};
 // In a 战术's sentence, which begins 「部队攻击（目标）时」, the holders go by words alone: its statuses' kinds already say whose they
 // are. POSS: whose a counted status is; SUBJ: who has it; OUTH: who gets the output.
 const POSS={a:'它的',t:'目标的',L:'它所在格子的'},SUBJ={a:'它',t:'目标',L:'它所在格子'},OUTH={a:'这个部队',t:'这次攻击的目标',L:'它所在格子',h:'林彪',c:'敌方将领'};
 const extT=J=>tg(SYMG.ext,`「${J.n}·${EXT_N}」`);
+// the words of a 扩大战果's target in a 战术's sentence (v2.5.19: picked when the card is played): the choice, then whose status
+const EXT_SEL={enemy:'选一个前排敌军',allyUnit:'选一个我方部队',cell:'选我方一个格子'},EXT_POSS={enemy:'它的',allyUnit:'它的',cell:'那一格的'};
 // what a 战术 fire does with its count: one 扩大战果 card into the draw pile, whose play lands the output ("+几": the count)
 const inT=J=>['，就把一张',BR,TO,BR,extT(J),'洗入牌库；打出它时，'];
 // The text of an aura, read off AURA: the clause on the unit card, and the rows of its JI entry (codex, battle legend).
@@ -2027,8 +2033,8 @@ function jiRows(k,html){const J=JI[k];const fin=r=>({fr:r.fr,when:tokZh(r.whenT,
   // v2.4.86: per pair, the count said once (no 「凑成几对…+几」); the holders are words only, since each status's kind names its
   // holder (ours or the enemy's, a unit or a cell), and the compact row shows the pair as its two status signs alone.
   const iz=ha===hb?[POSS[ha],tSt(a),'和',tSt(b)]:[POSS[ha],tSt(a),'和',POSS[hb],tSt(b)];
-  const oh=ho==='t'?(ha==='t'||hb==='t'?'这个目标':'这次攻击的目标'):OUTH[ho];
-  return [fin(mkCl('atk',[{zt:['如果',...iz,'凑得成对']},{pair:[[SYMG[a]],[SYMG[b]]],w:'',nozh:1},...inT(J),'每有一对，',oh,tSt(o),{c:'<b>1</b>',z:' +1'}],['部队攻击时']))]}
+  const T=EXT_TGT[ST[o].on];
+  return [fin(mkCl('atk',[{zt:['如果',...iz,'凑得成对']},{pair:[[SYMG[a]],[SYMG[b]]],w:'',nozh:1},...inT(J),...(T?[EXT_SEL[T],'，']:[]),'每有一对，',...(T?[EXT_POSS[T]]:[OUTH[ho]]),tSt(o),{c:'<b>1</b>',z:' +1'}],['部队攻击时']))]}
  const P=JSPEC[k],per=P.per[0];const need=J.in.filter(x=>!P.per.includes(x));
  const by=h=>need.filter(x=>HOLDER[x]===h).flatMap((x,i)=>[i?'和':'',tSt(x)]),has=h=>need.some(x=>HOLDER[x]===h);
  const when=[...(has('L')?['站在有',...by('L'),'的格子上的']:[]),...(has('a')?['有',...by('a'),'的']:[]),'部队',
@@ -2036,7 +2042,9 @@ function jiRows(k,html){const J=JI[k];const fin=r=>({fr:r.fr,when:tokZh(r.whenT,
  // per stack of the counted status, as it stood when the 战术 fired: the count is said once, as 「每有一层…+1」
  const one=P.amt==='half'&&half(5)!==5?{c:'<b>½</b>',z:' +1（合计减半，至少 1）'}:{c:'<b>1</b>',z:' +1'},hw=HOLDER[per];
  const out=HOLDER[P.st]?[OUTH[HOLDER[P.st]],tSt(P.st),one]:['本回合',tSt(P.st),one];
- const body=[BR,{c:'｜'},BR,{zt:['如果',SUBJ[hw],'有',tSt(per)]},{c:SYMG[per]},...inT(J),SUBJ[hw],'当时每有一层',ST[per].n,'，',...out,...(P.side?['；',BR,HT.side,tSt(P.side[0]),'各',tn(P.side[1])]:[])];
+ // a side output: one amount per cell beside the attacker, landing on the cell picked when the card is played (v2.5.19)
+ const sd=P.side?['；',BR,'攻击者',tg(SYMG.side,'两侧'),'每有一个格子，',EXT_SEL.cell,'，那一格的',tSt(P.side[0]),tn(P.side[1])]:[];
+ const body=[BR,{c:'｜'},BR,{zt:['如果',SUBJ[hw],'有',tSt(per)]},{c:SYMG[per]},...inT(J),SUBJ[hw],'当时每有一层',ST[per].n,'，',...out,...sd];
  return [fin(mkCl(J.kill?'aura':'atk',body,when))]}
 // 总攻: what it counts on the whole board. v2.5.3 (the two blind playtests won every fight with one unit in a lane with no enemy
 // holding every 立功 and 工事): every 总攻 counts pairs of one status on OUR side and one on the ENEMY's, facing each other: per
@@ -2099,7 +2107,7 @@ function finToks(k){const F=FIN[k];
  return ['打出时：',BR,...FACE.toks(F.a,F.b),'每凑成一对，',BR,TO,tg(SYMG.cmd,'敌方将领'),'的',tg(SYMG.loss,'本部减员'),{c:`<b>/${F.kill}</b>`,z:`满员兵力的 ${F.kill} 分之一`},'（各处合计，四舍五入；场上的状态不会用掉；不打敌军部队）',
   ...(F.leave?['。',BR,'凑成对的每一处，',BR,TO,BR,...leaveT(F.leave),tSt(F.leave),tn(1)]:[]),'。打出后这张牌离开本场，本回合立刻结束']}
 // The two cards of each 战术. Neither is neutral, so neither is offered in a pick, sold or upgraded.
-Object.keys(FIN).forEach(k=>{CARDS[extId(k)]={n:JI[k].n+'·'+EXT_N,ch:'🃏',t:'spell',cost:0,tgt:'none',ext:k};RARITY[extId(k)]='C';
+Object.keys(FIN).forEach(k=>{CARDS[extId(k)]={n:JI[k].n+'·'+EXT_N,ch:'🃏',t:'spell',cost:0,tgt:extTgt(k),ext:k};RARITY[extId(k)]='C';
  CARDS[zgId(k)]={n:JI[k].n+'·'+ZG_N,ch:'🃏',t:'spell',cost:FIN[k].cost,tgt:'none',fin:k,keep:1};RARITY[zgId(k)]='C'});
 Object.keys(JI).forEach(k=>{const rs=jiRows(k,false);JI[k].d=rs.map(r=>`${r.when}：${r.zh}`).join('。');JI[k].efz=rs.map(r=>r.zh).join('。')});
 // For icons and the combo banner: each 战术 is drawn with the glyphs of its first two inputs.
@@ -2370,7 +2378,7 @@ function playAct(i,t){const B=S.battle,c=CARDS[B.hand[i]];if(actWhy(c,t)){toast(
 // Command cards by what they do: each kind is a field of the card, read by its resolution (go: playSpell runs the first
 // kind the card has) and, for draw, by its text here. draw: how many cards it draws (also read by the players in tools/eval).
 const PLAYK={
- ext:{go:i=>playExt(i)},
+ ext:{go:(i,t)=>playExt(i,t),at:(c,t)=>{const T=TGT[c.tgt];if(!T)return '';return t==null||t<0||t>=10||!T.ok(S.battle,t)?(T.why||'这里不能出这张牌。'):''}},
  fin:{go:i=>playZg(i)},
  draw:{go:i=>playDraw(i),why:B=>!B.draw.length&&!B.disc.length?'牌库和弃牌堆都没有牌了。':'',toks:c=>['打出时：',tg(SYMG.draw,'抽'),{c:`<b>${c.draw}</b>`,z:` ${c.draw} 张牌`}]},
  take:{go:(i,t)=>playTake(i,t),why:(B,c)=>[0,1,2,3,4].some(t=>!takeWhy(c,t))?'':'没有满足条件的目标。',at:(c,t)=>takeWhy(c,t)},
@@ -2393,18 +2401,18 @@ function clauses(cid){const c=CARDS[cid];if(!c)return [];const out=[];
  if(c.fin)out.push(mkCl('play',finToks(c.fin)));
  if(c.act){const A=ACTS[c.act];out.push(mkCl('play',[c.free?(A.req?'选一个前排敌军':'选一个我方部队'):A.req?`选一个有${ST[A.req].n}的前排敌军`:'选一个我方部队','：',...actToks(c.act,c.mul),'。'+actTail(A,c.keep)]))}
  return out}
-// 「X·扩大战果」: in a battle, what the 战术 wrote on it so far; elsewhere, what it carries in general.
-function extWhere(B,ref){if(ref==='h')return '林彪';if(ref==='c')return '敌方将领';if(typeof ref==='number')return `第 ${LN(ref)+1} 线${RW(ref)?'后排':'前排'}的格子`;
- const x=ref&&extTarget(B,ref);if(!x)return '';const row=ref.s==='e'?B.e:B.p,i=row.indexOf(x);return `第 ${LN(i)+1} 线${RW(i)?'后排':''}的${x.n}`}
-function extClauses(k,cid){const J=JI[k],B=S&&S.battle,z=`「${J.n}·${ZG_N}」`;
+// 「X·扩大战果」: in a battle, the amounts its fire wrote on it; elsewhere, what it carries in general. A target kind (TGT) asks for its
+// target as any command does; an amount for 林彪, the enemy commander or supply needs none (v2.5.19).
+function extClauses(k,cid){const J=JI[k],B=S&&S.battle,z=`「${J.n}·${ZG_N}」`,T=TGT[CARDS[extId(k)].tgt];
  const tail=['。然后这张牌离开本场；如果本场还没有',BR,TO,tg(SYMG.ext,z),'，就把一张洗入牌库（它让',tg(SYMG.cmd,'敌方将领'),'的',tg(SYMG.loss,'本部减员'),'）'];
- const on=tg(SYMG.ext,'这张牌');
+ const pre=st=>{const on=st==='sup'?'sup':ST[st].on;return on==='hero'?['林彪的']:on==='cmd'?[tg(SYMG.cmd,'敌方将领'),'的']:on==='sup'?['本回合']:on==='cell'?['那一格的']:['它的']};
+ const sel=T?['选',tg(T.g,T.z),'，']:[];
  const L=B&&B.ext&&cid&&B.ext[cid];
- if(L&&L.length){const ef=L.flatMap(([st,ref,n],i)=>[i?'；':'',BR,st==='sup'?'':extWhere(B,ref),tSt(st),tn(n)]);
-  return [mkCl('play',['打出时：落下「',J.n,'」触发时记在',on,TO,'上的：',...ef,`（${EXT_GONE}）`,...tail])]}
- const outs=J.outs.flatMap((o,i)=>[i?'、':'',BR,tSt(o)]);
- const gist=J.outs.every(o=>o==='sup')?[`「${J.n}」每次触发时记在`,on,'上的数，',TO,'加到本回合的',...outs,'上']:[`落下「${J.n}」每次触发时记在`,on,TO,'上的',...outs,`（${EXT_GONE}）`];
- return [mkCl('play',['打出时：',...gist,...tail])]}
+ if(L&&L.length){const ef=L.map(extRow).flatMap(([st,n],i)=>[i?'；':'',BR,...pre(st),tSt(st),tn(n)]);
+  return [mkCl('play',['打出时：',...sel,...ef,...tail])]}
+ const outs=[...new Set([JSPEC[k].st,...(JSPEC[k].side?[JSPEC[k].side[0]]:[])])];
+ const ef=outs.flatMap((st,i)=>[i?'和':'',BR,...pre(st),tSt(st),{c:'<b>+?</b>'}]);
+ return [mkCl('play',['打出时：',...sel,...ef,`${outs.length>1?'，各':''}加上「${J.n}」这一次触发时记在`,tg(SYMG.ext,'这张牌'),'上的数',...tail])]}
 G.clauses=cid=>clauses(cid);
 function symHTML(cid){return clauses(cid).map(x=>`<span class="sr${x.fr?' '+FRAME[x.fr]:''}">${x.sym}</span>`).join('')}
 function fullText(cid){const cs=clauses(cid);return cs.length?cs.map(x=>`<span class="zl${x.fr?' z'+FRAME[x.fr]:''}">${x.zh}</span>`).join(''):'没有特殊能力。'}
@@ -2790,7 +2798,7 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;reques
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
 const muteBtn=(pre='')=>`<span class="mutebtn row">${pre}<button data-a="music" aria-label="音乐">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute" aria-label="音效">${G.mute?'音效：关':'音效：开'}</button></span>`;
-const CHANGELOG=[['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
+const CHANGELOG=[['v2.5.19','「扩大战果」不再绑定某个敌军或部队，也就不会落空：战术触发时牌上只记下数，抽到以后像别的命令牌一样选一个目标打出（前排敌军、我方部队或我方格子，看记的是什么状态），状态落在选中的目标上；给林彪、敌方将领和补给的不用选。敌退我进记下的两侧工事合成一个数，落在打出时选的格子上。'],['v2.5.18','林彪晋升时改为在三个战术里选一个学会，不再拿兵力上限或操练牌来换：可学的是自己还没学会、输入状态都已在打过的仗里见过的战术，随机列出三个，不排序；不到三个时有几个列几个。每次晋升另外固定加 1 点兵力上限。'],
  ['v2.5.17','地图上有人说话时，不再挡住别的操作：地图可以照样拖动、看路线，侧栏、牌组和菜单也都能打开，关上就回到刚才那句话。点对话框才翻到下一句；出发、报到、坐车和进根据地，要等话说完。手令、电报和来信也一样，后面不再有黑幕，点一下纸面收起。手机上，电报的字不再挤在一起。'],
  ['v2.5.16','升级过的牌一眼就能认出来：画面改印在铜金粉的纸上，人物、五角星和底纸都变成金色；阵营的红色不变，牌名和攻击、兵力的纸条仍是奶白，字照样清楚。手牌、牌组、详情和战场上的部队都是这样。根据地里出命令牌的建筑也和命令牌一样反色：白纸上印绿色；精锐和扩编的建筑建好以后也是铜金粉的。'],['v2.5.15','步兵班有了自己的版画：跪姿，左肘抵着左膝，脸贴着枪托瞄准。根据地的建筑不再放阵营标志，牌名也不会再挡住画上人的脸。'],
  ['v2.5.14','第一章按新规则重新校准：每张「总攻」每凑成一对，打掉敌方将领满员兵力的二分之一；各仗敌将的本部兵力改为 8、20、17、20、30、52、65、56、53、46、50、48、53、84（广宁到南京），冷枪改为 4、3、1、1、1、1、1、2、3、2、2、1、1、1。林彪开局兵力 65，晋升选兵力和练兵场各加 1 点兵力上限。野战医院共十一处，每处回复 40 兵力，每段路一处，只在那一段路上开着。'],['v2.5.13','剧情对话时打开或关上菜单，地图上的日历不再挪位；屏幕窄的时候，对话中也看得到日历了。'],
@@ -2852,7 +2860,7 @@ function helpHTML(){return `<h3>玩法说明</h3>
 <p><b>根据地</b>：花银元扩建、招募阵营牌、升级卡牌。这里不能休整：打完仗兵力不会自己恢复，要到地图上的野战医院去。</p>
 <p><b>战斗</b>：五条战线，双方各有前后两排。每回合补给 ${SUP0}，根据地每扩建一次加 1（最多扩建 ${HQ_LV} 次），场上带后勤的部队每回合再加补给。每回合开始时把手牌补到「补牌数」：补牌数是 ${HAND_N} 张，抽牌堆每多 ${PILE_STEP} 张（从 ${PILE_STEP*2} 张起）加 1；回合中途抽的牌不受它限制。没出的牌回合结束时弃掉，带「待命」的牌留在手里，也算在补牌数里。双方新上场的部队都要等一回合才攻击，带冲锋的除外。近战部队只能从前排攻击，打对面前排，前排没人就打后排，都没人就打到敌方将领；远程部队前后排都能攻击，攻击不会被反击；飞行部队越过前排，打后排或将领。前排被消灭时，后排的近战部队顶上。近战和飞行部队打到将领时，会被将领的本部反击；林彪的本部也会这样反击。命令牌直接对部队或格子下达命令，有些部队上场时也会发出命令。卡上每条能力写在一张纸条上，纸条的形状表示什么时候生效，百科里有对照。${helpFoeHTML()}</p>
 <p><b>状态</b>：${Object.keys(ST).map(k=>`${ZG(SYMG[k],true)}<b>${ST[k].n}</b>：${ST[k].d}`).join('；')}。</p>
-<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，抽到打出时，上面记的状态才落下：记给哪个部队就给哪个；那个部队已经不在场时，那一份作废（有望风而逃的部队在场时，记给敌军的转给最近的敌军）。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：每条战线上，数我方的一种状态和对面敌军的一种状态凑成几对（对面没有敌军的战线不算），按对数计算减员，每个战术数哪两种状态写在它的「总攻」上，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 ${ZG_COST} 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。每场战斗的友军会带来这一场用的战术，只在这一场生效。林彪每次晋升兵力上限 +${LV_HP}，并在三个随机的战术里学会一个，之后每场都生效：只从自己还没学会、输入状态都已经在打过的仗里见过的战术里挑。能学的不到三个时有几个列几个，只有一个就直接学会。</p>
+<p><b>战术</b>：战术是一张网。每个战术有几种输入状态，全部满足才触发。触发的产出不马上生效，而是记在一张和战术同名的命令牌「战术名·扩大战果」上，洗进牌库；每触发一次就洗进新的一张。这张牌不花补给，上面只记数，不认哪个部队：抽到以后像别的命令牌一样选一个目标打出（选前排敌军、我方部队或格子，看记的是什么状态；给林彪、敌方将领或补给的不用选），记的状态就落在选中的目标上。所以一条链每一步都要等抽到牌才往前走；几个战术首尾相接，就能连成长链，链越长伤害越大。打出「扩大战果」后，这张牌离开本场；本场没有「战术名·总攻」时，同时洗入一张。「总攻」很贵，只打敌方将领的本部，不打敌军部队：每条战线上，数我方的一种状态和对面敌军的一种状态凑成几对（对面没有敌军的战线不算），按对数计算减员，每个战术数哪两种状态写在它的「总攻」上，场上的状态不会用掉。它只能打一次，打完离开本场，<b>本回合立刻结束</b>，手里没出的牌照常弃掉，所以要留到最后出。「总攻」带「待命」：回合结束时不弃，留在手里，等补给够了、场面合适了再打；它还在手里时，打出同一个战术的「扩大战果」不会再洗入新的「总攻」，打出去以后才会。「总攻」要 ${ZG_COST} 点补给，比不带后勤部队时一回合的补给多，所以要先让后勤部队上场；减员按敌方将领满员兵力的几分之一算，打完会在算到得数的地方留下一层别的战术的「总攻」要算的状态。每场战斗的友军会带来这一场用的战术，只在这一场生效。林彪每次晋升兵力上限 +${LV_HP}，并在三个随机的战术里学会一个，之后每场都生效：只从自己还没学会、输入状态都已经在打过的仗里见过的战术里挑。能学的不到三个时有几个列几个，只有一个就直接学会。</p>
 <p><b>自动战斗与评分</b>：战斗中可以点「自动战斗」交给电脑打，它出牌比较死板。开战前友军会和你约定几回合拿下；评级只看用了几回合。</p>
 <div class="row"><button data-a="closeModal">知道了</button></div>`}
 // Sources the licences require the game to name (game/map/README.md), kept off the map itself. OSM allows a credits page in games.
@@ -3340,27 +3348,25 @@ function fire(B,c,k){const J=JI[k],dep=1+Math.max(0,...J.in.map(i=>val(c,i)[1]))
  if(J.use){const o=J.use==='J'?B.hst:B.cmd;o.st[J.use]=(o.st[J.use]||0)>>1}
  log(`${J.n}：第 ${c.L+1} 线，链长 ${dep}。`);extAdd(B,k,out);return []}
 // ---------- 战术 cards: 扩大战果 and 总攻 (v2.3.0) ----------
-// Where an effect lands, kept so that a copy of the battle (JSON, the players' look-ahead) still finds it: a unit by its uid
-// and side, a cell by its index, 林彪 'h', the commander 'c', supply null.
-function extRef(B,x){if(x&&typeof x==='object'){if(x===B.hst)return 'h';if(x===B.cmd)return 'c';const e=B.e.indexOf(x),p=B.p.indexOf(x);return {uid:x.uid,s:e>=0||x.mon?'e':'p',L:e>=0?LN(e):p>=0?LN(p):(x.L||0),r:e>=5||p>=5?1:0}}return x}
-// A unit the card was written for that is gone passes its share on (v2.5.5, EXT_RE in data.js): an enemy's to the enemy facing that
-// lane, else the nearest enemy; ours to our unit in that lane, else the nearest of ours. Until v2.5.4 the share lapsed unless
-// 望风而逃 was on the board, and the playtests met 「没有落下的效果」 whenever the target had died before the card came round.
-function extTarget(B,ref){if(ref&&typeof ref==='object'){const row=ref.s==='e'?B.e:B.p;return row.find(u=>u&&u.hp>0&&u.uid===ref.uid)||EXT_RE[ref.s==='e'?'e':'p'](B,ref.L)}
- return ref==='h'?B.hst:ref==='c'?B.cmd:ref}
+// An entry of a 扩大战果 (v2.5.19): [status, stacks, chain depth], no holder. A save from before keeps [status, ref, stacks, depth, key].
+const extRow=e=>e.length>=5?[e[0],e[2],e[3]]:e;
+// where an amount lands when the card is played on slot t: a unit or a cell status on the target, 林彪's, the commander's, supply
+const extAt=(B,st,t)=>{if(st==='sup')return null;const on=ST[st].on;return on==='hero'?B.hst:on==='cmd'?B.cmd:on==='cell'?t:on==='foe'?B.e[t]:B.p[t]};
 const inBattle=(B,c)=>B.draw.includes(c)||B.hand.includes(c)||B.disc.includes(c);
 // Every fire shuffles in a copy of its own (v2.3.1; his words, Dec 24 2026: 同一个战术在牌堆里已经有这张牌时，可以继续洗入新牌。
 // 反正这张牌是零费。唯一的代价是占用一个抽牌额而已): the copy's id is ext:<k>#<n>, its effects B.ext[id].
 function extAdd(B,k,out){B.ext=B.ext||{};B.extSeq=(B.extSeq||0)+1;const c=extCopy(k,B.extSeq),L=B.ext[c]=[];
- out.forEach(([st,x,n,dep])=>{if(n<=0)return;const ref=extRef(B,x),key=JSON.stringify([st,ref&&ref.uid!=null?['u',ref.uid]:ref]);const o=L.find(e=>e[4]===key);if(o){o[2]+=n;o[3]=Math.max(o[3],dep)}else L.push([st,ref,n,dep,key])});
+ // a holder that is not there (a side cell off the board) writes nothing; every other amount is kept by its status alone
+ out.forEach(([st,x,n,dep])=>{if(n<=0||(x==null&&st!=='sup')||x===-1)return;const o=L.find(e=>e[0]===st);if(o){o[1]+=n;o[2]=Math.max(o[2],dep)}else L.push([st,n,dep])});
  B.draw.splice(Math.floor(rnd()*(B.draw.length+1)),0,c);log(`「${CARDS[c].n}」洗入牌库。`)}
 // the card leaves the battle: spend() put it on the discard pile
 function leaveBattle(B,cid){const j=B.disc.lastIndexOf(cid);if(j>=0)B.disc.splice(j,1)}
-function playExt(i){const B=S.battle,cid=B.hand[i],k=CARDS[cid].ext,J=JI[k],L=(B.ext&&(B.ext[cid]||B.ext[k]))||[];spend(i);leaveBattle(B,cid);sfx('spell');sayStage(J.n,EXT_N);castBanner(B,SYMG.ext,CARDS[cid].n);
- const done=[];L.forEach(([st,ref,n,dep])=>{const x=extTarget(B,ref);if(x==null&&st!=='sup')return;applyOut(B,[st,x,n,dep]);done.push(`${st==='sup'?'补给':ST[st].n} +${n}`)});
+function playExt(i,t){const B=S.battle,cid=B.hand[i],c=CARDS[cid],k=c.ext,J=JI[k],L=((B.ext&&(B.ext[cid]||B.ext[k]))||[]).map(extRow);if(whyAt(i,t))return false;spend(i);leaveBattle(B,cid);sfx('spell');sayStage(J.n,EXT_N);castBanner(B,SYMG.ext,c.n);
+ const T=TGT[c.tgt],x=T?T.pick(B,t):null,where=T&&x?T.at(B,t,x):'';
+ const done=[];L.forEach(([st,n,dep])=>{applyOut(B,[st,extAt(B,st,t),n,dep]);done.push(`${st==='sup'?'补给':ST[st].n} +${n}`)});
  if(B.ext){delete B.ext[cid];delete B.ext[k]}B.extN=B.extN||{};B.extN[k]=(B.extN[k]||0)+1;
  const z=zgId(k);let more='';if(!inBattle(B,z)&&!(B.finT&&B.finTk&&B.finTk[k]===B.turn)){B.draw.splice(Math.floor(rnd()*(B.draw.length+1)),0,z);more=`「${CARDS[z].n}」洗入牌库。`}
- log(`「${CARDS[cid].n}」：${done.join('、')||'没有落下的效果'}。${more}`);cleanup(true);checkEnd();render();return true}
+ log(`「${CARDS[cid].n}」：${where}${done.join('、')||'没有记下效果'}。${more}`);cleanup(true);checkEnd();render();return true}
 // 总攻 hurts only the commander, by what the board counts, uses up nothing, and leaves the battle. Playing it ends the turn at
 // once, as 结束回合 does (v2.3.1; his words, Dec 24 2026: 终结技打出后一定会立刻结束当前回合。所以终结技只能作为最后一张牌…这样
 // 就不需要加入额外规则来阻止当回合重新洗入了): B.endNow bars every other play (whyNot) until endTurn; outside G.sim the game
@@ -3790,12 +3796,17 @@ function selectCard(i){const B=S.battle;if(busy||B.over)return;clearFx();
 // no sacrifice in this game
 const sacTokens=()=>0,sacOpen=()=>false,burnLeft=()=>0,burn=()=>{},sacHTML=()=>'';
 // ---------- auto battle ----------
+// The slot the auto battle plays a 扩大战果 on (v2.5.19: the card asks for a target): an enemy in a lane where one of our units
+// stands, the sturdiest first; our unit of highest attack; the front cell of a lane where our unit faces an enemy. null: no target.
+function extAim(i){const B=S.battle,c=CARDS[B.hand[i]],ok=t=>!whyAt(i,t);if(c.tgt==='none')return ok(null)?null:-1;
+ const sc={enemy:t=>(laneUs(LN(t)).length?1000:0)+B.e[t].hp,allyUnit:t=>effAtk(B.p[t]),cell:t=>(B.p[t]?100:0)+(B.e[LN(t)]||B.e[LN(t)+5]?10:0)+(t<5?1:0)}[c.tgt];
+ const ts=[0,1,2,3,4,5,6,7,8,9].filter(ok).sort((a,b)=>sc(b)-sc(a));return ts.length?ts[0]:-1}
 // A simple player: orders first, then units into the lanes facing the most enemies, then spells on the busiest target.
 function simTurn(one){const B=S.battle;
  for(let guard=0;guard<20&&!B.over;guard++){let done=false;
   const idx=B.hand.map((c,i)=>i).filter(i=>!isSkill(B.hand[i])&&costOf(i)<=B.en&&!whyNot(i)).sort((a,b)=>{const ca=CARDS[B.hand[a]],cb=CARDS[B.hand[b]];return (cb.act?100:0)+cb.cost-((ca.act?100:0)+ca.cost)});
   // a 扩大战果 first (it is free); a 总攻 ends the turn, so it comes last, with the supply nothing else takes, or at once when it wins
-  const ex=B.endNow?-1:B.hand.findIndex(isExt);if(ex>=0){playExt(ex);done=true;if(one)return true;continue}
+  const ex=B.endNow?-1:B.hand.findIndex((c,i)=>isExt(c)&&extAim(i)!==-1);if(ex>=0){playExt(ex,extAim(ex));done=true;if(one)return true;continue}
   // a card that draws first when the rest of the hand cannot use the supply left after it, else with the supply nothing else takes
   const dr=idx.filter(i=>CARDS[B.hand[i]].draw),want=idx.filter(i=>!CARDS[B.hand[i]].draw&&!isZg(B.hand[i])).reduce((x,i)=>x+costOf(i),0);
   if(dr.length&&want<B.en-costOf(dr[0])){playSpell(dr[0],null);if(one)return true;continue}
