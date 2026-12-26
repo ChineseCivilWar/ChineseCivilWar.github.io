@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.37</title>
+<title>中国内战 v2.6.38</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.37';
+const VERSION='v2.6.38';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -3068,7 +3068,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.37','删去命令牌「政治攻势」和敌工科。宣传队上场不再借政治攻势把捷报换成抗命，而是直接给敌方将领加 1 层抗命（升级后：捷报 1、立功 3、抗命 1）。旧存档里的政治攻势会被移出牌组。'],
+const CHANGELOG=[['v2.6.38','铁路工人背稻草挡铁甲车的任务，办成后不再给银元，改为给一张「构筑工事」（把稻草堆上铁轨，就是一道工事）。这一段原来的 60 银元挪到前一段地图上的事件里，全章总数不变。'],
+  ['v2.6.37','删去命令牌「政治攻势」和敌工科。宣传队上场不再借政治攻势把捷报换成抗命，而是直接给敌方将领加 1 层抗命（升级后：捷报 1、立功 3、抗命 1）。旧存档里的政治攻势会被移出牌组。'],
   ['v2.6.36','敌方格子上的两个状态改名：压制改叫「火网」，溃乱改叫「缺口」。规则不变，战术、总攻、百科和帮助里的写法一起改了。'],
   ['v2.6.35','野战医院又可以攒着了：没用过的野战医院不会再在下一仗之后消失，什么时候回来都能用，踩上去照旧先问要不要休整。相应地野战医院少了，第一章只有 3 处（淡水之后、石龙、汉口），每处回复 65 兵力。'],
   ['v2.6.34','敌军更经打了：从醴陵起，每一仗的普通敌军步兵要挨我方大约三次攻击才会被消灭（以前一两次），所以敌军能在阵地上站住，火力封锁和依托阵地的总攻更容易凑成。'],
@@ -4620,7 +4621,7 @@ function aimLunge(){if(G.sim||typeof document==='undefined'||!S||!S.battle)retur
 const CH1_START=["rifle", "rifle", "rifle", "rifle", "rifle", "rifle", "dig", "dig", "dig", "dig"];
 const CH1_BATTLES=[{"id": "guangning", "seq": ["tuan", "tuan", "tuan", "tuan", "tuan"], "spawn": 1, "cmd": 8, "k": 0.319, "shot": 4, "par": 7, "cards": [], "rx": [], "once": 1}, {"id": "danshui", "seq": ["tuan", "tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 20, "k": 0.319, "shot": 3, "par": 8, "cards": ["porter", "porter", "shoujun", "shoujun"], "rx": [], "new": "supply", "once": 1, "rhythm": {"start": 4, "skill": 5, "beats": [["tuan*3"], ["tuan", "tuan", "tuan"], [], []]}}, {"id": "mianhu", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 17, "k": 0.319, "shot": 1, "par": 10, "cards": ["porter", "shoujun", "shoujun"], "rx": [], "new": "barrage", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["tuan*3"], ["tuan", "tuan", "tuan"], [], []]}}, {"id": "huizhou", "seq": ["tuan", "yinf", "tuan", "yinf"], "spawn": 1, "cmd": 20, "k": 0.319, "shot": 1, "par": 13, "cards": ["mg", "mg", "shell", "jihuo", "porter"], "rx": [], "new": "ya", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "liling", "seq": ["tuan", "ginf", "tuan", "ginf"], "spawn": 1, "cmd": 30, "k": 0.4, "shot": 1, "par": 13, "cards": ["mgpos", "mgpos", "shell", "mg", "sapper", "porter"], "rx": ["r1"], "new": "r1", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "pingjiang", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 53, "k": 0.542, "shot": 1, "par": 14, "cards": ["mgpos", "vet", "jiefang", "mgpos", "shell", "porter"], "rx": ["r1"], "new": "li", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "tingsi", "seq": ["tuan", "inf", "tuan", "inf"], "spawn": 1, "cmd": 79, "k": 0.551, "shot": 1, "par": 14, "cards": ["gongbing2", "gongbing2", "mgpos", "rally", "vet", "mg", "porter", "chengluan"], "rx": ["r0", "r1"], "new": "r0", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hesheng", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 54, "k": 0.621, "shot": 1, "par": 14, "cards": ["vet", "vet", "mgpos", "jihuo", "zhulian", "porter", "phone"], "rx": ["r0", "r1"], "new": "charge", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hanyang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 142, "k": 0.551, "shot": 2, "par": 14, "cards": ["gongbing2", "gongbing2", "gongbing2", "mgpos", "mgpos", "rally", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "new": "K", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["cav"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "hankou", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 50, "k": 0.542, "shot": 1, "par": 14, "cards": ["chuan", "chuan", "mg", "gongbing2", "zhulian", "porter"], "rx": ["r0", "r1", "dituiwo"], "new": "chuan", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["dadao"], ["tuan", "tuan", "tuan", "tuan"], [], [], ["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "wuchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 44, "k": 0.587, "shot": 2, "par": 14, "cards": ["sapper", "gongbing2", "mg", "vet", "chengluan", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "jiaohuo", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["dadao"], ["tuan", "tuan", "tuan", "tuan"], [], [], ["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanchang", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 59, "k": 0.586, "shot": 1, "par": 14, "cards": ["polit", "polit", "mg", "vet", "zhuying", "porter", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "wf", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["dadao"], ["tuan", "tuan", "tuan", "tuan"], [], [], ["SKILL"], ["tuan*4"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "moling", "seq": ["tuan", "cav", "inf", "cav"], "spawn": 1, "cmd": 65, "k": 0.736, "shot": 1, "par": 14, "cards": ["mg", "vet", "chengluan", "chuan", "zhulian", "zhuying", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "ranged", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["dadao"], ["tuan", "tuan", "tuan", "tuan"], [], [], ["SKILL"], ["pao"], ["tuan", "tuan", "tuan", "tuan"], [], []]}}, {"id": "nanjing", "seq": ["tuan", "cav", "inf", "cav", "inf"], "spawn": 1, "cmd": 77, "k": 0.721, "shot": 1, "par": 15, "cards": ["mg", "vet", "gongbing2", "mgpos", "polit", "zhulian", "zhuying", "phone", "porter"], "rx": ["r0", "r1", "dituiwo", "jiaohuo"], "new": "phases", "rhythm": {"start": 4, "skill": 5, "beats": [["SKILL"], ["dadao"], ["tuan", "tuan", "tuan", "tuan"], [], [], ["SKILL"], ["pao"], ["tuan", "tuan", "tuan", "tuan"], [], []]}, "phases": [{"at": 1, "seq": ["tuan", "cav", "inf", "cav", "inf"]}, {"at": 0.66, "seq": ["cav", "tuan", "inf", "cav", "tuan", "inf"], "spawn": 1, "wipe": 0}, {"at": 0.33, "seq": ["tuan", "inf", "tuan", "inf", "cav", "tuan", "inf"], "spawn": 1, "wipe": 2}]}];
 const CH1_CONCEPTS={"unit": {"base": 1}, "lane": {"base": 1}, "commander": {"base": 1}, "hq": {"base": 1, "statuses": ["fat"]}, "pos": {"base": 1, "cards": ["dig", "sapper", "shoujun", "gongbing2", "mgpos"], "statuses": ["pos"]}, "supply": {"cards": ["porter", "cook", "jiefang", "sapper", "polit", "zhulian", "zhuying"]}, "barrage": {}, "ya": {"cards": ["mg", "shell", "jihuo", "zhuying", "mgpos"], "statuses": ["ya"]}, "r1": {"cards": ["zhulian", "phone"], "statuses": ["ku"]}, "li": {"cards": ["vet", "jiefang", "rally", "chengluan", "gongbing2"], "statuses": ["li"]}, "r0": {}, "charge": {}, "K": {"statuses": ["K"]}, "chuan": {"cards": ["chuan"]}, "jiaohuo": {}, "wf": {"cards": ["polit"], "statuses": ["J"]}, "ranged": {}, "phases": {}};
-const CH1_GIFT_GOLD=[0, 0, 30, 0, 100, 60, 60, 0, 0, 0, 0, 60, 60, 0];
+const CH1_GIFT_GOLD=[0, 0, 30, 0, 100, 120, 0, 0, 0, 0, 0, 60, 60, 0];
 const CH1_HOSPITALS=[{"after": 1, "heal": 65, "obj": "danshui"}, {"after": 2, "heal": 65, "at": "shilong", "lon": 113.85, "lat": 23.831}, {"after": 10, "heal": 65, "at": "hankou", "lon": 114.278, "lat": 31.357}];
 // The chapter-1 map objects as the game uses them (worldmap.js) and as tools/eval/pickups.js counts them: MAP_CH1.objects, with
 // the field hospitals (野战医院) that CH1_HOSPITALS places (src/ch1.js, written by tools/eval/export_ch1.py from the placement that
@@ -4691,16 +4692,22 @@ const wmObjects=()=>S.objs.filter(o=>o.kind&&wmThere(o)&&(o.used||!wmTo(o)||wmWh
 const wmTo=o=>(WM_OBJS[S.objs.filter(x=>x.kind).indexOf(o)]||[])[5]||null;
 const wmRuns=()=>wmObjects().filter(o=>o.got&&!o.used);
 // The members of a 农民协会 who stay: the card says what they do in the story, and is one he has met (metCard)
-const wmJoin=o=>{const c=o.key==='ridge'&&metCard('porter')?'porter':'shoujun';S.deck.push(c);return c};
+// An errand run that hands a card instead of 银元 (v2.6.38; his words, Dec 26 2026: 铁路工人背稻草打坦克的任务能不能改为给主角一张牌而不是给钱):
+// the card is one the story points to and the player has met by then (cardOpens at most the run's window). straw: 构筑工事 (dig), the
+// straw piled on the rails is the obstacle (hesheng.before.straw: 把稻草堆到铁轨上，先堵住它). Its window's gift budget goes to the other
+// gifts of that window (wmGiftGold leaves it out of the split).
+const RUN_CARD={straw:'dig'};
+const wmJoin=o=>{const c=RUN_CARD[o.key]||(o.key==='ridge'&&metCard('porter')?'porter':'shoujun');S.deck.push(c);return c};
+const wmGives=o=>o.type==='shrine'||!!RUN_CARD[o.key];
 const wmDone=(o,g)=>`${GameText.get('map','runs',o.key)}办到了${g?`，领到 ${g} 银元`:''}。`;
-function wmDeliver(){const W=WM.state(),L=wmRuns().filter(o=>wmNear(W.pos,wmTo(o)));L.forEach(o=>{o.used=1;const g=wmGiftGold(o);S.gold+=g;wmTell({k:'find',id:o.key,done:1,g,c:o.type==='shrine'?wmJoin(o):undefined});mlog(wmDone(o,g))});
+function wmDeliver(){const W=WM.state(),L=wmRuns().filter(o=>wmNear(W.pos,wmTo(o)));L.forEach(o=>{o.used=1;const g=wmGiftGold(o);S.gold+=g;wmTell({k:'find',id:o.key,done:1,g,c:wmGives(o)?wmJoin(o):undefined});mlog(wmDone(o,g))});
  if(L.length){sfx('quest');save()}return L.length>0}
 // A story encounter (a gift) pays 银元 from its window's budget (CH1_GIFT_GOLD[i], window i: after battle i is won, before battle i+1;
 // tools/eval/spec/pickups_c1.json giftGold, checked by pickups_test.js), split evenly over the gifts that turn up in that window, in
 // 10 银元 steps, the remainder to the first. Adding or removing an encounter changes what each pays, never the window's total.
 const giftSplit=(B,n)=>{const s=Math.floor(B/n/10)*10;return Array.from({length:n},(_,k)=>s+(k?0:B-s*n))};
 function wmGiftGold(o){const L=S.objs.filter(x=>x.kind),i=L.indexOf(o),w=wmWhen(o.since)[0];
- const G=WM_OBJS.map((c,j)=>[c,j]).filter(([c])=>!WM_TYPE[c[1]]&&wmWhen(c[4])[0]===w).map(([,j])=>j),k=G.indexOf(i);
+ const G=WM_OBJS.map((c,j)=>[c,j]).filter(([c])=>!RUN_CARD[c[1]]&&!WM_TYPE[c[1]]&&wmWhen(c[4])[0]===w).map(([,j])=>j),k=G.indexOf(i);
  return k<0||typeof CH1_GIFT_GOLD==='undefined'?0:giftSplit(CH1_GIFT_GOLD[w]||0,G.length)[k]}
 const wmObj=([kind,oid,lon,lat,since,,heal],id)=>({id,type:WM_TYPE[oid]||'gift',kind,key:oid,name:GameText.get('map','objects',oid),lon,lat,x:-9,y:-9,since,...(heal?{heal}:{})});
 // A save keeps the objects it was made with: give it the new ones, and today's places
@@ -4813,7 +4820,7 @@ WM.back=async function(quiet){const W=WM.state(),b=wmBattle();if(!WM.map||!b)ret
 // After a win: the region is ours, the next order may give more ground or move 林彪, and the borders are redrawn by hand.
 WM.won=function(o){const W=WM.state(),b=MAP_CH1.battles[o.wi];if(o.wi!==W.won)return;
  for(let e;(e=wmErrand());W.step++){if(e.opens)wmGrant(e.opens);if(e.order)wmGrant(e.order)} // only a test wins with errands undone
- wmRuns().forEach(o=>{o.used=1;const g=wmGiftGold(o);S.gold+=g;if(o.type==='shrine')wmJoin(o);mlog(wmDone(o,g))});
+ wmRuns().forEach(o=>{o.used=1;const g=wmGiftGold(o);S.gold+=g;if(wmGives(o))wmJoin(o);mlog(wmDone(o,g))});
  W.owned+=b.region;W.won++;W.step=0;
  // what is said after a battle comes in two parts (story_ch1.json, `turn`): the joy, then the sheet with the result and the reward, and only
  // then what takes the story on, bad news last (the user). `spoils` is the place of the sheet: winBattle puts it there
@@ -4829,7 +4836,7 @@ const wmHeard=d=>L=>{const cut=L.findIndex(l=>l.turn);return d.part&&cut>=0?d.pa
 WM.dialog=function(d){
  if(d.k==='scene')return {talk:1,t:d.t,lines:spoken(d.id,wmHeard(d))};
  if(d.k==='errand'){const n='errand.'+d.id+(d.later?'.later':'');return {talk:1,t:GameText.get('map','errands',d.id,d.later?'later':'title'),lines:spoken(n)}}
- if(d.k==='find')return {talk:1,t:GameText.get('map','objects',d.id),lines:spoken('find.'+d.id+(d.done?'.done':'')),reward:!d.done?'':d.g?`银元 +${d.g}`:d.c?youT(GameText.get('map','joined',{card:`{card:${d.c}}`})):''};
+ if(d.k==='find')return {talk:1,t:GameText.get('map','objects',d.id),lines:spoken('find.'+d.id+(d.done?'.done':'')),reward:!d.done?'':d.g?`银元 +${d.g}`:d.c?(RUN_CARD[d.id]?youT(`{card:${d.c}}加入牌组`):youT(GameText.get('map','joined',{card:`{card:${d.c}}`}))):''};
  if(d.k==='base')return {town:1,talk:1,t:GameText.get('map','works',d.id,'title'),lines:spoken('base.'+d.id),reward:'战斗中每回合补给 +1，可以建造下一级建筑'};
  if(d.k==='order'){const r=GameText.order(d.id);return {t:GameText.get('map','heads',r.kind,{title:r.title}),order:r,day:d.day}}
  return null};
