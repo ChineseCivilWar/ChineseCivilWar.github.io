@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中国内战 v2.6.36</title>
+<title>中国内战 v2.6.37</title>
 <meta name="color-scheme" content="only light">
 <meta name="claude:search" content="以北伐为背景的回合制策略卡牌游戏：扮演林彪，在地图上推进、完成主线与支线任务、在根据地扩建和招募部队，进入一片区域就开战。战斗中把部队牌放进五条战线，用命令牌和战术连成长链，击溃敌军主将。">
 <style>
@@ -1744,7 +1744,7 @@ const GameText=(()=>{
 if(typeof module!=='undefined')module.exports={STORY_CH1,GameText};
 {
 /* ================= BASICS ================= */
-const VERSION='v2.6.36';
+const VERSION='v2.6.37';
 if(typeof document!=='undefined')document.documentElement.lang=GameText.locale; // chooses the lettering, see type/README.md
 const G={fast:false,rand:null,mute:false};
 window.GAME=G;
@@ -1908,7 +1908,7 @@ const FACTIONS={
   start:['rifle','rifle','porter','porter','mg','mg','sapper','jiefang'],
   builds:[{k:'g0',n:'步兵营',cost:0},{k:'g1',n:'机枪连',cost:0},{k:'g2',n:'工兵连',cost:0},{k:'g3',n:'战俘营',cost:200},{k:'g4',n:'宣传科',cost:250},{k:'g5',n:'侦察队',cost:250},{k:'g6',n:'掷弹训练场',cost:250},{k:'g7',n:'党支部',cost:300},{k:'g8',n:'炊事房',cost:150},
    // v2.4.0 (his words, Dec 25 2026: 参谋处拆成一张牌一个建筑): one command card per building, as a unit building has its unit
-   {k:'s0',n:'工程科',tier:1,cmd:1},{k:'s1',n:'教育科',tier:2,cmd:1},{k:'s2',n:'敌工科',tier:2,cmd:1},{k:'s3',n:'联络科',tier:2,cmd:1},{k:'s4',n:'组织科',tier:2,cmd:1},{k:'s5',n:'作战科',tier:2,cmd:1}]},
+   {k:'s0',n:'工程科',tier:1,cmd:1},{k:'s1',n:'教育科',tier:2,cmd:1},{k:'s3',n:'联络科',tier:2,cmd:1},{k:'s4',n:'组织科',tier:2,cmd:1},{k:'s5',n:'作战科',tier:2,cmd:1}]},
 };
 // The hero skill is a small fallback, not a plan: it adds stacks to one unit and never fires a 战术 by itself.
 const HEROES={
@@ -1979,11 +1979,13 @@ defN('rifle',{own:'步兵班',ch:'🪖',t:'unit',f:'cpc',cost:2,atk:2,hp:5,price
 defN('jiefang',{mana:1,n:'解放战士班',ch:'🧢',t:'unit',f:'cpc',cost:2,atk:1,hp:5,price:35,b:'g3',st:3,enter:{li:1},give:['li']});
 defN('mg',{own:'机枪班',ch:'🔫',t:'unit',rng:'r',f:'cpc',cost:3,atk:2,hp:7,price:55,b:'g1',st:3,onAtk:{ya:1},give:['ya']});
 defN('dong',{n:'整风运动',ch:'📢',t:'spell',f:'cpc',cost:0,tgt:'allyUnit',act:'guwu',price:40,b:'s1',st:2,give:['li']});
-defN('zgong',{n:'政治攻势',ch:'📣',t:'spell',f:'cpc',cost:0,tgt:'enemy',act:'zhengzhi',price:60,b:'s2',st:2,give:['K']});
 defN('fenh',{n:'分化瓦解',ch:'🪤',t:'spell',f:'cpc',cost:0,tgt:'enemy',act:'fenhua',price:60,b:'s3',st:2,give:['ku','J']});
 defN('sapper',{mana:1,own:'工兵排',ch:'⛏️',t:'unit',f:'cpc',cost:3,atk:1,hp:7,price:55,b:'g2',st:3,enter:{pos:1},give:['pos']});
 defN('dig',{n:'构筑工事',ch:'🧱',t:'spell',f:'cpc',cost:1,tgt:'cell',sp:{pos:1},price:50,b:'s0',st:2,give:['pos']});
-defN('polit',{mana:1,own:'宣传队',ch:'📕',t:'unit',f:'cpc',cost:3,atk:2,hp:6,aura:'wangfeng',price:80,b:'g4',st:2,enter:{J:1,li:2},enterAct:'zhengzhi',give:['J','li','K']});
+// v2.6.37 (his words, Dec 26 2026: 政治攻势能不能删掉，改成直接加抗命？): the card 政治攻势 and its 敌工科 are gone; 宣传队's entry no longer
+// turns 捷报 into 抗命 through it but adds the 抗命 itself, as much as the old turn gave from its own 捷报: half of 1 (at least 1) = 1,
+// and the 捷报 it spent is not given (the upgrade: 捷报 2, half of it = 1 抗命, 1 捷报 left).
+defN('polit',{mana:1,own:'宣传队',ch:'📕',t:'unit',f:'cpc',cost:3,atk:2,hp:6,aura:'wangfeng',price:80,b:'g4',st:2,enter:{li:2,K:1},give:['J','li','K']});
 defN('rally',{n:'火线入党',ch:'🎖️',t:'spell',f:'cpc',cost:1,tgt:'allyUnit',sp:{li:1},price:70,b:'s4',st:2,give:['li']});
 defN('scout',{own:'侦察排',ch:'🔭',t:'unit',f:'cpc',cost:2,atk:1,hp:4,price:80,b:'g5',st:3,enter:{zc:1},enterAct:'zhanshou',give:['zc']});
 defN('chuan',{n:'穿插',ch:'🗡️',t:'spell',f:'cpc',cost:1,tgt:'enemy',act:'zhanshou',price:60,b:'s5',st:2,give:['cmd']});
@@ -2083,7 +2085,7 @@ const ST={
  ku:{n:'缺口',s:'缺',g:0,mode:'stack',on:'foe',holder:'cell',ef:'每层使站在这一格的敌军攻击 -1',get d(){return `在敌方格子里：站在这一格的敌军有它，那个敌军被消灭或顶上前排后，它留在格子里，下一个站进来的敌军有它。${this.ef}；格子空着时每回合减 1 层`}},
  bw:{n:'混乱',s:'混',g:0,mode:'stack',on:'foe',d:'每层使它攻击时，相邻战线的前排敌军各减员 1'},
  dy:{n:'动摇',s:'摇',g:0,mode:'stack',on:'foe',d:'每层使它在回合开始时减员 1'},
- J:{n:'捷报',s:'捷',g:1,mode:'stack',on:'hero',d:'在林彪身上。每层使林彪的本部反击时多减员 1。整风运动、政治攻势用掉一半捷报，换成立功或抗命'},
+ J:{n:'捷报',s:'捷',g:1,mode:'stack',on:'hero',d:'在林彪身上。每层使林彪的本部反击时多减员 1。整风运动用掉一半捷报，换成立功'},
  // 疲惫 (his words, Dec 25 2026: 重新洗牌时有没有debuff，我希望有。就像三国沙盘那样): shuffle, the stacks each reshuffle adds;
  // heroHit, the 减员 each stack adds to every hit that lands on 林彪's 本部 (hitHero). Battle-only, as every status.
  fat:{n:'疲惫',s:'疲',g:0,mode:'stack',on:'hero',shuffle:1,heroHit:1,get d(){return `在林彪身上。每层使敌军每次打到林彪的本部时多减员 ${this.heroHit}。牌库用完、弃牌堆洗回牌库时 +${this.shuffle}`}},
@@ -2374,7 +2376,7 @@ const RX_OLD={};const rxNew=x=>x;
 const rxOn=k=>{const B=S&&S.battle;if(AURA[k])return auraN(B,k)>0;return !!(S&&(S.parFull||(S.hero&&S.hero.rx||[]).includes(k)||(B&&B.allyRx&&B.allyRx.includes(k))))};
 function allyRx(st){return st&&st.rx?st.rx.slice():[]}
 // Each faction card has an upgrade above the standard power: more stacks, more stats, or a second trigger.
-const UPG={rifle:{atk:1,hp:3},mg:{atk:1,onAtk:{ya:2}},dong:{mul:3,keep:1},zgong:{mul:2,keep:1},fenh:{mul:2,keep:1},sapper:{enter:{pos:2}},dig:{sp:{pos:2}},polit:{enter:{J:2,li:3}},rally:{sp:{li:2}},
+const UPG={rifle:{atk:1,hp:3},mg:{atk:1,onAtk:{ya:2}},dong:{mul:3,keep:1},fenh:{mul:2,keep:1},sapper:{enter:{pos:2}},dig:{sp:{pos:2}},polit:{enter:{J:1,li:3,K:1}},rally:{sp:{li:2}},
  scout:{enter:{zc:2}},chuan:{keep:1},grenade:{onAtk:{ku:2}},officer:{enter:{laneLi:2}},jiefang:{atk:1,hp:2},cook:{hp:3}};
 function mkUp(b,d){const g=UPG[b]||{};const u=Object.assign({},d,{up:1,base:b,n:d.n+UPM});u.atk=(d.atk||0)+(g.atk||0);u.hp=(d.hp||0)+(g.hp||0);
  ['enter','onAtk','sp'].forEach(k=>{if(g[k])u[k]={...(d[k]||{}),...g[k]}});if(g.twice)u.twice=1;if(g.keep)u.keep=1;if(g.mul)u.mul=g.mul;if(g.free)u.free=1;return u.own?named(u,UPM):u}
@@ -2554,6 +2556,7 @@ const SEL={
  cell:{w:['所在格子'],on:x=>[x.B.ln[x.at]]},
  self:{w:['自己'],on:x=>[x.u]},
  hero:{w:['林彪'],on:x=>[x.B.hst]},
+ cmd:{w:['敌方将领'],on:x=>[x.B.cmd]},
  laneUs:{w:[tg(SYMG.A,'本战线我方部队各')],on:x=>laneUs(x.L)},
  laneCell:{w:['它所在战线'],on:x=>[x.B.ln[x.L]]},
  tgt:{w:tgT,aim:1,on:x=>x.T?[x.T]:[]},
@@ -2562,7 +2565,7 @@ const SEL={
 // Effect keys of enter / onAtk on a card: st is the status, to where it lands (SEL), pre the words that open an attack's
 // clause. An entry lands at once (placeUnit), an attack's next turn (the battle loop); both read the keys through fxOf.
 const EFK={
- pos:{st:'pos',to:'cell'},zc:{st:'zc',to:'cell'},li:{st:'li',to:'self'},hd:{st:'hd',to:'self'},J:{st:'J',to:'hero'},
+ pos:{st:'pos',to:'cell'},zc:{st:'zc',to:'cell'},li:{st:'li',to:'self'},hd:{st:'hd',to:'self'},J:{st:'J',to:'hero'},K:{st:'K',to:'cmd'},
  laneLi:{st:'li',to:'laneUs'},
  ya:{st:'ya',to:'tgt'},ku:{st:'ku',to:'tgt'},bw:{st:'bw',to:'tgt'},dy:{st:'dy',to:'tgt'},
  sideDy:{st:'dy',to:'sideFront',pre:['攻击时：',BR]},
@@ -2611,7 +2614,6 @@ function playTake(i,t){const B=S.battle,c=CARDS[B.hand[i]],d=c.take;{const w=tak
 // doAct resolves it and actToks writes it from this table.
 const ACTS={
  guwu:{n:'整风运动',bn:'整风',self:1,use:'J',out:[{who:'laneUs',st:'li',per:'J'}]},
- zhengzhi:{n:'政治攻势',use:'J',req:'ku',out:[{who:'c',st:'K',per:'J'}]},
  fenhua:{n:'分化瓦解',use:'K',req:'dy',out:[{who:'side',st:'ku'},{who:'h',st:'J',per:'K'}]},
  zhanshou:{n:'穿插',use:'K',req:'ya',out:[{who:'guard',prod:['ya','K']}]},
 };
@@ -3066,7 +3068,8 @@ function fitHand(){const h=app.querySelector('.bmain>.hand');if(!h)return;const 
  cs.forEach((c,i)=>{const t=a*(i-m);c.style.setProperty('--a',t.toFixed(2)+'deg');c.style.setProperty('--dy',(a?p/(a*rad)*(1-Math.cos(t*rad)):0).toFixed(1)+'px')})}
 addEventListener('resize',()=>{fitCards();if(S&&S.screen==='battle'){fitField();fitHand();try{fitSym()}catch(e){}}});
 function menuHTML(){const inB=S&&S.screen==='battle';const B=inB&&S.battle;return `<h3>菜单</h3><div class="blds">${B?`<button data-a="auto" ${B.over||busy?'disabled':''}>自动战斗</button>${S.final?'':`<button data-a="retreat" ${busy?'disabled':''}>撤退（失去 1/4 银元和 5 本部兵力）</button>`}`:''}<button data-a="help">${inB?'规则':'玩法'}</button><button data-a="codex">百科</button><button data-a="music">${M.on?'音乐：开':'音乐：关'}</button><button data-a="mute">${G.mute?'音效：关':'音效：开'}</button><button data-a="credits">致谢</button><button data-a="toTitle" ${inB&&busy?'disabled':''}>主菜单</button></div><div class="row" style="margin-top:10px"><button data-a="closeModal">关闭</button></div>`}
-const CHANGELOG=[['v2.6.36','敌方格子上的两个状态改名：压制改叫「火网」，溃乱改叫「缺口」。规则不变，战术、总攻、百科和帮助里的写法一起改了。'],
+const CHANGELOG=[['v2.6.37','删去命令牌「政治攻势」和敌工科。宣传队上场不再借政治攻势把捷报换成抗命，而是直接给敌方将领加 1 层抗命（升级后：捷报 1、立功 3、抗命 1）。旧存档里的政治攻势会被移出牌组。'],
+  ['v2.6.36','敌方格子上的两个状态改名：压制改叫「火网」，溃乱改叫「缺口」。规则不变，战术、总攻、百科和帮助里的写法一起改了。'],
   ['v2.6.35','野战医院又可以攒着了：没用过的野战医院不会再在下一仗之后消失，什么时候回来都能用，踩上去照旧先问要不要休整。相应地野战医院少了，第一章只有 3 处（淡水之后、石龙、汉口），每处回复 65 兵力。'],
   ['v2.6.34','敌军更经打了：从醴陵起，每一仗的普通敌军步兵要挨我方大约三次攻击才会被消灭（以前一两次），所以敌军能在阵地上站住，火力封锁和依托阵地的总攻更容易凑成。'],
   ['v2.6.33','冷枪可以防了：敌将双数回合结束时放冷枪，只打一条战线，从第 3 线起依次打第 3、2、4、1、5 线，轮流。下一枪打哪条线，提前一回合写在敌方将领下面。那条战线前排有我方部队就由它挨这一枪（工事和隐蔽照常减免），没有才打到林彪的本部。'],
@@ -3497,7 +3500,7 @@ const STORY={
  '通城':{ally:'工人纠察队',cards:['nongjun','nongjun','mortar','mortar','plain','plain'],rx:['r4','r5','r6','r7','jiaohuo'],lines:[['纠察队长','通城的湘军王献臣部囤了一仓库的子弹。'],['纠察队长','打垮溃乱的敌人，他们的东西就是我们的补给。']]},
  '汀泗桥':{ally:'张发奎',cards:['dare','dare','hmg','mortar','mortar','leaflet','leaflet','shell','fenh'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','weidian'],lines:[['张发奎','汀泗桥三面是水，宋大霈在桥头架满了机枪。'],['张发奎','把他们压住、打乱、吓住，敌将就压不住手下；再派人穿插过去，一刀砍到他的指挥部。']]},
  '咸宁':{ally:'李宗仁',cards:['vet','vet','hmg','hmg','shell','plain','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','dituiwo','baojie'],lines:[['李宗仁','北洋军的残部往咸宁收拢，铁甲车在铁路上掩护他们。铁甲车皮厚，可它离不开铁路。'],['李宗仁','咬住他们，打垮一个就往前追一段。第七军的重机枪给你压阵。']]},
- '贺胜桥':{ally:'李宗仁',cards:['dare','dare','hmg','hmg','shell','shell','mortar','leaflet','plain','dong','zgong','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','zhuiji','weidian'],lines:[['李宗仁','吴佩孚亲自上了贺胜桥，督战队在后面架着大刀。'],['李宗仁','他的兵心里都在打鼓。捷报一到，政治攻势就能让他们抗命；抗命越多，斩首越狠。']]},
+ '贺胜桥':{ally:'李宗仁',cards:['dare','dare','hmg','hmg','shell','shell','mortar','leaflet','plain','dong','chuan'],rx:['r0','r1','r2','r3','r4','r5','r6','r7','zhuiji','weidian'],lines:[['李宗仁','吴佩孚亲自上了贺胜桥，督战队在后面架着大刀。'],['李宗仁','他的兵心里都在打鼓。捷报一到，政治攻势就能让他们抗命；抗命越多，斩首越狠。']]},
 };
 const storyOf=o=>o&&STORY[o.name]||null;
 const CMD_NAMES={'渌田':'赣军唐福山部','攸县':'粤军谢文炳部','醴陵':'赣军唐福山部','浏阳':'浏阳守军','平江':'北洋守将陆沄','通城':'湘军王献臣','汀泗桥':'北洋军宋大霈','咸宁':'北洋军残部','贺胜桥':'吴佩孚'};
@@ -4499,7 +4502,9 @@ function migrateV540(){const h=S.hero;if(!h||h.rx||S.screen==='faction')return;
  save()}
 // A save made before a building was split in two keeps what it paid for: the new sibling counts as built with its original.
 // A save from before v2.4.0 that built the 参谋处 (sp1) or its second level (sp2) keeps the command buildings of that tier.
-function fixBuilt(){if(!S||!S.built||!FACTIONS[S.faction])return;const bs=FAC().builds;[1,2].forEach(t=>{if(S.built['sp'+t]){bs.filter(b=>b.cmd&&bTierOf(b)===t).forEach(b=>S.built[b.k]=1);delete S.built['sp'+t]}});bs.forEach(b=>{if(preBuilt(b))S.built[b.k]=1;if(b.sib){if(S.built[b.sib])S.built[b.k]=1;if(S.built[b.sib+'u'])S.built[b.k+'u']=1}})}
+// v2.6.37: 政治攻势 and 敌工科 are gone; a save keeps no copy of the card and no trace of the building
+function dropGone(){if(!S)return;const gone=c=>typeof c==='string'&&!CARDS[c];['deck','pool'].forEach(k=>{if(Array.isArray(S[k]))S[k]=S[k].filter(c=>!gone(c))});if(S.built){delete S.built.s2;delete S.built.s2u}}
+function fixBuilt(){dropGone();if(!S||!S.built||!FACTIONS[S.faction])return;const bs=FAC().builds;[1,2].forEach(t=>{if(S.built['sp'+t]){bs.filter(b=>b.cmd&&bTierOf(b)===t).forEach(b=>S.built[b.k]=1);delete S.built['sp'+t]}});bs.forEach(b=>{if(preBuilt(b))S.built[b.k]=1;if(b.sib){if(S.built[b.sib])S.built[b.k]=1;if(S.built[b.sib+'u'])S.built[b.k+'u']=1}})}
 function migrate(s){if(s.ch===0&&s.objs&&!s.regV&&s.screen!=='faction'){const C=CHAPTERS[0];const fresh=C.objs();const idx={};s.objs=fresh.filter(n=>n.type!=='gate'&&n.type!=='portal').map(n=>{let old;if(n.key)old=s.objs.find(o=>o&&o.key===n.key);else{const i=idx[n.type]=(idx[n.type]||0);idx[n.type]++;old=s.objs.filter(o=>o&&o.type===n.type&&!o.key)[i]}return old?{...old,x:n.x,y:n.y,id:n.id,name:n.name||old.name}:n});s.regV=1;const h=s.hero;if(h){const r=(C.regions[h.y]||'')[h.x];const g=s.objs.find(o=>['monster','castle'].includes(o.type)&&!o.gone&&C.regions[o.y][o.x]===r);if(!r||r==='#'||g){h.x=C.start[0];h.y=C.start[1]}}}if(s.objs)s.objs.forEach(o=>{if(!o)return;if(o.name==='虎牢关'&&!o.boss)o.name='成皋';else if(o.name==='郿坞')o.name='虎牢关'});if(s.ch!==0||!s.objs)return;const T=CHAPTERS[0].terrain;[...s.objs,s.hero].forEach(o=>{if(o&&T[o.y]&&T[o.y][o.x]==='m'&&o.y===3){o.y=2}})}
 
 /* ================= EVENTS ================= */
